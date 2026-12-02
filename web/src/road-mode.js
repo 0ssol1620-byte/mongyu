@@ -107,6 +107,7 @@ function mount(){
  const hl=el('div',{class:'road-headline'},id);
  ui.rHeading=el('h1',{id:'roadResultHeading'},hl);
  ui.rBadge=el('span',{class:'dream-badge',id:'roadResultBadge',hidden:''},hl,'새 최고 기록');
+ ui.quip=el('p',{id:'roadResultQuip',class:'road-quip',hidden:''},id);   // R105 humor: one deadpan line under the headline
  const row=el('div',{class:'road-scorerow'},id);
  ui.stars=el('div',{class:'road-stars',role:'img',id:'roadResultStars'},row);
  ui.starNodes=[0,1,2].map(()=>el('span',{class:'road-star','data-on':'false'},ui.stars));
@@ -247,6 +248,9 @@ function onEnd(run){
  ui.ending.textContent=clear&&lastOfChapter&&chap?.ending?chap.ending:'';ui.ending.hidden=!ui.ending.textContent;
  ui.rBadge.hidden=!rec.newBest;
  ui.rHeading.textContent=clear?'빛의 문이 열렸어':'꿈이 접혔네';
+ // R105 humor: a short deadpan comment. Same line for the same run (keyed on the score), no insult.
+ if(ui.quip){const Q=clear?['우아함은 비밀로 해줘.','이 정도면 꿈값은 했다.','다음 꿈도 접혀 있을 거야.']:['괜찮아. 꿈은 다시 접히니까.','여기서 자면 그냥 꿈이야.','다리도 아직 준비 중이었나 봐.'];
+  const qi=Math.abs((r.score|0)+((r.actIndex|0)+1)*7)%Q.length;ui.quip.textContent=Q[qi];ui.quip.hidden=!Q[qi]}
  // Portrait: joy when the gate opened, pose-hurt otherwise (generated art; nothing is shown when the table is missing).
  const pid=root.MongyuCharacter?.portraitId?.(clear?'joy':'hurt')||(clear?'pose-joy':'pose-hurt'),pose=artSrc(pid);
  if(pose){ui.portrait.src=pose;ui.portrait.hidden=false}else{ui.portrait.removeAttribute('src');ui.portrait.hidden=true}

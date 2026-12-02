@@ -1,17 +1,15 @@
-/* R105 dark-psychedelic lobby scene (workstream LB). Back layer: the generated backdrop `lobby-trip` (blacklight violet, a glowing
-   moon-jar with its own mandala, stairs and stepping stones over a dark lake). Portrait: cover-fit. Landscape: the jar is fitted to
-   the height and the image edges melt into the dark base behind the right-hand menu column.
-   Live layers (all slow, low alpha, additive, palette = MongyuTrip.get('violet') only, no hue cycling):
-   a breathing glow of the jar (7.5 s period, +-6%), concentric ripples that leave the jar (violet / magenta family), two slowly
-   counter-rotating procedural mandala rings (64 s and 96 s per turn), slow blinks over the eyes at their image positions,
-   violet / cyan drifting motes, the dreamer on a stepping stone with a breathing scale, and a neon violet-to-magenta "몽유" logo with a
-   thin cyan contour. Nothing moves faster than ~0.3 Hz; reduced = one static frame.
+/* R105 dream-temple lobby scene (workstream LB, R105.1 art swap). Back layer: the user-selected title artwork `lobby-dream`
+   (a pastel isometric dream temple: a lotus mandala in the sky, stairs climbing through archways, lotus platforms over cloud).
+   Portrait: cover-fit. Landscape: cover-fit with a right-hand scrim behind the menu column.
+   Live layers (all slow, low alpha, palette = MongyuTrip.get('violet') only, no hue cycling):
+   a soft breathing halo behind the mandala (7.5 s period, +-6%), violet / cyan drifting motes, the dreamer standing on the
+   artwork's lower platform with a breathing scale, and the neon violet-to-magenta "몽유" logo with a thin cyan contour.
+   Nothing moves faster than ~0.3 Hz; reduced = one static frame.
    draw(ctx,{viewport:{width,height,dpr},time,reduced}) is what MongyuMobile.title delegates to. */
 (function(root){'use strict';
 const enabled=root.MONGYU_UI_EDITION===true;
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const lerp=(a,b,t)=>a+(b-a)*t;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 
 /* Palette: the violet trip (rim #7b3cff, rim2 #ff2e9a, glow #b46bff, accent cyan #19e3ff) with a local fallback. */
@@ -22,55 +20,33 @@ const hex3=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.sl
 const rgba=(h,a)=>{const [r,g,b]=hex3(h);return 'rgba('+r+','+g+','+b+','+a+')'};
 
 /* ---------- backdrop geometry ---------- */
-/* Image space is the 720x1279 generated backdrop. Measured on the image: the jar is an ellipse, widest at y~205 (x 170..546),
-   neck lip at y~28, foot at y~376; the mandala star at (359,214). Eyes are almond shapes (centre, width, height). */
-const IMG=Object.freeze({w:720,h:1279,
- moon:Object.freeze({x:358,y:207,rx:188,ry:165,r:188,top:28,bottom:376,star:Object.freeze({x:359,y:214})}),
- eyes:Object.freeze([{x:99,y:124.5,w:74,h:21,ph:0},{x:626,y:124,w:70,h:20,ph:3.4},{x:564,y:649.5,w:64,h:19,ph:6.1}]),
- stone:Object.freeze({x:343,y:748})});
-const CTA_H=58,DOCK_H=66,DOCK_B=14,CTA_GAP=14;
+/* Image space is the 720x1518 title artwork. Measured on the picture: the lotus mandala is centred at (352,246) with a radius
+   of ~184 px; the lower platform the dreamer stands on is the wide paving whose front edge sits at (396,994). */
+const IMG=Object.freeze({w:720,h:1518,
+ moon:Object.freeze({x:352,y:246,rx:184,ry:184,r:184,top:62,bottom:430,star:Object.freeze({x:352,y:246})}),
+ stone:Object.freeze({x:396,y:994})});
+const CTA_H=58,DOCK_H=88,DOCK_B=10,CTA_GAP=12;
 function layout(w,h){
  const wide=w>h*1.15;
- let ps,ox,oy,s,title,hero,useSlab=false;
+ let ps,ox,oy,s,title,hero;
+ const th=clamp(Math.min(w*.185,h*.085),42,76);
+ ps=Math.max(w/IMG.w,h/IMG.h);
+ ox=(w-IMG.w*ps)*.5;
+ oy=(h-IMG.h*ps)*.5;
+ s=clamp(Math.min(w/390,h/760),.72,1.55);
  if(!wide){
-  s=clamp(Math.min(w/390,h/760),.72,1.55);
-  ps=Math.max(w/IMG.w,h/IMG.h);
-  const th=clamp(Math.min(w*.185,h*.085),42,76);
   title={x:w*.5,y:th*.5+12,h:th};
-  ox=(w-IMG.w*ps)*.5;
-  oy=Math.max(0,th+12+6-IMG.moon.top*ps);                              // jar lip just below the logo
   const ctaTop=h-(DOCK_B+DOCK_H+CTA_GAP)-CTA_H;
-  let sy=oy+IMG.stone.y*ps;const sx=ox+IMG.stone.x*ps;
-  const lim=ctaTop-26;
-  if(sy>lim){                                                         // tablet: slide the picture up first, then fall back to a slab
-   const shift=Math.min(sy-lim,Math.max(0,IMG.h*ps+oy-h)),ny=oy-shift;
-   if(ny+IMG.moon.top*ps>th+14){oy=ny;sy-=shift}
-   if(sy>lim){sy=lim;useSlab=true}
-  }
-  hero={x:sx,y:sy,h:104*s};
+  const hy=oy+IMG.stone.y*ps;                                          /* stand on the picture's lower platform */
+  hero={x:ox+IMG.stone.x*ps,y:clamp(hy,th+60,ctaTop-8),h:clamp(h*.062,38,58)};
  }else{
-  s=clamp(h/390,.62,1.45)*.92;
-  const th=clamp(h*.15,38,56),colLeft=w-24-Math.min(280,w*.34);
   title={x:Math.max(th+10,w*.1),y:h*.04+th*.5+10,h:th};
-  // fit the jar to the height, keep it left of the menu column, and shrink it a little if the logo would touch it
-  ps=clamp(h*.88/(IMG.moon.bottom-IMG.moon.top),.7,1.6);
-  for(let it=0;it<24;it++){
-   const rx=IMG.moon.rx*ps,ry=IMG.moon.ry*ps,cx=Math.min(w*.4,colLeft-4-rx),cy=h*.045+(IMG.moon.y-IMG.moon.top)*ps;
-   let hit=false;
-   for(let a=0;a<=8&&!hit;a++)for(let b=0;b<=4&&!hit;b++){
-    const x=title.x-th+a/8*th*2,y=title.y-th/2+b/4*th;hit=((x-cx)/rx)**2+((y-cy)/ry)**2<1.04;
-   }
-   if(!hit||ps<=.7)break;
-   ps*=.97;
-  }
-  ox=Math.min(w*.4,colLeft-4-IMG.moon.rx*ps)-IMG.moon.x*ps;oy=h*.045-IMG.moon.top*ps;
-  hero={x:w*.13,y:h-30*s-8,h:80*s};useSlab=true;
+  hero=null;                                                            /* landscape: the picture carries the scene, the menu owns the right column */
  }
  const moon={x:IMG.moon.x*ps+ox,y:IMG.moon.y*ps+oy,rx:IMG.moon.rx*ps,ry:IMG.moon.ry*ps,r:IMG.moon.rx*ps};
- return {wide,w,h,s,ps,ox,oy,moon,title,hero,useSlab,slab:{x:hero.x,y:hero.y,rx:hero.h*.42,depth:hero.h*.22},
+ return {wide,w,h,s,ps,ox,oy,moon,title,hero,useSlab:false,slab:hero?{x:hero.x,y:hero.y,rx:hero.h*.42,depth:hero.h*.22}:null,
   cta:{top:wide?h-(12+68+18)-56:h-(DOCK_B+DOCK_H+CTA_GAP)-CTA_H}};
 }
-const toScreen=(L,ix,iy)=>[L.ox+ix*L.ps,L.oy+iy*L.ps];
 
 /* ---------- canvas plumbing ---------- */
 let factory=null,cache=null;
@@ -90,76 +66,10 @@ function sprite(wCss,hCss,ax,ay,dpr,paint){
 function linear(c,x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);for(const [o,col] of stops)g.addColorStop(o,col);return g}
 function radial(c,x,y,r0,r1,stops){const g=c.createRadialGradient(x,y,r0,x,y,r1);for(const [o,col] of stops)g.addColorStop(o,col);return g}
 function glow(dpr,size,stops){const r=size/2;return sprite(size,size,r,r,dpr,g=>{g.fillStyle=radial(g,0,0,0,r,stops);g.fillRect(-r,-r,size,size)})}
-
-/* ---------- mandala rings (procedural, baked once, rotated slowly) ---------- */
 const spriteDpr=(dpr,R)=>Math.min(dpr,Math.max(1,720/(R*2.2)));
-function ringOuter(dpr,R,P){
- const d=spriteDpr(dpr,R),lw=1/d*1.15;
- return sprite(R*2.2,R*2.2,R*1.1,R*1.1,d,g=>{
-  g.lineCap='round';g.lineJoin='round';g.shadowColor=rgba(P.glow,.85);g.shadowBlur=Math.max(3,R*.035);
-  g.lineWidth=lw;g.strokeStyle=rgba(P.rim,.95);g.beginPath();g.arc(0,0,R*.82,0,TAU);g.stroke();
-  g.strokeStyle=rgba(P.rim2,.8);g.lineWidth=lw*.8;g.beginPath();g.arc(0,0,R*.995,0,TAU);g.stroke();
-  // 24 lotus petals between the two circles
-  g.strokeStyle=rgba(P.rim2,.9);g.lineWidth=lw*1.2;
-  for(let i=0;i<24;i++){
-   const a=i/24*TAU;g.save();g.rotate(a);g.beginPath();g.moveTo(0,-R*.82);g.quadraticCurveTo(R*.062,-R*.9,0,-R*.985);g.quadraticCurveTo(-R*.062,-R*.9,0,-R*.82);g.stroke();g.restore();
-  }
-  // 12 diamonds just inside, glow-coloured
-  g.strokeStyle=rgba(P.glow,.8);g.lineWidth=lw;
-  for(let i=0;i<12;i++){g.save();g.rotate(i/12*TAU+TAU/24);g.beginPath();g.moveTo(0,-R*.7);g.lineTo(R*.035,-R*.76);g.lineTo(0,-R*.82);g.lineTo(-R*.035,-R*.76);g.closePath();g.stroke();g.restore()}
-  // 48 beads on the outside
-  g.fillStyle=rgba(P.glow,.85);
-  for(let i=0;i<48;i++){const a=i/48*TAU;g.beginPath();g.arc(Math.sin(a)*R*1.045,-Math.cos(a)*R*1.045,(i%4===0?2.1:1.1)/d*1.1,0,TAU);g.fill()}
- });
-}
-function ringInner(dpr,R,P){
- const d=spriteDpr(dpr,R),lw=1/d*1.1;
- return sprite(R*2.2,R*2.2,R*1.1,R*1.1,d,g=>{
-  g.lineCap='round';g.shadowColor=rgba(P.rim2,.8);g.shadowBlur=Math.max(3,R*.03);
-  g.strokeStyle=rgba(P.rim,.9);g.lineWidth=lw;g.setLineDash([R*.045,R*.03]);g.beginPath();g.arc(0,0,R*.9,0,TAU);g.stroke();g.setLineDash([]);
-  g.strokeStyle=rgba(P.glow,.8);g.lineWidth=lw*.8;g.beginPath();g.arc(0,0,R*.74,0,TAU);g.stroke();
-  g.strokeStyle=rgba(P.rim2,.85);g.lineWidth=lw;
-  for(let i=0;i<36;i++){const a=i/36*TAU,l=i%3===0?.1:.045;g.beginPath();g.moveTo(Math.sin(a)*R*.9,-Math.cos(a)*R*.9);g.lineTo(Math.sin(a)*R*(.9+l),-Math.cos(a)*R*(.9+l));g.stroke()}
-  for(let i=0;i<12;i++){const a=i/12*TAU+TAU/24;g.beginPath();g.arc(Math.sin(a)*R*.82,-Math.cos(a)*R*.82,R*.016,0,TAU);g.stroke()}
- });
-}
-
-/* ---------- eyes: a dark lid with a neon lash line that closes over the picture's own eye ---------- */
-function lidPath(g,w,h){
- const hw=w/2,hh=h/2;
- g.beginPath();g.moveTo(-hw,0);g.quadraticCurveTo(0,-hh*2.05,hw,0);g.quadraticCurveTo(0,hh*2.05,-hw,0);g.closePath();
-}
-function drawLid(c,x,y,w,h,k,P){
- // k 0..1: 0 open, 1 closed. The top lid sweeps down past the centre line, the lower lid rises a little; the lids are the
- // surrounding skin colour, with a neon lash line along the closing edge that settles into a gentle downward curve.
- if(k<=.015)return;
- const hh=h*.62,top=-hh+hh*1.3*k,bot=hh-hh*1.3*k;
- c.save();c.translate(x,y);lidPath(c,w*1.0,h*1.0);c.clip();
- c.fillStyle=linear(c,0,-hh,0,hh,[[0,'rgba(34,10,80,.97)'],[1,'rgba(22,5,56,.97)']]);
- c.fillRect(-w,-h*2,w*2,top+h*2);c.fillRect(-w,bot,w*2,h*2);
- c.restore();
- c.save();c.translate(x,y);c.lineCap='round';c.lineWidth=Math.max(1,h*.075);
- c.strokeStyle=linear(c,-w/2,0,w/2,0,[[0,rgba(P.rim2,0)],[.2,rgba(P.rim2,.9*Math.min(1,k*3))],[.8,rgba(P.rim2,.9*Math.min(1,k*3))],[1,rgba(P.rim2,0)]]);
- c.beginPath();c.moveTo(-w*.5,0);c.quadraticCurveTo(0,-hh*.8*(1-k)+h*.2*k,w*.5,0);c.stroke();
- c.restore();
-}
 
 /* ---------- small sprites ---------- */
 function mote(dpr,r,col){return glow(dpr,r*2,[[0,rgba(col,.95)],[.3,rgba(col,.45)],[1,rgba(col,0)]])}
-
-/* ---------- stepping slab (landscape and tablets, where the picture's stones are off screen) ---------- */
-function slabSprite(dpr,S,P){
- const rx=S.rx,ry=rx*.27,depth=S.depth,pad=rx*.9;
- return sprite((rx+pad)*2,ry*2+depth+pad*1.2,rx+pad,ry+pad*.5,dpr,g=>{
-  g.fillStyle=radial(g,0,depth*.4,rx*.3,rx*1.55,[[0,rgba(P.rim,.4)],[1,rgba(P.rim,0)]]);g.fillRect(-rx-pad,-ry-pad,(rx+pad)*2,ry*2+depth+pad*1.8);
-  g.beginPath();g.moveTo(-rx,0);g.lineTo(-rx*.84,depth);g.ellipse(0,depth,rx*.84,ry*.84,0,Math.PI,0,true);g.lineTo(rx,0);g.ellipse(0,0,rx,ry,0,0,Math.PI,false);g.closePath();
-  g.fillStyle=linear(g,0,0,0,depth+ry,[[0,'#3a1c82'],[.5,'#1d0b4e'],[1,'#0a0322']]);g.fill();
-  g.beginPath();g.ellipse(0,0,rx,ry,0,0,TAU);g.fillStyle=linear(g,-rx,0,rx,0,[[0,'#2a1066'],[.5,'#5a2cc0'],[1,'#3a1480']]);g.fill();
-  g.lineWidth=1.6;g.strokeStyle=linear(g,-rx,0,rx,0,[[0,P.rim],[1,P.rim2]]);g.shadowColor=rgba(P.glow,.9);g.shadowBlur=6;g.stroke();
-  g.shadowBlur=0;g.beginPath();g.ellipse(0,0,rx*.6,ry*.55,0,0,TAU);g.lineWidth=1;g.strokeStyle=rgba(P.glow,.45);g.stroke();
-  g.beginPath();g.ellipse(0,depth,rx*.84,ry*.84,0,0,Math.PI,false);g.lineWidth=1.3;g.strokeStyle=rgba(P.rim2,.7);g.stroke();
- });
-}
 
 /* ---------- hand-built lettering: violet -> magenta neon, thin cyan contour, soft glow (fixed colours) ---------- */
 /* Strokes are authored in a 200x100 box: 몽 = ㅁ + ㅗ + ㅇ at x 0..92, 유 = ㅇ + ㅠ at x 108..200. */
@@ -194,16 +104,12 @@ function titleSprite(dpr,hCss,P){
 }
 
 /* ---------- per-viewport cache ---------- */
-const N_MOTES=26;
+const N_MOTES=22;
 function build(w,h,dpr){
  const L=layout(w,h),P=pal(),C={key:w+'x'+h+'@'+dpr,L,dpr,P};
- const R=L.moon.rx*1.3;
- C.ringR=R;C.ringA=ringOuter(dpr,R,P);C.ringB=ringInner(dpr,R*.93,P);
  C.title=titleSprite(dpr,L.title.h,P);
- C.slab=L.useSlab?slabSprite(dpr,L.slab,P):null;
- C.jarGlow=glow(dpr,Math.ceil(L.moon.rx*3.6),[[0,rgba(P.glow,.7)],[.32,rgba(P.rim,.32)],[.62,rgba(P.rim2,.1)],[1,rgba(P.rim2,0)]]);
- C.floorGlow=glow(dpr,128,[[0,rgba(P.glow,.55)],[.45,rgba(P.rim,.2)],[1,rgba(P.rim,0)]]);
- C.irisGlow=glow(dpr,48,[[0,rgba(P.rim2,.9)],[.4,rgba(P.rim2,.3)],[1,rgba(P.rim2,0)]]);
+ C.templeGlow=glow(dpr,Math.ceil(L.moon.r*3.4),[[0,rgba(P.glow,.75)],[.28,rgba(P.rim,.34)],[.62,rgba(P.rim2,.1)],[1,rgba(P.rim2,0)]]);
+ C.footShadow=glow(dpr,64,[[0,'rgba(24,12,48,.55)'],[.55,'rgba(24,12,48,.22)'],[1,'rgba(24,12,48,0)']]);
  C.motes=[mote(dpr,8,P.glow),mote(dpr,8,P.accent),mote(dpr,8,P.rim2)];
  const r=rng(77);C.mote=[];
  for(let i=0;i<N_MOTES;i++){
@@ -224,16 +130,11 @@ function now(){return root.performance?.now?.()??Date.now()}
 function drawHero(c,C,t,reduced,x,y){
  const M=root.MongyuMobile;if(!M?.sprite)return;
  const L=C.L,br=reduced?0:Math.sin(t*TAU/4.2);
+ const sh=C.footShadow,gz=L.hero.h*1.5;
+ if(sh){c.save();c.globalAlpha=.55;c.drawImage(sh.canvas,x-gz/2,y-gz*.22,gz,gz*.44);c.restore()}
  c.save();c.translate(x,y);c.scale(1,1+.012*br);c.translate(-x,-y);
  try{M.sprite(c,{x,y,bodyHeight:L.hero.h,pose:'stand'},{poseTime:t,onDark:true},reduced)}catch(_){}
  c.restore();
-}
-function edgeFades(c,L,w,h){
- const ix0=L.ox,ix1=L.ox+IMG.w*L.ps,iy0=L.oy,iy1=L.oy+IMG.h*L.ps;
- if(ix1<w+.5){const f=Math.min(120,IMG.w*L.ps*.2),x0=ix1-f;c.fillStyle=linear(c,x0,0,ix1,0,[[0,rgba(BASE,0)],[1,rgba(BASE,1)]]);c.fillRect(x0,0,f+1,h)}
- if(ix0>.5){const f=Math.min(120,IMG.w*L.ps*.2);c.fillStyle=linear(c,ix0,0,ix0+f,0,[[0,rgba(BASE,1)],[1,rgba(BASE,0)]]);c.fillRect(ix0-1,0,f+1,h)}
- if(iy0>.5){const f=IMG.moon.top*L.ps*.95+6;c.fillStyle=linear(c,0,iy0,0,iy0+f,[[0,rgba(BASE,1)],[1,rgba(BASE,0)]]);c.fillRect(0,iy0-1,w,f+1)}
- if(iy1<h-.5){c.fillStyle=BASE;c.fillRect(0,iy1-1,w,h-iy1+2)}
 }
 function draw(c,opts){
  const t0=now(),vp=opts.viewport,w=vp.width,h=vp.height,dpr=vp.dpr||1,reduced=!!opts.reduced;
@@ -242,86 +143,38 @@ function draw(c,opts){
  const C=ensure(w,h,dpr),L=C.L,s=L.s,m=L.moon,P=C.P;
  c.save();
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- // 1. backdrop
+ // 1. backdrop: the dream temple, cover-fit
  const A=root.MongyuArt;
  c.fillStyle=BASE;c.fillRect(0,0,w,h);
- if(A?.ready&&A.ready('lobby-trip')){const im=A.image('lobby-trip');c.drawImage(im,L.ox,L.oy,IMG.w*L.ps,IMG.h*L.ps)}
- else A?.image?.('lobby-trip');
- edgeFades(c,L,w,h);
- // lake darkening so the menu reads: transparent at 58% of the height, deeper violet-black at the bottom
- c.fillStyle=linear(c,0,h*.56,0,h,[[0,rgba(BASE,0)],[1,rgba(BASE,L.wide?.25:.5)]]);c.fillRect(0,h*.56,w,h*.44);
- // 2. everything below is additive light
+ if(A?.ready&&A.ready('lobby-dream')){const im=A.image('lobby-dream');c.drawImage(im,L.ox,L.oy,IMG.w*L.ps,IMG.h*L.ps)}
+ else A?.image?.('lobby-dream');
+ // light falling from the mandala, and the scrims the logo and the menu need
  c.globalCompositeOperation='lighter';
- // 2a. the jar breathes: glow intensity +-6% around its base, 7.5 s period
- {
-  const k=1+(reduced?0:.06*Math.sin(t*TAU/7.5)),g=C.jarGlow;
-  if(g){c.globalAlpha=.5*k;const sc=1;c.drawImage(g.canvas,m.x-g.w*sc/2,m.y-g.h*sc/2,g.w*sc,g.h*sc)}
- }
- // 2b. ripples leaving the jar: four elliptical rings, 14 s lifetime, alpha <= .22, violet / magenta family
- {
-  const cols=[P.rim,P.rim2,P.glow,P.rim2];
-  for(let i=0;i<4;i++){
-   const u=reduced?(i===1?.38:-1):(t/14+i/4)%1;if(u<0)continue;
-   const a=.22*Math.pow(Math.sin(Math.PI*u),1.2),e=1.08+u*.9;
-   c.globalAlpha=a;c.lineWidth=Math.max(1.2,2*s*(1-u*.55));c.strokeStyle=cols[i];
-   c.beginPath();c.ellipse(m.x,m.y+m.ry*.04,m.rx*e,m.ry*e*1.02,0,0,TAU);c.stroke();
-  }
- }
- // 2c. mandala rings around the jar: outer turns once per 64 s, inner the other way once per 96 s
- if(C.ringA){
-  const a=reduced?0:t/64*TAU,sp=C.ringA,R=C.ringR;
-  c.save();c.translate(m.x,m.y+m.ry*.03);c.rotate(a);c.globalAlpha=.3;c.drawImage(sp.canvas,-sp.w/2,-sp.h/2,sp.w,sp.h);c.restore();
-  const sb=C.ringB;
-  if(sb){c.save();c.translate(m.x,m.y+m.ry*.03);c.rotate(reduced?0:-t/96*TAU);c.globalAlpha=.22;c.drawImage(sb.canvas,-sb.w/2,-sb.h/2,sb.w,sb.h);c.restore()}
-  void R;
- }
- // 2d. eyes: a slow glow in the iris, and every ~9 s a slow blink (1.4 s) over the picture's own lids
- c.globalAlpha=1;
- IMG.eyes.forEach((e,i)=>{
-  const [ex,ey]=toScreen(L,e.x,e.y),k=C.irisGlow,gs=e.w*L.ps*.75;
-  c.globalAlpha=reduced?.14:.14+.07*(.5+.5*Math.sin(t*TAU/6.3+e.ph));
-  c.drawImage(k.canvas,ex-gs/2,ey-gs/2,gs,gs);
- });
+ if(C.templeGlow){const k=1+(reduced?0:.06*Math.sin(t*TAU/7.5)),g=C.templeGlow;c.globalAlpha=.22*k;c.drawImage(g.canvas,m.x-g.w/2,m.y-g.h/2,g.w,g.h)}
  c.globalCompositeOperation='source-over';c.globalAlpha=1;
- if(!reduced)IMG.eyes.forEach((e,i)=>{
-  const per=9.5+i*1.7,u=((t+e.ph*1.3)%per)/per,d=1.4/per;
-  if(u>d)return;const q=u/d,k=.5-.5*Math.cos(q*TAU);               // 0 -> 1 -> 0
-  const [ex,ey]=toScreen(L,e.x,e.y);drawLid(c,ex,ey,e.w*L.ps,e.h*L.ps,k,P);
- });
- // 2e. violet / cyan motes drifting up through the picture
+ c.fillStyle=linear(c,0,0,0,h*.24,[[0,'rgba(14,8,30,.55)'],[1,'rgba(14,8,30,0)']]);c.fillRect(0,0,w,h*.24);
+ c.fillStyle=linear(c,0,h*.5,0,h,[[0,'rgba(14,8,30,0)'],[.45,'rgba(14,8,30,.34)'],[1,'rgba(12,6,26,.7)']]);c.fillRect(0,h*.5,w,h*.5);
+ if(L.wide){c.fillStyle=linear(c,w*.45,0,w,0,[[0,'rgba(10,5,22,0)'],[1,'rgba(10,5,22,.72)']]);c.fillRect(w*.45,0,w*.55,h)}
+ // 2. violet / cyan motes drifting up through the picture
  c.globalCompositeOperation='lighter';
  {
-  const top=IMG.moon.bottom*.5,span=IMG.h*.9-top;
+  const top=IMG.moon.top,span=IMG.h*.9-top;
   for(let i=0;i<C.mote.length;i++){
    const o=C.mote[i],u=reduced?(i*.37)%1:(o.y+t*o.v*1.0)%1,iy=top+(1-u)*span,ix=o.x+(reduced?0:Math.sin(t*.2+o.ph)*o.sw);
-   const [sx,sy]=toScreen(L,ix,iy);if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
+   const sx=L.ox+ix*L.ps,sy=L.oy+iy*L.ps;if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
    const a=Math.sin(Math.PI*u)*o.a*(reduced?1:.8+.2*Math.sin(t*TAU*o.fr+o.ph));if(a<=.02)continue;
    const sp=C.motes[o.kind],z=(5+o.sz*7)*s;
    c.globalAlpha=a;c.drawImage(sp.canvas,sx-z,sy-z,z*2,z*2);
   }
  }
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- // 3. the dreamer on a stepping stone
- {
-  const hx=L.hero.x,hy=L.hero.y,rx=L.slab.rx;
-  const pulse=reduced?.5:.5+.5*Math.sin(t*TAU/6);
-  c.globalCompositeOperation='lighter';
-  const fg=C.floorGlow,gz=rx*3.4;c.globalAlpha=.55+.1*pulse;c.drawImage(fg.canvas,hx-gz/2,hy-gz*.34,gz,gz*.62);
-  // small ripples on the water around the stone
-  for(let i=0;i<2;i++){
-   const u=reduced?(i?-1:.4):(t/9+i/2)%1;if(u<0)continue;
-   c.globalAlpha=.2*Math.sin(Math.PI*u);c.strokeStyle=i?P.rim2:P.rim;c.lineWidth=Math.max(1,1.4*s);
-   c.beginPath();c.ellipse(hx,hy+rx*.1,rx*(1.1+u*1.1),rx*(.28+u*.3),0,0,TAU);c.stroke();
-  }
-  c.globalCompositeOperation='source-over';c.globalAlpha=1;
-  if(C.slab)c.drawImage(C.slab.canvas,hx-C.slab.ax,hy-C.slab.ay,C.slab.w,C.slab.h);
-  drawHero(c,C,t,reduced,hx,hy);
- }
+ // 3. the dreamer on the lower platform
+ if(L.hero)drawHero(c,C,t,reduced,L.hero.x,L.hero.y);
  // 4. logo: dark plate behind it, then the neon letters (fixed colours, no cycling)
  {
   const T=C.title,tx=L.title.x-(LETTER_W*T.k)/2,ty=L.title.y-(LETTER_H*T.k)/2;
   c.save();c.translate(L.title.x,L.title.y);c.scale(1,.5);
-  c.fillStyle=radial(c,0,0,0,LETTER_W*T.k*.9,[[0,'rgba(11,3,34,.55)'],[.6,'rgba(11,3,34,.25)'],[1,'rgba(11,3,34,0)']]);c.fillRect(-LETTER_W*T.k,-LETTER_W*T.k,LETTER_W*T.k*2,LETTER_W*T.k*2);
+  c.fillStyle=radial(c,0,0,0,LETTER_W*T.k*.9,[[0,'rgba(11,3,34,.5)'],[.6,'rgba(11,3,34,.22)'],[1,'rgba(11,3,34,0)']]);c.fillRect(-LETTER_W*T.k,-LETTER_W*T.k,LETTER_W*T.k*2,LETTER_W*T.k*2);
   c.restore();
   if(T.body)c.drawImage(T.body.canvas,tx-T.pad,ty-T.pad,T.W,T.H);
  }

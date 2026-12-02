@@ -4,7 +4,8 @@
 if(root.MONGYU_UI_EDITION!==true||!root.MongyuI18n?.register)return;
 root.MongyuI18n.register('en',{},{phrases:{
  // chapter 1 (renamed) and the monologue around it
- '자각몽의 정원':'Lucid Garden','접힌 길 위의 우아한 한 걸음':'One graceful step on a folded road',
+ '자각몽의 정원':'Lucid Garden','우아한 척 달리는 길':'A road where I pretend to be graceful',
+ '일단 한 발만 떼 보자':'Just one step. Then we see','돌돌 감아 올라가기':'Roll yourself up the tower','보이는 게 다가 아니야':'What you see is not all of it','내려갈 땐 발이 바쁘다':'Going down, the feet get busy','큐브도 사람이네':'Even a cube has feelings',
  '꿈인 줄 알면서 걷네.':'I know it\'s a dream, and I\'m walking anyway.','나는 꽤 우아한 것 같아.':'I think I\'m rather graceful.','문이 열렸어. 우아함은 비밀이야.':'The door opened. Grace is a secret.',
  // chapters (title, subtitle) and the monologue around them
  '잊혀진 유년기':'Forgotten Childhood','작은 것들이 커 보이는 놀이터':'A playground where small things look big',
