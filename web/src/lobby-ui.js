@@ -90,6 +90,8 @@ function mount(){
  ui={};
  const lobby=el('div',{id:'r105Lobby',class:'r105-lobby',role:'group','aria-label':L('lobby.menu','몽유 메뉴')},title);
  ui.lobby=lobby;
+ // R105 humor: one deadpan tagline under the logo instead of the old poetic subtitle.
+ ui.tagline=el('p',{id:'r105Tagline',class:'r105-tagline'},lobby,L('lobby.tagline','일단 뛰고 보자'));
  // Main call to action.
  const run=el('button',{id:'r105Run',type:'button',class:'r105-cta'},lobby);
  const halo=el('span',{class:'r105-cta-halo','aria-hidden':'true'},run);

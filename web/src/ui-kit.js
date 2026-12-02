@@ -237,8 +237,21 @@ function skinPause(){
  pauseDone=true;sheet.setAttribute('data-r105','pause');
  for(const id of Object.keys(PAUSE)){const b=$(id);if(!b)continue;const [ic,key,fb]=PAUSE[id],text=L(key,fb);icon(b,ic,text);b.setAttribute('aria-label',text)}
  const t=$('pauseTitle');if(t)t.textContent=L('pause.title','잠깐 멈춤');
+ // R105 humor: one deadpan line under the pause context, redrawn every time the sheet opens.
+ const ident=sheet.querySelector('.pause-identity');
+ if(ident&&!$('r105PauseQuip')){const q=doc.createElement('p');q.id='r105PauseQuip';q.className='r105-quip';ident.appendChild(q)}
  const acts=sheet.querySelector('.pause-actions');if(acts)stagger(acts,{selector:':scope > button'});
+ setPauseQuip();
+ if(typeof root.MutationObserver==='function'){let was=sheet.hidden;new root.MutationObserver(()=>{if(sheet.hidden===was)return;was=sheet.hidden;if(!was)setPauseQuip()}).observe(sheet,{attributes:true,attributeFilter:['hidden']})}
  return true;
+}
+/* One of six short lines, never the same twice in a row. */
+let quipAt=-1;
+function setPauseQuip(){
+ const q=$('r105PauseQuip');if(!q)return;
+ const n=6;let i=Math.floor(Math.random()*n);if(i===quipAt)i=(i+1)%n;quipAt=i;
+ q.textContent=L('pause.quip'+(i+1),'');
+ q.hidden=!q.textContent;
 }
 
 /* ---------- open / close sounds for dialogs ---------- */

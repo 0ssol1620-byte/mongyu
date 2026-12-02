@@ -110,7 +110,13 @@ class IllusionRun{
   this.distance=0;this.height=0;this.flight=null;this.buffer=0;this.lastJump=-Infinity;this.events=[];
   this.turns=COURSE.gaps.map(()=>null);this.blockIndex=0;this.gapIndex=0;this.clears=0;this.solved=0;this.shards=COURSE.shards.map(()=>false);this.shardCount=0;this.shardTotal=COURSE.shards.length;
   this.perfects=0;this.perfectStreak=chain?.carry?.perfectStreak||0;this.points=chain?.carry?.points||0;this.score=this.points;this.crash=null;this.hitStop=0;this.outro=null;this.result=null;this.timeScale=1;
-  this.intro=this.skipIntro||chain||reducedMotion()?0:INTRO;this.slowChance=chain&&this.options.tutorial!==true||!COURSE.gaps.length?'done':'pending';this.coach=chain?null:{kind:'intro',text:COACH.intro,until:this.intro+2.2};
+  this.intro=this.skipIntro||chain||reducedMotion()?0:INTRO;
+  /* R105 fix (fall bug): a plan that marks a teaching gap (tutorial:true) teaches it even when it runs as one act of a chain.
+     Before this, course 1 / act 2 reached its first bridge with no slow-down and no marker coach, so the turn rule was never shown. */
+  this.tutorialGap=COURSE.gaps.findIndex(g=>g.tutorial);
+  this.teachGap=this.tutorialGap>=0?this.tutorialGap:0;
+  const teach=COURSE.gaps.length>0&&(this.options.tutorial===true||(this.tutorialGap>=0&&this.options.tutorial!==false)||!chain);
+  this.slowChance=teach?'pending':'done';this.coach=chain?null:{kind:'intro',text:COACH.intro,until:this.intro+2.2};
   this.crossedAt=-10;this.turnFlash=-10;this.section=0;this.cam=null;this.blockCoached=false;this.coached=new Set();
   /* R105 items: fl/pk = length and peak factor of the current jump (feather doubles it); mods/itemList from MongyuItems.setup. */
   this.fl=FLIGHT;this.pk=1;this.mods=null;this.itemList=null;this.rs=1;
@@ -166,13 +172,18 @@ class IllusionRun{
   }
   if(this.mods)root.MongyuItems.collect(this,this.distance,this.height,PEAK,14);
   const section=sectionAt(this.distance,COURSE);if(section!==this.section){this.section=section;this.events.push('corner')}
-  // Gaps: walking onto an unturned bridge is a fall.
+  // Gaps: walking onto a bridge that was never turned is a fall.
   const g=COURSE.gaps[this.gapIndex];
   if(g){
    const progress=this.turnProgress(g.index);
    if(this.flight===null&&this.distance>g.s0+3&&this.distance<g.s1-3&&progress<ALIGNED){
+    if(this.turns[g.index]!==null){
+     /* R105 fix (fall bug): the tap was accepted and the bridge is already turning - it must not drop the player.
+        The turn finishes as the runner steps on (a tap up to a third of a second before the edge used to be fatal). */
+     this.turns[g.index]=Math.min(this.turns[g.index],this.clock-TURN*ALIGNED);this.turnFlash=this.clock;this.events.push('morph');
+    }
     /* a moon bubble turns the bridge for you instead of letting you fall */
-    if(this.mods&&root.MongyuItems.applyHit(this)){this.turns[g.index]=this.clock-TURN;this.turnFlash=this.clock;this.events.push('morph')}
+    else if(this.mods&&root.MongyuItems.applyHit(this)){this.turns[g.index]=this.clock-TURN;this.turnFlash=this.clock;this.events.push('morph')}
     else{this.fall(g);return}
    }
    if(this.distance>=g.s1){this.gapIndex++;this.solved++;this.points+=150;this.crossedAt=this.time;this.events.push('perfect');if(g.lift)this.setCoach('illusion',1.6)}
@@ -204,8 +215,8 @@ class IllusionRun{
  }
 
  pace(dt){
-  const first=this.cs.COURSE.gaps[0];let target=1;
-  if(this.slowChance==='pending'&&this.distance>=first.s0-90){this.slowChance=this.turns[0]===null?'active':'done'}
+  const first=this.cs.COURSE.gaps[this.teachGap||0];let target=1;
+  if(this.slowChance==='pending'&&this.distance>=first.s0-90){this.slowChance=this.turns[first.index]===null?'active':'done'}
   if(this.slowChance==='active'){target=.22;if(!this.coach||this.coach.kind!=='slow')this.setCoach('slow',99)}
   if(this.slowChance==='done'&&this.coach?.kind==='slow'){this.setCoach('joined',1.4)}
   this.timeScale+=(target-this.timeScale)*Math.min(1,dt*8);if(Math.abs(target-this.timeScale)<.004)this.timeScale=target;

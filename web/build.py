@@ -66,6 +66,13 @@ if route_edition:out=out.replace('<html ', '<html data-route-edition="true" ',1)
 if spectral_edition:
     folder=p/'assets/r100'
     artwork=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
+    # R105 title art (docs/R105_UI_SPEC_KO.md): the dream temple replaces the folded-spectrum texture behind the title,
+    # the menus and the settings/wardrobe/story panels.
+    if ui_edition and (p/'assets/art/manifest.json').is_file():
+        art_images=json.loads((p/'assets/art/manifest.json').read_text(encoding='utf-8'))['images']
+        if 'lobby-dream' in art_images:
+            folder=p/'assets/art'
+            artwork={**art_images['lobby-dream'],'title':'꿈의 신전','source':'User-selected title artwork, webp optimised'}
     image=asset(folder,artwork)
     out=out.replace('<html ', '<html data-spectral-edition="true" ',1)
     out=out.replace('</head>',f'<style>html{{--dream-art:url({image})}}</style></head>',1)

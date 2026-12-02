@@ -56,22 +56,22 @@ const act=(type,opts={},weight)=>({type,opts,weight});
 /* R105 items: at = fraction of the act's own path (each act turns it into its distance), lane lo = on the path, hi = needs the upper half of a jump (memory star). */
 const gift=(at,kind)=>({at,kind,lane:'lo'}),star=at=>({at,kind:'memory-star',lane:'hi'});
 const CHAPTER1=Object.freeze({
- id:'ch1',number:1,title:'자각몽의 정원',subtitle:'접힌 길 위의 우아한 한 걸음',trip:'c1',bpm:[96,104],
+ id:'ch1',number:1,title:'자각몽의 정원',subtitle:'우아한 척 달리는 길',trip:'c1',bpm:[96,104],
  intro:Object.freeze(['꿈인 줄 알면서 걷네.','나는 꽤 우아한 것 같아.']),ending:'문이 열렸어. 우아함은 비밀이야.',
  courses:Object.freeze([
-  {id:'c1',title:'첫 걸음',subtitle:'접힌 길에서 달리기를 배워요',bpm:96,seed:101,glow:['#ffb083','#e9b2ff'],
+  {id:'c1',title:'첫 걸음',subtitle:'일단 한 발만 떼 보자',bpm:96,seed:101,glow:['#ffb083','#e9b2ff'],
    acts:[act('floor-wall',{span:[0,2],tutorial:true},10),act('bridge',{preset:'intro',tone:0},12),act('bridge',{preset:'garden',tone:1,items:[gift(.36,'bubble'),star(.852)]},25)],
    fallback:null},
-  {id:'c2',title:'올라가는 길',subtitle:'탑을 감아 오르는 나선',bpm:100,seed:202,glow:['#e9b2ff','#ffd98a'],
+  {id:'c2',title:'올라가는 길',subtitle:'돌돌 감아 올라가기',bpm:100,seed:202,glow:['#e9b2ff','#ffd98a'],
    acts:[act('floor-wall',{span:[0,1]},7),act('helix-up',{items:[gift(.37,'bubble'),star(.857)]},16),act('bridge',{preset:'calm',tone:1},11),act('helix-up',{items:[gift(.52,'time')]},16)],
    fallback:[act('floor-wall',{span:[0,1]},6),act('bridge',{preset:'ascent',tone:1},25),act('bridge',{preset:'stairs',tone:2},20)]},
-  {id:'c3',title:'거울 정원',subtitle:'보이는 대로 이어지는 길',bpm:100,seed:303,glow:['#9be8da','#c9a2ff'],
+  {id:'c3',title:'거울 정원',subtitle:'보이는 게 다가 아니야',bpm:100,seed:303,glow:['#9be8da','#c9a2ff'],
    acts:[act('bridge',{preset:'garden',tone:3,items:[gift(.375,'bubble')]},25),act('penrose',{items:[gift(.55,'feather'),star(.884)]},16),act('bridge',{preset:'dawn',tone:3},14),act('align',{},7)],
    fallback:[act('bridge',{preset:'garden',tone:3},24),act('floor-wall',{span:[1,2]},7),act('bridge',{preset:'dawn',tone:3},17),act('bridge',{preset:'calm',tone:3},11)]},
-  {id:'c4',title:'내려오는 길',subtitle:'소용돌이처럼 빨라지는 하강',bpm:104,seed:404,glow:['#ffa7d1','#ffd98a'],
+  {id:'c4',title:'내려오는 길',subtitle:'내려갈 땐 발이 바쁘다',bpm:104,seed:404,glow:['#ffa7d1','#ffd98a'],
    acts:[act('helix-down',{items:[gift(.595,'time')]},14),act('bridge',{preset:'descent',tone:2,items:[star(.4216),gift(.62,'feather')]},22),act('floor-wall',{span:[0,2]},10)],
    fallback:[act('bridge',{preset:'descent',tone:2},22),act('bridge',{preset:'stairs',tone:2},20),act('floor-wall',{span:[0,2]},10)]},
-  {id:'c5',title:'새벽의 탑',subtitle:'오르고, 숨 돌리고, 내려와 문을 연다',bpm:100,seed:505,glow:['#ffeca5','#ff9ed8'],boss:{id:'B01',n:1,name:'큐브'},
+  {id:'c5',title:'새벽의 탑',subtitle:'큐브도 사람이네',bpm:100,seed:505,glow:['#ffeca5','#ff9ed8'],boss:{id:'B01',n:1,name:'큐브'},
    /* R105 boss B01 (boss-act.js): one boss act; the classic acts below are the fallback when the boss act is missing */
    acts:[act('boss',{trip:'c1',boss:'B01',items:[{kind:'bubble',ph:0,ev:3},{kind:'memory-star',ph:1,ev:4,lane:'hi'},{kind:'time',ph:2,ev:3}]},72)],
    fallback:[act('floor-wall',{span:[0,1]},7),act('bridge',{preset:'stairs',tone:0},20),act('bridge',{preset:'calm',tone:1},11),act('bridge',{preset:'dawn',tone:2},18),act('floor-wall',{span:[1,2]},9)]}

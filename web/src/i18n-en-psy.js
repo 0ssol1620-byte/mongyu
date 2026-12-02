@@ -6,11 +6,13 @@ root.MongyuI18n.register('en',{},{phrases:{
  // campaign screen
  '꿈의 길':'Dream Road','새벽 계단의 탑':'Dawn Stair Tower','처음으로':'Home','모든 길을 걸었어요':'You have walked every road',
  '첫 걸음':'First Steps','올라가는 길':'The Climb','거울 정원':'Mirror Garden','내려오는 길':'The Descent','새벽의 탑':'Tower of Dawn',
- '접힌 길에서 달리기를 배워요':'Learn to run on folded roads','탑을 감아 오르는 나선':'A spiral winding up the tower','보이는 대로 이어지는 길':'A road that joins up as it looks',
- '소용돌이처럼 빨라지는 하강':'A descent that whirls faster','오르고, 숨 돌리고, 내려와 문을 연다':'Climb, catch your breath, come down, open the gate',
+ '일단 한 발만 떼 보자':'Just one step. Then we see','돌돌 감아 올라가기':'Roll yourself up the tower','보이는 게 다가 아니야':'What you see is not all of it',
+ '내려갈 땐 발이 바쁘다':'Going down, the feet get busy','큐브도 사람이네':'Even a cube has feelings','우아한 척 달리는 길':'A road where I pretend to be graceful',
  '앞 코스를 완주하면 열려요':'Finish the course before it to unlock','별 없음':'No stars',
  // result panel
  '빛의 문이 열렸어':'The gate of light opened','꿈이 접혔네':'The dream folded up','새 최고 기록':'New best',
+ '우아함은 비밀로 해줘.':'Keep the grace a secret.','이 정도면 꿈값은 했다.':'That was worth the dream.','다음 꿈도 접혀 있을 거야.':'The next dream will be folded too.',
+ '괜찮아. 꿈은 다시 접히니까.':'It is fine. Dreams fold again.','여기서 자면 그냥 꿈이야.':'Fall asleep here and it is just a dream.','다리도 아직 준비 중이었나 봐.':'The bridge was still getting ready.',
  '끝까지 가기':'Reach the end','빛 조각 모으기':'Collect light shards','안 부딪히기':'No bumps',
  '오로라의 문을 지났어요':'You passed through the aurora gate','한 번도 안 넘어졌어요':'You never fell',
  '꿈의 길로':'To Dream Road','이 구간부터 다시':'Retry from this stretch','처음부터':'From the start','다시 달리기':'Retry',

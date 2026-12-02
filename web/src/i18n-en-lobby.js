@@ -4,7 +4,9 @@ if(root.MONGYU_UI_EDITION!==true||!root.MongyuI18n?.register)return;
 /* The lookup falls back from the current language to ko and then en, so every key defined for en also needs its Korean text here,
    otherwise Korean players would see English for it. */
 root.MongyuI18n.register('ko',{
- 'lobby.modes':'다른 꿈','pause.title':'잠깐 멈춤',
+ 'lobby.modes':'다른 꿈','pause.title':'잠깐 멈춤','lobby.tagline':'일단 뛰고 보자',
+ 'pause.quip1':'숨은 쉬라고 있는 거야.','pause.quip2':'멈춰도 꿈은 안 도망가.','pause.quip3':'이 구간, 나만 어려운 거지?',
+ 'pause.quip4':'다리 상태 점검 중.','pause.quip5':'지금 잘 가고 있는지 물어볼 사람이 없다.','pause.quip6':'여기서 자면 다시 꿈이야.',
  'settings.title':'설정','settings.secSound':'소리','settings.secScreen':'화면','settings.secAccess':'접근성','settings.secInfo':'정보',
  'settings.soundOn':'소리 켜기','settings.soundOnSub':'음악과 효과음 모두',
  'settings.intensity':'꿈의 강도','settings.intensitySub':'화면 연출의 세기',
@@ -15,7 +17,9 @@ root.MongyuI18n.register('ko',{
  'settings.thisRun':'이번 달리기','settings.skip':'연습 건너뛰기','settings.credits':'음악 출처와 이용 조건'
 });
 root.MongyuI18n.register('en',{
- 'common.close':'Close','common.home':'Home','lobby.modes':'Other dreams','pause.title':'Paused',
+ 'common.close':'Close','common.home':'Home','lobby.modes':'Other dreams','pause.title':'Paused','lobby.tagline':"Let's just run.",
+ 'pause.quip1':'Breaks exist for a reason.','pause.quip2':'The dream will not run off.','pause.quip3':'This stretch is hard for everyone. Right?',
+ 'pause.quip4':'Inspecting the bridge. Stand by.','pause.quip5':'Nobody here to ask if I am doing this right.','pause.quip6':'Fall asleep here and it is a dream again.',
  'settings.title':'Settings','settings.secSound':'Sound','settings.secScreen':'Display','settings.secAccess':'Accessibility','settings.secInfo':'Info',
  'settings.soundOn':'Sound on','settings.soundOnSub':'Music and effects',
  'settings.intensity':'Dream intensity','settings.intensitySub':'Visual strength',

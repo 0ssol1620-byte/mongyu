@@ -504,6 +504,15 @@
       "w": 720,
       "h": 1279,
       "kind": "bg"
+    },
+    "lobby-dream": {
+      "file": "lobby-dream.webp",
+      "mime": "image/webp",
+      "sha256": "c684b05922b801f60bed2d50b85a3d3d64cc5f4da42baffd5992667dfc2d4450",
+      "bytes": 226604,
+      "w": 720,
+      "h": 1518,
+      "kind": "bg"
     }
   }
 }
