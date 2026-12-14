@@ -35,8 +35,9 @@ def wait_for_label(label, *, tap=False):
             press(next(node for node in nodes if node.get('text') == 'Close app'))
             time.sleep(0.8)
             continue
+        # Android WebView folds CSS button glyphs into accessibility text.
         matched = next((node for node in nodes if node.get('package') == PACKAGE
-                        and label in tuple((value or '').rstrip(' ›→↗▸') for value in (node.get('text'), node.get('content-desc')))), None)
+                        and label in tuple((value or '').strip(' ↻◎◇⌂›→↗▸') for value in (node.get('text'), node.get('content-desc')))), None)
         if matched is not None:
             if tap:
                 press(matched)
