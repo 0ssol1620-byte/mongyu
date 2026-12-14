@@ -712,8 +712,22 @@ body[data-square=true] #wakeOpen{
 #wakeDialog svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #wakeDialog button:active,body[data-square=true] #wakeOpen:active{translate:0 3px;box-shadow:none}
 #wakeDialog button:focus-visible{outline:3px solid #8ffff4;outline-offset:3px}
-#wakeInfo::first-line{font-size:22px;color:#ffde87;font-weight:900}
-#wakeSheet{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(288px,80vw);text-align:center;background:#190f30;border:3px solid #ffdf7c;box-shadow:6px 6px #ff5285;padding:20px}
-#wakeInfo{white-space:pre-line;line-height:1.65;margin:0 0 14px;font:750 17px/1.65 system-ui}
-#wakeDialog #wakePlay{background:#ffcf55;color:#201134;min-width:150px;font-size:18px}
+#wakeSheet{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(324px,87vw);max-height:96dvh;overflow:auto;text-align:center;background:#160f2b;border:3px solid var(--light);box-shadow:5px 5px var(--neon),0 10px 50px #0b0718b0;padding:10px 12px 12px}
+#wakeDialog,#wakeDialog button,#wakeOpen,#wakeOpen b{font-family:Galmuri,system-ui,sans-serif!important}
+#wakeRoute{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+#wakeRoute strong{display:block;font-size:clamp(15px,4.8vw,20px);color:var(--light)}
+#wakeRoute small{color:var(--neon);font-size:12px}
+#wakeRoute button{font:700 30px/1 system-ui;color:var(--light);border:0;background:none;padding:0;height:44px}
+#wakeRoute button:disabled{visibility:hidden}
+#wakeInfo{white-space:pre-line;line-height:1.65;margin:9px 0;font-size:clamp(12px,3.5vw,14px);word-break:keep-all}
+#wakeStamps{border-top:1px dashed #70577c;padding:10px 0 2px;font-size:12px;color:#b1a1c4}
+#wakeStamps span{margin:0 5px}
+#wakeStamps span[data-earned=true]{color:#ffdc6a}
+#wakeHint{font-size:12px;line-height:1.6;color:var(--neon);margin:7px 0}
+#wakeDialog #wakePlay{transition:none;background:var(--light);color:#201134;min-width:62%;font-size:18px;border:0;box-shadow:0 3px var(--neon)}
+#wakeFoot{margin-top:10px;color:#e3d9ff;font-size:12px}
+#wakeGoal{margin-top:5px;color:#c7b2db;font-size:11px}
+#wakeDialog #wakeFoot button{padding:0 6px;border:0;background:none;color:var(--light);min-height:36px;text-decoration:underline}
+#wakeDialog [hidden]{display:none!important}
+@media(max-height:410px){#wakeSheet{padding:5px 10px}#wakeInfo,#wakeFoot{margin:4px 0}#wakeStamps{padding:4px 0}#wakeHint{margin:3px 0}#wakeRoute strong{font-size:17px}}
 @media(max-height:520px){body[data-square=true] #wakeOpen{margin-bottom:1px;min-height:36px}}

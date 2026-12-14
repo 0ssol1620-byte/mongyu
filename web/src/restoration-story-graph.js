@@ -69,7 +69,7 @@ const sequences=freeze([
           "str-282"
         ],
         "sourceTextIndex": 2,
-        "text": "내 눈이 이상해진 걸까.",
+        "text": "저 모서리, 아까도 지났는데.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -84,7 +84,7 @@ const sequences=freeze([
           "str-038"
         ],
         "sourceTextIndex": 3,
-        "text": "둘러봐도 모서리투성이네.",
+        "text": "아니다. 아까는 세탁소, 지금은 세탁된 양말.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -99,7 +99,7 @@ const sequences=freeze([
           "str-069"
         ],
         "sourceTextIndex": 4,
-        "text": "그런데 자꾸 눈길이 간다.",
+        "text": "양말 한 짝이 나보다 빨라.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -135,7 +135,7 @@ const sequences=freeze([
           "str-198"
         ],
         "sourceTextIndex": 5,
-        "text": "모양만 보고 얕봤다가 큰코다쳤다.",
+        "text": "벽에 부딪혔더니 영수증이 나왔다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -150,7 +150,7 @@ const sequences=freeze([
           "str-559"
         ],
         "sourceTextIndex": 6,
-        "text": "한 대 맞고 나니 정신이 번쩍 든다.",
+        "text": "「새벽 세 시. 꿈 수선비, 일요일 하루.」",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -165,7 +165,7 @@ const sequences=freeze([
           "str-106"
         ],
         "sourceTextIndex": 7,
-        "text": "보기 좋다고 순한 건 아니었네.",
+        "text": "어쩐지 이번 주가 짧더라니.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -201,7 +201,7 @@ const sequences=freeze([
           "str-257"
         ],
         "sourceTextIndex": 8,
-        "text": "저 모난 모습이 낯설지 않다.",
+        "text": "영수증 뒷면에 네 글씨가 있다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -216,7 +216,7 @@ const sequences=freeze([
           "str-205"
         ],
         "sourceTextIndex": 9,
-        "text": "끌리면서도 다가가기 어려웠던 사람이 있었지.",
+        "text": "「일요일 두 시. 세탁소 앞.」",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -231,7 +231,7 @@ const sequences=freeze([
           "str-457"
         ],
         "sourceTextIndex": 40,
-        "text": "눈길을 붙잡고 마음에는 상처를 남겼던 사람.",
+        "text": "그날 넌 오지 않았고, 난 네 시까지 기다렸다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -267,7 +267,7 @@ const sequences=freeze([
           "str-191"
         ],
         "sourceTextIndex": 47,
-        "text": "너도 혼자야?",
+        "text": "너도 여기서 누굴 기다려?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -281,7 +281,7 @@ const sequences=freeze([
           "str-399"
         ],
         "sourceTextIndex": 48,
-        "text": "처음 보는 눈빛인데, 왜 그렇게 빤히 봐?",
+        "text": "아니. 난 네 양말 따라왔는데.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -295,7 +295,7 @@ const sequences=freeze([
           "str-415"
         ],
         "sourceTextIndex": 49,
-        "text": "장난꾸러기처럼 생겼네. 같이 갈까?",
+        "text": "이걸 어디서 찾았어? 앗, 말도 하네?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -309,7 +309,7 @@ const sequences=freeze([
           "str-233"
         ],
         "sourceTextIndex": 50,
-        "text": "만나자마자 별명부터 붙이는 거야?",
+        "text": "꿈에서 개가 짖으면 그게 더 이상하지.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -323,7 +323,7 @@ const sequences=freeze([
           "str-385"
         ],
         "sourceTextIndex": 112,
-        "text": "좋아, 오늘부터 길동무다. 함께 가자!",
+        "text": "난 길이야. 넌 이름이 뭐야?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -337,7 +337,7 @@ const sequences=freeze([
           "str-473"
         ],
         "sourceTextIndex": 113,
-        "text": "어쩌다 보니 이 사람과 한패가 됐네.",
+        "text": "솔. 산책은 내가 시켜 줄게. 잘 따라와.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -372,7 +372,7 @@ const sequences=freeze([
           "str-156"
         ],
         "sourceTextIndex": 10,
-        "text": "한동안 눌러 둔 그리움이 올라온다.",
+        "text": "솔이 앞서 달리다가 자꾸 뒤를 본다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -387,7 +387,7 @@ const sequences=freeze([
           "str-336"
         ],
         "sourceTextIndex": 11,
-        "text": "그 사람의 하루는 지금 어떨까.",
+        "text": "그날 너도 모서리 너머에서 날 봤을까.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -423,7 +423,7 @@ const sequences=freeze([
           "str-243"
         ],
         "sourceTextIndex": 12,
-        "text": "작은 동행이 생겼다. 이제 혼자 걷진 않겠네.",
+        "text": "솔은 횡단보도 앞에서 꼭 앉는다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -444,7 +444,7 @@ const sequences=freeze([
           "str-508"
         ],
         "sourceTextIndex": 13,
-        "text": "이 아이를 보는데도 오래전 사람이 떠오른다.",
+        "text": "신호가 바뀌면 내 신발을 한 번 툭 친다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -486,7 +486,7 @@ const sequences=freeze([
           "str-350"
         ],
         "sourceTextIndex": 14,
-        "text": "네 해나 이 안에서 지냈구나. 줄곧 나 혼자.",
+        "text": "이상하다. 네 번이나 봄이 지났는데.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -501,7 +501,7 @@ const sequences=freeze([
           "str-461"
         ],
         "sourceTextIndex": 15,
-        "text": "계속 이렇게만 지낼 수는 없어.",
+        "text": "난 아직도 그날 입은 셔츠 차림이다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -516,7 +516,7 @@ const sequences=freeze([
           "str-131"
         ],
         "sourceTextIndex": 16,
-        "text": "내 곁에도 마음을 나눌 사람이 있으면 좋겠다.",
+        "text": "주머니엔 세탁소 번호표. 물에 젖었다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -552,7 +552,7 @@ const sequences=freeze([
           "str-387"
         ],
         "sourceTextIndex": 51,
-        "text": "어르신, 이 길은 어디로 이어져요?",
+        "text": "혹시 이 번호, 벌써 지나갔나요?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -566,7 +566,7 @@ const sequences=freeze([
           "str-076"
         ],
         "sourceTextIndex": 52,
-        "text": "젊은이, 잠깐 이쪽으로 와 봐.",
+        "text": "사 년 전에. 그래도 옷은 아직 여기 있지.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -580,7 +580,7 @@ const sequences=freeze([
           "str-523"
         ],
         "sourceTextIndex": 53,
-        "text": "저를 부르셨나요?",
+        "text": "그런데 왜 제 등에 올라타세요?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -594,7 +594,7 @@ const sequences=freeze([
           "str-535"
         ],
         "sourceTextIndex": 54,
-        "text": "심심하니 함께 가자꾸나. 내 등에 올라타도 좋아.",
+        "text": "허리가 아파서. 옷걸이 노릇도 힘들어.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -608,7 +608,7 @@ const sequences=freeze([
           "str-223"
         ],
         "sourceTextIndex": 114,
-        "text": "어느새 등에 올라타 있네요. 언제 이렇게 된 거죠?",
+        "text": "제 셔츠에서 바닷물 냄새가 나요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -623,14 +623,14 @@ const sequences=freeze([
           "str-542"
         ],
         "sourceTextIndex": 115,
-        "text": "참 신기한 동행이구나.",
+        "text": "세탁소가 바다에 있어요?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 2,
         "actorSheetIndex": 2,
         "actorRenderCode": 4,
         "markerCode": 3,
-        "alternateText": "참 신기한 동행이구나.",
+        "alternateText": "물 빠지면 걸어갈 만해.",
         "alternateSourceTextIndex": 115,
         "alternation": "native-parity-structure-authored-cadence"
       }
@@ -661,7 +661,7 @@ const sequences=freeze([
           "str-211"
         ],
         "sourceTextIndex": 17,
-        "text": "길에서 어르신과 인연이 닿았다.",
+        "text": "담 할머니가 셔츠를 탁 털었다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -676,7 +676,7 @@ const sequences=freeze([
           "str-474"
         ],
         "sourceTextIndex": 18,
-        "text": "함께 있으니 마음의 날이 조금 무뎌진다.",
+        "text": "주머니에서 파도 한 줄이 쏟아졌다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -712,7 +712,7 @@ const sequences=freeze([
           "str-279"
         ],
         "sourceTextIndex": 19,
-        "text": "강아지와 어르신까지. 뜻밖의 인연은 늘어나는데.",
+        "text": "솔이 파도를 타고, 할머니는 내 등을 타고.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -727,7 +727,7 @@ const sequences=freeze([
           "str-277"
         ],
         "sourceTextIndex": 20,
-        "text": "설레는 만남도 내게 찾아오면 좋겠다.",
+        "text": "나는 대체 뭘 타지? 아, 막차.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -763,7 +763,7 @@ const sequences=freeze([
           "str-268"
         ],
         "sourceTextIndex": 21,
-        "text": "먼저 안부를 물으면 어떨까.",
+        "text": "막차 창에 비친 내 손. 전화기를 꼭 쥐고 있다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -778,7 +778,7 @@ const sequences=freeze([
           "str-020"
         ],
         "sourceTextIndex": 22,
-        "text": "아직 내 메시지를 막아 두었으려나.",
+        "text": "보내지 못한 인사만 네 줄이다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -814,7 +814,7 @@ const sequences=freeze([
           "str-369"
         ],
         "sourceTextIndex": 23,
-        "text": "기다려도 소식이 오지 않는다.",
+        "text": "전송 버튼 위에 빗방울이 떨어졌다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -829,7 +829,7 @@ const sequences=freeze([
           "str-434"
         ],
         "sourceTextIndex": 24,
-        "text": "마음을 닫는 데에는 정말 빈틈이 없네.",
+        "text": "지우고 보니, 창밖에서 누가 웃고 있다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -865,7 +865,7 @@ const sequences=freeze([
           "str-486"
         ],
         "sourceTextIndex": 55,
-        "text": "저쪽에서 누군가 다가온다. 가슴이 뛴다.",
+        "text": "저기요. 유리창 바깥은 위험한데요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -879,7 +879,7 @@ const sequences=freeze([
           "str-381"
         ],
         "sourceTextIndex": 56,
-        "text": "잠시 얘기해도 될까요?",
+        "text": "여기서 보면 그쪽이 바깥인데요?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -893,7 +893,7 @@ const sequences=freeze([
           "str-063"
         ],
         "sourceTextIndex": 57,
-        "text": "물론이죠. 갑자기 긴장되네.",
+        "text": "어라. 그러네요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -907,7 +907,7 @@ const sequences=freeze([
           "str-344"
         ],
         "sourceTextIndex": 58,
-        "text": "조금 더 편하게 불러도 괜찮죠?",
+        "text": "여울이에요. 창문 좀 열어 주실래요?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -921,7 +921,7 @@ const sequences=freeze([
           "str-549"
         ],
         "sourceTextIndex": 59,
-        "text": "그럼요. 이렇게 가까워져도 되는 걸까.",
+        "text": "잠깐만요. 손잡이가… 생선이네?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -935,7 +935,7 @@ const sequences=freeze([
           "str-468"
         ],
         "sourceTextIndex": 60,
-        "text": "많이 지쳤네요. 이번 길은 제가 맡을게요.",
+        "text": "간지럼을 태워 봐요. 그럼 열려요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -949,7 +949,7 @@ const sequences=freeze([
           "str-199"
         ],
         "sourceTextIndex": 61,
-        "text": "이런 날도 오는구나. 몸이 저절로 들썩인다.",
+        "text": "손잡이가 웃자 창문이 활짝 열렸다.",
         "kind": "action",
         "authored": true,
         "speakerLane": 0,
@@ -963,7 +963,7 @@ const sequences=freeze([
           "str-314"
         ],
         "sourceTextIndex": 62,
-        "text": "나도 함께 신나게 달려 볼래요!",
+        "text": "여울이 빈 좌석을 두드렸다.",
         "kind": "action",
         "authored": true,
         "speakerLane": 1,
@@ -978,14 +978,14 @@ const sequences=freeze([
           "str-389"
         ],
         "sourceTextIndex": 63,
-        "text": "한쪽에서 흥겨운 소리를 보낸다.",
+        "text": "딱, 따닥.",
         "kind": "action",
         "authored": true,
         "speakerLane": 2,
         "actorSheetIndex": 3,
         "actorRenderCode": 4,
         "markerCode": 3,
-        "alternateText": "다른 쪽이 그 장단을 이어받는다.",
+        "alternateText": "따닥, 딱!",
         "alternateSourceTextIndex": 64,
         "alternation": "native-parity-structure-authored-cadence"
       }
@@ -1016,7 +1016,7 @@ const sequences=freeze([
           "str-475"
         ],
         "sourceTextIndex": 25,
-        "text": "드디어 함께할 사람이 생겼다!",
+        "text": "여울이 손가락을 튕기면 가로등이 켜졌다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1031,7 +1031,7 @@ const sequences=freeze([
           "str-206"
         ],
         "sourceTextIndex": 26,
-        "text": "마주 볼 때마다 마음이 들뜬다.",
+        "text": "나도 한번 튕겼다. 정차 벨이 울렸다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1046,7 +1046,7 @@ const sequences=freeze([
           "str-159"
         ],
         "sourceTextIndex": 27,
-        "text": "숨을 고르자. 너무 신이 났어.",
+        "text": "한 정거장 일찍 내린 둘은 실컷 웃었다.",
         "kind": "action",
         "authored": true,
         "speakerLane": null,
@@ -1082,7 +1082,7 @@ const sequences=freeze([
           "str-239"
         ],
         "sourceTextIndex": 28,
-        "text": "새 사람이 곁에 있는데도 지난 얼굴이 겹친다.",
+        "text": "여울이 물었다. “어디 가요?”",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1097,7 +1097,7 @@ const sequences=freeze([
           "str-017"
         ],
         "sourceTextIndex": 29,
-        "text": "비교하는 내 마음부터 들여다봐야겠다.",
+        "text": "난 또 세탁소 쪽을 가리키고 있었다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1133,7 +1133,7 @@ const sequences=freeze([
           "str-066"
         ],
         "sourceTextIndex": 30,
-        "text": "더 늦기 전에 이 관계를 정리해야겠다.",
+        "text": "여울은 매번 내 쪽 창문만 닦았다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1148,7 +1148,7 @@ const sequences=freeze([
           "str-335"
         ],
         "sourceTextIndex": 31,
-        "text": "분명 매력적인 사람인데.",
+        "text": "그 너머로 내가 누굴 찾는지 알면서.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1163,7 +1163,7 @@ const sequences=freeze([
           "str-065"
         ],
         "sourceTextIndex": 32,
-        "text": "마음은 아직 지난 자리에 묶여 있다.",
+        "text": "다음 정류장에선 솔직히 말해야지.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1199,7 +1199,7 @@ const sequences=freeze([
           "str-562"
         ],
         "sourceTextIndex": 65,
-        "text": "우리, 잠깐 얘기할 수 있을까.",
+        "text": "여울아. 나, 기다리는 사람이 있어.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1213,7 +1213,7 @@ const sequences=freeze([
           "str-016"
         ],
         "sourceTextIndex": 66,
-        "text": "무슨 말을 하려고 그래요?",
+        "text": "알아요. 일요일마다 여기서 내리잖아요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1227,7 +1227,7 @@ const sequences=freeze([
           "str-562"
         ],
         "sourceTextIndex": 65,
-        "text": "우리, 잠깐 얘기할 수 있을까.",
+        "text": "내가 진작 말했어야 했어.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1241,7 +1241,7 @@ const sequences=freeze([
           "str-251"
         ],
         "sourceTextIndex": 67,
-        "text": "우리 사이를 끝내자는 말, 맞죠?",
+        "text": "그건 맞아요. 근데 오늘은 내가 먼저 내릴래요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1255,7 +1255,7 @@ const sequences=freeze([
           "str-316"
         ],
         "sourceTextIndex": 68,
-        "text": "아직 꺼내지도 않았는데 알고 있었구나.",
+        "text": "저쪽엔 뭐가 있을까. 한 번도 안 물어봤네.",
         "kind": "thought",
         "authored": true,
         "speakerLane": 0,
@@ -1269,7 +1269,7 @@ const sequences=freeze([
           "str-053"
         ],
         "sourceTextIndex": 69,
-        "text": "괜찮아요. 여기서 각자 가요.",
+        "text": "바다요. 나도 만나러 갈 사람이 있거든요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1283,7 +1283,7 @@ const sequences=freeze([
           "str-015"
         ],
         "sourceTextIndex": 70,
-        "text": "붙잡는 말 없이 둘은 한발씩 물러선다.",
+        "text": "길이 창문을 두드린다.",
         "kind": "action",
         "authored": true,
         "speakerLane": 0,
@@ -1297,7 +1297,7 @@ const sequences=freeze([
           "str-015"
         ],
         "sourceTextIndex": 70,
-        "text": "붙잡는 말 없이 둘은 한발씩 물러선다.",
+        "text": "여울이 승강장 쪽 유리에 손을 댄다.",
         "kind": "action",
         "authored": true,
         "speakerLane": 1,
@@ -1312,14 +1312,14 @@ const sequences=freeze([
           "str-389"
         ],
         "sourceTextIndex": 63,
-        "text": "한쪽에서 흥겨운 소리를 보낸다.",
+        "text": "딱, 따닥.",
         "kind": "action",
         "authored": true,
         "speakerLane": 2,
         "actorSheetIndex": 3,
         "actorRenderCode": 4,
         "markerCode": 3,
-        "alternateText": "다른 쪽이 그 장단을 이어받는다.",
+        "alternateText": "따닥, 딱. 잘 가요.",
         "alternateSourceTextIndex": 64,
         "alternation": "native-parity-structure-authored-cadence"
       }
@@ -1350,7 +1350,7 @@ const sequences=freeze([
           "str-149"
         ],
         "sourceTextIndex": 33,
-        "text": "다시 그 사람 생각이다.",
+        "text": "솔이 양말을 물고 달린다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1365,7 +1365,7 @@ const sequences=freeze([
           "str-515"
         ],
         "sourceTextIndex": 34,
-        "text": "걸음을 옮겨도 생각이 따라온다.",
+        "text": "세탁소 간판이 보인다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1380,7 +1380,7 @@ const sequences=freeze([
           "str-516"
         ],
         "sourceTextIndex": 35,
-        "text": "잊었다 싶으면 또 떠오른다.",
+        "text": "빨간 우산도 하나.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1395,7 +1395,7 @@ const sequences=freeze([
           "str-517"
         ],
         "sourceTextIndex": 36,
-        "text": "말없이 달리는 동안에도.",
+        "text": "우산 끝에서 빗물이 떨어진다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1410,7 +1410,7 @@ const sequences=freeze([
           "str-518"
         ],
         "sourceTextIndex": 37,
-        "text": "아직 보고 싶은 마음이 남았다.",
+        "text": "네가 온 날도 비가 왔었나?",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1446,7 +1446,7 @@ const sequences=freeze([
           "str-553"
         ],
         "sourceTextIndex": 38,
-        "text": "길을 계속 가다 보면 다시 마주칠 날도 있을까.",
+        "text": "모서리를 돌면 널 만난다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1461,7 +1461,7 @@ const sequences=freeze([
           "str-090"
         ],
         "sourceTextIndex": 39,
-        "text": "지금은 이 흐름에 몸을 맡겨 보자.",
+        "text": "이번에는 멈춰서, 끝까지 듣자.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1497,7 +1497,7 @@ const sequences=freeze([
           "str-236"
         ],
         "sourceTextIndex": 71,
-        "text": "정말 너구나. 긴 길 끝에서 다시 만났네.",
+        "text": "빨간 우산. 아직도 그거 쓰네.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1512,7 +1512,7 @@ const sequences=freeze([
           "str-444"
         ],
         "sourceTextIndex": 41,
-        "text": "얼마나 오래 네 소식을 기다렸는지 몰라.",
+        "text": "가게 문은 진작 닫혔는데.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1527,7 +1527,7 @@ const sequences=freeze([
           "str-459"
         ],
         "sourceTextIndex": 72,
-        "text": "이번에는 아무 말 없이 지나치지 마.",
+        "text": "나, 네가 오지 않은 줄 알았어.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1542,7 +1542,7 @@ const sequences=freeze([
           "str-334"
         ],
         "sourceTextIndex": 42,
-        "text": "그렇게 떠난 뒤 어디에서 지냈어?",
+        "text": "어디서 기다렸어?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1557,7 +1557,7 @@ const sequences=freeze([
           "str-466"
         ],
         "sourceTextIndex": 73,
-        "text": "미안해요. 제 행동이 그렇게 큰 상처였나요?",
+        "text": "뒷문이요. 새로 낸 문.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1572,7 +1572,7 @@ const sequences=freeze([
           "str-526"
         ],
         "sourceTextIndex": 74,
-        "text": "내게는 오래 남았어.",
+        "text": "여기 문이 두 개였어?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1587,7 +1587,7 @@ const sequences=freeze([
           "str-299"
         ],
         "sourceTextIndex": 75,
-        "text": "왜 그렇게 했는지 궁금하지 않아요?",
+        "text": "네. 가게가 모퉁이에 있잖아요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1602,7 +1602,7 @@ const sequences=freeze([
           "str-062"
         ],
         "sourceTextIndex": 76,
-        "text": "이번에는 네 얘기를 듣고 싶어.",
+        "text": "그날 왜 전화 안 했어?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1617,7 +1617,7 @@ const sequences=freeze([
           "str-493"
         ],
         "sourceTextIndex": 77,
-        "text": "어디서부터 얘기해야 할까요.",
+        "text": "사실은…",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 1,
@@ -1632,7 +1632,7 @@ const sequences=freeze([
           "str-456"
         ],
         "sourceTextIndex": 100,
-        "text": "말을 고르다가 다시 멈춘다.",
+        "text": "전화를 걸긴 했어요.",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 1,
@@ -1647,7 +1647,7 @@ const sequences=freeze([
           "str-246"
         ],
         "sourceTextIndex": 101,
-        "text": "한참 망설인 뒤에야 마음을 꺼낸다.",
+        "text": "벨이 한 번 울릴 때마다 끊었어요.",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 1,
@@ -1662,7 +1662,7 @@ const sequences=freeze([
           "str-227"
         ],
         "sourceTextIndex": 78,
-        "text": "마음이 있었어요. 그래서 더 서툴렀나 봐요.",
+        "text": "목소리를 들으면 또 좋다고 할 것 같아서.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1677,7 +1677,7 @@ const sequences=freeze([
           "str-221"
         ],
         "sourceTextIndex": 79,
-        "text": "좋아하는 마음만큼 저도 아팠어요.",
+        "text": "좋아하는데도 만날 때마다 참 힘들었거든요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1692,7 +1692,7 @@ const sequences=freeze([
           "str-337"
         ],
         "sourceTextIndex": 80,
-        "text": "그때 서로 말할 수 있었으면 좋았을 텐데.",
+        "text": "나는 그날만 고치면 될 줄 알았어.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1707,7 +1707,7 @@ const sequences=freeze([
           "str-048"
         ],
         "sourceTextIndex": 81,
-        "text": "다시 기회를 주면 내가 먼저 달라져 볼게.",
+        "text": "지금 문을 돌아가면 다시 시작할 수 있을까?",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1722,7 +1722,7 @@ const sequences=freeze([
           "str-471"
         ],
         "sourceTextIndex": 82,
-        "text": "하지만 저는 되돌아갈 마음이 없어요.",
+        "text": "전 그날로 돌아가고 싶지 않아요.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1737,7 +1737,7 @@ const sequences=freeze([
           "str-108"
         ],
         "sourceTextIndex": 83,
-        "text": "겨우 다시 만났는데 여기서 끝이라고?",
+        "text": "그럼 우리…",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1752,7 +1752,7 @@ const sequences=freeze([
           "str-184"
         ],
         "sourceTextIndex": 84,
-        "text": "지나온 관계로 돌아가고 싶지는 않아요.",
+        "text": "다른 쪽으로 걸어요. 이제.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1767,7 +1767,7 @@ const sequences=freeze([
           "str-035"
         ],
         "sourceTextIndex": 85,
-        "text": "마음이 있었다는 말은 아직 남아 있잖아.",
+        "text": "우산은…",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1798,7 +1798,7 @@ const sequences=freeze([
           "str-035"
         ],
         "sourceTextIndex": 85,
-        "text": "마음이 있었다는 말은 아직 남아 있잖아.",
+        "text": "아니다. 비가 그쳤네.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 0,
@@ -1829,7 +1829,7 @@ const sequences=freeze([
           "str-208"
         ],
         "sourceTextIndex": 87,
-        "text": "쉽게 나오지 않는 말을 삼킨다.",
+        "text": "길은 주머니에서 번호표를 꺼냈다.",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 0,
@@ -1844,7 +1844,7 @@ const sequences=freeze([
           "str-555"
         ],
         "sourceTextIndex": 102,
-        "text": "인사말의 다음 음절이 늦게 따라온다.",
+        "text": "빗물에 번진 잉크가 손에 묻었다.",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 0,
@@ -1859,7 +1859,7 @@ const sequences=freeze([
           "str-374"
         ],
         "sourceTextIndex": 103,
-        "text": "붙잡던 말이 마침내 놓인다.",
+        "text": "네가 손수건을 건넸다.",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 0,
@@ -1874,7 +1874,7 @@ const sequences=freeze([
           "str-124"
         ],
         "sourceTextIndex": 89,
-        "text": "마지막 인사를 겨우 이어 간다.",
+        "text": "고마워. 그리고… 잘 가.",
         "kind": "hesitation",
         "authored": true,
         "speakerLane": 0,
@@ -1889,7 +1889,7 @@ const sequences=freeze([
           "str-421"
         ],
         "sourceTextIndex": 88,
-        "text": "이제 서로의 길로 가요.",
+        "text": "잘 가요, 길.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -1904,7 +1904,7 @@ const sequences=freeze([
           "str-537"
         ],
         "sourceTextIndex": 104,
-        "text": "지켜보던 이는 두 사람의 서툶을 생각한다.",
+        "text": "두 사람이 모퉁이를 돌아 사라졌다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1919,7 +1919,7 @@ const sequences=freeze([
           "str-512"
         ],
         "sourceTextIndex": 105,
-        "text": "그토록 기다려 온 만남이었는데.",
+        "text": "잠시 뒤, 세탁소 셔터가 올라갔다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1934,7 +1934,7 @@ const sequences=freeze([
           "str-050"
         ],
         "sourceTextIndex": 106,
-        "text": "막상 마주한 끝은 생각보다 조용하다.",
+        "text": "“손님! 양말 한 짝 두고 가셨어!”",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1949,7 +1949,7 @@ const sequences=freeze([
           "str-423"
         ],
         "sourceTextIndex": 107,
-        "text": "언젠가는 두 사람 모두 편안해지기를.",
+        "text": "솔이 기다렸다는 듯이 뛰어들었다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1964,7 +1964,7 @@ const sequences=freeze([
           "str-371"
         ],
         "sourceTextIndex": 108,
-        "text": "이 길을 끝까지 함께한 당신에게도 말을 건넨다.",
+        "text": "주머니 속에서 작은 종이가 바스락거렸다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1979,7 +1979,7 @@ const sequences=freeze([
           "str-372"
         ],
         "sourceTextIndex": 109,
-        "text": "누군가를 아끼는 마음이 나를 세우고, 내가 살아가는 세계도 넓힌다.",
+        "text": "「꿈 수선 완료. 일요일 하루 돌려드립니다.」",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1994,7 +1994,7 @@ const sequences=freeze([
           "str-220"
         ],
         "sourceTextIndex": 110,
-        "text": "떠오르는 사람이 있다면 짧은 안부부터 전해 보자.",
+        "text": "아침 열 시. 눈을 뜨니 비 냄새가 났다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2009,7 +2009,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "강아지와 함께 달렸던 길.",
+        "text": "발밑에서 솔이 꼬리를 쳤다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2024,7 +2024,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "할머니의 등에 기대어 쉬었던 순간.",
+        "text": "현관에는 담 할머니가 맡긴 셔츠 한 장.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2041,7 +2041,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "새 연인과 나누었던 마지막 인사.",
+        "text": "창문 너머로 여울의 장단이 들렸다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2058,7 +2058,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "모두 지나온 길에 남았습니다.",
+        "text": "딱, 따닥.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2075,7 +2075,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "돌아오지 않는 마음도 있습니다.",
+        "text": "길은 늦잠 대신 신발 끈을 묶었다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2092,7 +2092,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "주인공은 그 자리에 멈추지 않기로 했습니다.",
+        "text": "“솔아. 오늘은 네가 가고 싶은 데로 가자.”",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2109,7 +2109,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "다음 모서리 너머로 발을 내딛습니다.",
+        "text": "솔은 망설임 없이 이불로 뛰어들었다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2126,7 +2126,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "주인공의 이야기는 여기까지입니다.",
+        "text": "그래. 아직 일요일이니까.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -2143,7 +2143,7 @@ const sequences=freeze([
           "str-541"
         ],
         "sourceTextIndex": 111,
-        "text": "끝까지 함께 달려 주셔서 고맙습니다.",
+        "text": "함께 달려 줘서 고마워요.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,

@@ -46,3 +46,48 @@ test('every visible timing window accepts a tap, including alternating early and
   r.advance(100);assert.equal(r.t,96);assert.equal(r.hp,4);
  }
 });
+const Night=require('../src/night-routes.js');
+test('all six patterns allow full streaks, holds and identical awards per episode',()=>{
+ for(const [index,count,holds,score] of [[0,29,0,10150],[1,31,11,12810],[2,33,12,14010]]){
+  assert.notDeepEqual(Night.course(index,0),Night.course(index,1));
+  for(const seed of [0,1]){
+   const r=new Round(seed,index);
+   for(const [i,n] of r.notes.entries()){
+    r.advance(n.at-.58);
+    assert.equal(r.tap(),'perfect');
+    if(i===3)assert.ok(r.fever);
+    if(n.tail){
+     r.advance(r.t+1);assert.equal(n.bonus,true);assert.equal(r.hold,null);
+     r.release();
+    }
+   }
+   r.advance(96);
+   assert.equal(r.max,count);assert.equal(r.charged,holds);assert.equal(r.score,score);
+   assert.equal(Night.stamps(r),7);
+  }
+ }
+});
+test('taps without holding can still clear, false starts forfeit the clean badge',()=>{
+ const r=new Round(0,2);
+ r.tap();
+ for(const n of r.notes){
+  r.advance(n.at-.58);r.tap();r.release();
+ }
+ r.advance(96);
+ assert.equal(r.charged,0);assert.equal(r.hp,4);assert.equal(Night.stamps(r),3);
+});
+test('both endings remain accessible once all nine stars have been collected',()=>{
+ assert.equal(Night.epilogue([]),'');
+ assert.equal(Night.epilogue([1,2,7]),'');
+ const ending=Night.epilogue([3,7,1]);
+ assert.ok(ending);assert.equal(Night.epilogue([7,7,7],false),ending);
+ assert.notEqual(Night.epilogue([7,7,7]),ending);
+});
+test('episode scores follow the map clock with headroom for the fever cue',()=>{
+ const peak=data=>data.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+ for(const [index,story] of Night.routes.entries()){
+  const song=track(index);
+  assert.equal(song.length,Math.round(22050*96*60/story.bpm));
+  assert.ok(peak(song)+peak(chirp('fever'))<.85);
+ }
+});

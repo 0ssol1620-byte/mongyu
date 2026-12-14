@@ -5,6 +5,7 @@
   "origin-records.js",
   "engine.js",
   "square-world.js",
+  "night-routes.js",
   "wake.js",
   "opening-run.js",
   "restoration-catalog.js",

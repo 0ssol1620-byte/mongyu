@@ -6,11 +6,13 @@
 
 iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. 공유 메뉴에서 ‘홈 화면에 추가’를 선택하면 홈 화면에 아이콘을 만들 수 있습니다. 웹의 진행 기록은 접속한 주소의 브라우저 저장소에 남습니다. Android 8.0 이상의 R102 테스트 앱은 R103으로 업데이트할 수 있습니다.
 
-## 새벽반 · 38초 도전
+## 새벽반 · 사라진 일요일
 
-이 브랜치의 R103 빌드에서 타이틀의 **새벽반**을 누릅니다. 알람이나 식빵에 흰 원이 나타날 때 화면을 한 번 누르면 높이에 따라 점프하거나 몸을 숙입니다. 마지막 구간에서는 별을 받아칩니다. 키보드로는 스페이스바를 사용합니다. 29번 모두 정확히 맞추면 10,150점입니다. 재도전할 때 두 가지 박자 패턴이 번갈아 나옵니다. 최고점은 스토리 진행과 별도로 기기에 저장됩니다.
+이 브랜치의 빌드에서 **새벽반**을 누르고 양옆 화살표로 **일요일 도난 사건**, **해저 목욕탕**, **달나라 야간조**를 고르세요. 한 곡은 33~38초입니다. 흰 원이 나타나면 화면을 한 번 누르세요. 키보드에서는 스페이스바를 씁니다. 노란 꼬리는 한 박자 꾹 눌러 150점을 더 받을 수 있습니다.
 
-픽셀 캐릭터 4종, 150 BPM 음악과 판정음은 `web/src/wake.js`에서 직접 그리거나 합성합니다. 음량과 동작 줄이기는 기존 설정을 따릅니다. 첫 달리기에서는 장애물 앞 노란 발판에 맞춰 점프하세요.
+네 번 연속 정확히 맞히면 피버가 시작됩니다. 세 편을 완주하면 뒷이야기, 별 아홉 개를 모으면 비밀 결말이 열립니다. 곡마다 두 가지 박자 배치가 번갈아 나오고 최고점과 별은 따로 저장됩니다. [플레이 안내와 디자인 조사, 어셋 출처](docs/NIGHT_ROUTES_KO.md)
+
+상단의 공개 링크는 이전 배포판입니다. 이 브랜치는 `python3 scripts/build-playable.py`로 빌드하고 `web/MONGYU_R103.html`을 열어 확인할 수 있습니다.
 
 ### Android 출시 후보 만들기
 
@@ -20,7 +22,7 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 python3 scripts/build-playable.py
 python3 android/build-store-bundle.py --sdk "$ANDROID_SDK_ROOT" \
   --aapt2 ci/store-tools/aapt2 --bundletool ci/store-tools/bundletool.jar \
-  --application-id org.quadrift.mongyu --version-code 104 --version-name 1.0.0 \
+  --application-id org.quadrift.mongyu --version-code 105 --version-name 1.1.0 \
   --output android/outputs/Mongyu-unsigned.aab
 ```
 

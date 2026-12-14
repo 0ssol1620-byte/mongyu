@@ -54,6 +54,13 @@ if release in ('R99','R100','R101','R102','R103'):
     out=out.replace('<meta name="color-scheme"', '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽유"><meta name="color-scheme"',1)
 if release!='R92':out=out.replace('<title>몽유 · MONGYU R86</title>',f'<title>몽유 · MONGYU {release}</title>')
 if stage_hud:
+    font=(p/'assets/galmuri/Galmuri11-Bold.woff').read_bytes()
+    assert digest(font)=='6d5bc5a8719db30d14966b319fd20895af22b4c08a8284fa3bdd0068ee225f1d'
+    license_text=(p/'assets/galmuri/ofl.md').read_text(encoding='utf-8')
+    uri=base64.b64encode(font).decode('ascii')
+    face='@font-face{font-family:Galmuri;font-weight:700;font-display:swap;src:url(data:font/woff;base64,'+uri+') format("woff")}'
+    out=out.replace('</head>', '<style>'+face+'</style></head>',1)
+    out=out.replace('</body>', '<template id="fontLicense">'+license_text.replace('<','&lt;')+'</template></body>')
     icon='data:image/png;base64,'+base64.b64encode((p/'assets/mongyu.png').read_bytes()).decode('ascii')
     out=out.replace(f'<title>몽유 · MONGYU {release}</title>',
                     '<title>몽유</title><meta name="theme-color" content="#190f31">'

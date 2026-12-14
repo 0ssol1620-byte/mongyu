@@ -526,7 +526,13 @@ function syncMusicInfo(){
   source.target='_blank';source.rel='noopener noreferrer';source.textContent='효과음 · Kenney / '+pack;
   const license=document.createElement('a');license.setAttribute('href',sample.licenseUrl);
   license.target='_blank';license.rel='noopener noreferrer';license.textContent='CC0 1.0 · 음량 조절 및 PCM 변환';nodes.push(source,license);
- }credits.replaceChildren(...nodes)}}
+ }
+ if($('fontLicense')){
+  const details=document.createElement('details'),summary=document.createElement('summary'),terms=document.createElement('p');
+  summary.textContent='픽셀 글꼴 · 갈무리11 Bold · SIL OFL 1.1';
+  terms.textContent=$('fontLicense').content.textContent;details.append(summary,terms);nodes.push(details);
+ }
+ credits.replaceChildren(...nodes)}}
 }
 if($('musicCreditsToggle'))$('musicCreditsToggle').onclick=()=>{const node=$('musicCredits');if(!node)return;node.hidden=!node.hidden;$('musicCreditsToggle').setAttribute('aria-expanded',String(!node.hidden))};
 function dreamMusic(){
