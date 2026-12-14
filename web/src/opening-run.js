@@ -283,6 +283,7 @@ function draw(c,run,opts){
  }
  const live=root.MONGYU_STAGE_HUD&&root.MongyuWake;
  if(live&&opts.dreamIntensity!=='calm')root.MongyuWake.backdrop(c,w,h,run.mapChanges,time,reduced);
+ root.MongyuNightCast?.street(c,2,opts,time);
  if(live&&!reduced&&opts.dreamIntensity!=='calm'){
   // Short rays behind the rail mark the two bends without moving the hitboxes.
   const spin=Math.abs(Math.sin(foot.a*2));

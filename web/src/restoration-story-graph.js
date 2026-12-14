@@ -33,7 +33,7 @@ const sequences=freeze([
           "str-021"
         ],
         "sourceTextIndex": 1,
-        "text": "거울에 시커먼 녀석이 서 있다. 머리 뻗친 쪽이 나랑 똑같다.",
+        "text": "거울 속 그림자가 나보다 먼저 하품했다. 쟤도 밤샜나.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -135,7 +135,7 @@ const sequences=freeze([
           "str-198"
         ],
         "sourceTextIndex": 5,
-        "text": "벽에 부딪혔더니 영수증이 나왔다.",
+        "text": "해가 뱉은 영수증을 폈다. 내 이름 대신 ‘오 분만 더’.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -231,7 +231,7 @@ const sequences=freeze([
           "str-457"
         ],
         "sourceTextIndex": 40,
-        "text": "누가 기다리고 있었지?",
+        "text": "‘꼭’에 밑줄이 일곱 개다. 누구랑 한 약속이었지?",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -337,7 +337,7 @@ const sequences=freeze([
           "str-473"
         ],
         "sourceTextIndex": 113,
-        "text": "솔이야. 네가 길이니까. 솔이랑 길이랑, 솔길!",
+        "text": "솔. 네가 부르면 산책 가는 줄 알고 늘 뛰어갔어.",
         "kind": "dialogue",
         "authored": true,
         "speakerLane": 1,
@@ -501,7 +501,7 @@ const sequences=freeze([
           "str-461"
         ],
         "sourceTextIndex": 15,
-        "text": "혀 밑에 이름이 적혀 있었다. 길.",
+        "text": "깔창 밑에 내 이름이 적혀 있었다. 길.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -661,7 +661,7 @@ const sequences=freeze([
           "str-211"
         ],
         "sourceTextIndex": 17,
-        "text": "할머니가 내 주머니에 귤을 두 개 찔러 넣었다.",
+        "text": "할머니가 귤 두 개를 넣어 주셨다. “하나는 기다리는 애 줘.”",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -763,7 +763,7 @@ const sequences=freeze([
           "str-268"
         ],
         "sourceTextIndex": 21,
-        "text": "전화기에 부재중 전화가 가득했다. 전부 일요일 두 시.",
+        "text": "막차 맨 뒷자리에서 전화가 울렸다. 부재중 열일곱 통. 전부 일요일 두 시.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -963,7 +963,7 @@ const sequences=freeze([
           "str-314"
         ],
         "sourceTextIndex": 62,
-        "text": "이제 좀 앉아요. 한동안은 제가 뛸게요.",
+        "text": "그만 뛰고 앉아요. 이번 구간은 제가 뛸게요.",
         "kind": "action",
         "authored": true,
         "speakerLane": 1,
@@ -1319,7 +1319,7 @@ const sequences=freeze([
         "actorSheetIndex": 3,
         "actorRenderCode": 4,
         "markerCode": 3,
-        "alternateText": "가고 싶은 데요. 그 칸은 원래 비워 둬요.",
+        "alternateText": "이번엔 ‘나중에’ 말고, 진짜 갈 데를 적어요.",
         "alternateSourceTextIndex": 64,
         "alternation": "native-parity-structure-authored-cadence"
       }
@@ -1350,7 +1350,7 @@ const sequences=freeze([
           "str-149"
         ],
         "sourceTextIndex": 33,
-        "text": "세탁소 앞에 빨간 우산이 보인다.",
+        "text": "차표에 ‘세탁소 앞’이라고 쓰자, 종이 끝에서 빨간 우산이 폈다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1934,7 +1934,7 @@ const sequences=freeze([
           "str-050"
         ],
         "sourceTextIndex": 106,
-        "text": "한참 웃다가 가슴에 손을 얹었다.",
+        "text": "문밖에서 듣던 소리가 이젠 내 안에서 난다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1964,7 +1964,7 @@ const sequences=freeze([
           "str-371"
         ],
         "sourceTextIndex": 108,
-        "text": "어릴 때 문을 두드리던 내 박자다.",
+        "text": "어릴 때 우리 집 초인종이 고장 나면 내가 치던 박자다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,

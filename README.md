@@ -10,7 +10,9 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 
 **꿈속으로**에서 거울 속에 그림자만 남은 길의 이야기를 시작합니다. 첫 달리기에서는 강아지 솔이 뒤를 따르고 담 할머니가 등에 올라탑니다. **주머니**를 열어 물건을 누르면 길이 잊어버렸던 일요일의 기억을 읽을 수 있습니다. 이전 버전의 진행 기록을 그대로 사용합니다.
 
-[캐릭터, 이야기와 픽셀 작업 기록](docs/LOST_SELF_KO.md)
+**이야기 → 꿈 주민들 만나기**에서 열 동네의 주민 109명을 볼 수 있습니다. 화살표로 동네를 바꾸고 얼굴을 누르면 이름과 대사, 등장하는 기억이 나옵니다. 도감을 열어도 진행도는 변하지 않습니다.
+
+[길과 동료, 보스 열 명](docs/gil/ensemble.png) · [열 동네 주민들](docs/gil/neighbours.png) · [이야기와 픽셀 작업 기록](docs/LOST_SELF_KO.md)
 
 ## 새벽반 · 사라진 일요일
 
@@ -28,7 +30,7 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 python3 scripts/build-playable.py
 python3 android/build-store-bundle.py --sdk "$ANDROID_SDK_ROOT" \
   --aapt2 ci/store-tools/aapt2 --bundletool ci/store-tools/bundletool.jar \
-  --application-id org.quadrift.mongyu --version-code 109 --version-name 1.2.2 \
+  --application-id org.quadrift.mongyu --version-code 110 --version-name 1.3.0 \
   --output android/outputs/Mongyu-unsigned.aab
 ```
 

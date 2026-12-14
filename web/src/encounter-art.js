@@ -10,6 +10,7 @@ function draw(c,geo,opt,helpers){
  c.save();c.clearRect(0,0,cam.width,cam.height);c.fillStyle=palette[0];c.fillRect(0,0,cam.width,cam.height);c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);
  const phase=reduced?0:Math.floor(e.time*.4);
  for(let y=0,j=0;y<e.height;y+=82,j++)for(let x=0,i=0;x<e.width;x+=82,i++)rect({x,y,w:Math.min(82,e.width-x),h:Math.min(82,e.height-y)},palette[(i*17+j*31+i*j*3+phase)%palette.length]);
+ if(root.MONGYU_STAGE_HUD)root.MongyuNightCast?.visit(c,opt.residentSlot,dx+e.width*.23,dy+e.height*.35,38,e.time,reduced);
  if(['alien','sun'].includes(e.kind)){
   const r=e.body.arena,colors=e.kind==='sun'?['#111118','#ffffff']:['#35d9e8','#7bdd45','#f5e14a','#f49640','#e64caa'];
   for(let x=r.left,i=0;x<r.right;x+=24,i++){const w=Math.min(20,r.right-x);rect({x,y:r.top-10,w,h:10},colors[i%colors.length]);rect({x,y:r.bottom,w,h:10},colors[(i+2)%colors.length]);}

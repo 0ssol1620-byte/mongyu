@@ -801,3 +801,32 @@ html[data-stage-hud=true] #pocketHint{font:700 12px/1.5 var(--pixel);color:#8fe2
  html[data-stage-hud=true] #wardrobeLooks{grid-template-columns:repeat(6,1fr)}
  html[data-stage-hud=true] #wardrobeStatus{font-size:13px;margin:8px 0 0}
 }
+
+/* Night residents share the journal's focus trap and close action. */
+#storyJournal #storyJournalList[hidden],#storyJournal #castPanel[hidden]{display:none}
+#storyJournal .box #castToggle{width:100%;color:#ffdc70;background:#37205b;border:2px solid #8754b1;margin:8px 0;padding:10px}
+#castPanel .cast-street{display:flex;align-items:center;justify-content:space-between;color:#fff2cc;margin:4px 0 10px}
+#castPanel .cast-street button{min-width:46px;height:44px;color:#ffdb6b;padding:0}
+#castPanel .cast-intro{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;color:#fff6ea;font-size:14px;line-height:1.45;min-height:136px;word-break:keep-all;background:linear-gradient(125deg,#613673,#281a4c 72%);border-block:2px solid #9d6da8}
+#castPanel #castPlace{display:block;color:#edd4ec;font-size:11px}
+#castPanel #castName{display:block;color:#ffdf7c;font-size:20px;margin:2px 0 4px}
+#castPanel canvas{display:block;image-rendering:pixelated}
+#castPortrait{width:32%;max-width:118px;flex-shrink:0}
+#castGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 24px}
+#storyJournal .box #castGrid button{padding:4px 0 7px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:clamp(11px,3.2vw,14px);color:#fff0dd;background:#211536;line-height:1.25}
+#storyJournal .box #castGrid button[aria-pressed=true]{background:#512962;box-shadow:inset 0 0 0 2px #ffe392;color:#ffe392}
+#castGrid canvas{width:100%;max-width:75px}
+@media(min-width:650px){#castGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#storyJournal #castPanel canvas{height:auto;max-height:none;aspect-ratio:11/12;background:none;border:none;box-shadow:none;border-radius:0}
+#storyJournal #castPanel .cast-street button{width:44px;min-width:44px;flex:none;min-height:44px;padding:0}
+#storyJournal #castPanel .cast-street b{white-space:nowrap}
+#storyJournal #castPanel .cast-intro{min-height:110px}
+#storyJournal #castGrid canvas{width:min(100%,60px)}
+#storyJournal .box #castGrid button{margin:0}
+#storyJournal .box #castToggle{text-align:center}
+@media(max-height:700px){
+ #storyJournal .box #castGrid canvas{width:min(100%,48px)}
+ #storyJournal .box #castGrid button{padding:2px 0 5px}
+ #storyJournal .box #castPanel .cast-street{margin:1px 0}
+ #storyJournal .box #castToggle{margin:3px 0}
+}

@@ -374,12 +374,13 @@ function aftermath(c,geo,fx,view,reduced,cam){
 }
 function draw(c,run,opt={},geometry){const geo=geometry||(root.MongyuPresentation?root.MongyuPresentation.geometry(run,opt):run.geometry(opt.aftermath?.elapsed||0)),b=geo.bounds,nominal=run?.room||root.QuadRiftSquare?.ROOMS?.[geo.room?.index]||geo.room;
  if(geo.nativeRuntime&&geo.nativeScene&&root.MongyuNativeScene)return root.MongyuNativeScene.draw(c,run,opt,geo);
- if(geo.encounter)return EncounterArt.draw(c,geo,opt,{camera,parameters,bossHealthBar,expression});
+ if(geo.encounter)return EncounterArt.draw(c,geo,{...opt,residentSlot:run.slot?.number},{camera,parameters,bossHealthBar,expression});
  // Fit the complete room's authored 16% fold envelope, not its current width.
  // Thus actual walls visibly travel during a fold instead of camera fit cancelling it.
  const frame=geo.cameraEnvelope||{width:Math.max(nominal?.width||b.width,geo.transition?.to?.width||0)*1.16,height:Math.max(nominal?.height||b.height,geo.transition?.to?.height||0)*1.16},cam=root.MongyuMobile?.camera(opt.viewport,geo,opt,run)||camera(opt.viewport,b,frame),fx={...parameters(geo,opt),viewBounds:cam},layout=replicaLayout(geo,cam),replica=layout.kind!=='single',stripes=layout.kind==='stripe-replicas',reduced=!!(opt.reduced||geo.reducedMotion);c.save();c.clearRect(0,0,cam.width,cam.height);c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);exterior(c,cam,b,fx);
  // Clip chamber to the exact room; perspective motion never moves collision geometry.
  c.save();rounded(c,b.left,b.top,b.width||b.right-b.left,b.height||b.bottom-b.top,geo.room?.radius||0);c.clip();if(geo.boss)c.globalAlpha=.18;else if(replica)c.globalAlpha=.32;chamber(c,b,fx);c.restore();velocity(c,cam,geo,fx);
+ if(root.MONGYU_STAGE_HUD)root.MongyuNightCast?.visit(c,run.slot?.number,b.left+(b.right-b.left)*.23,b.top+(b.bottom-b.top)*.36,40,run.time,reduced);
  if(opt.aftermath)aftermath(c,geo,fx,opt.aftermath,reduced,cam);else if(geo.cellTransition)cellScatter(c,geo,fx,reduced);else{
   for(const instance of layout.instances){c.save();if(instance.clip){const r=instance.clip;rounded(c,r.left,r.top,r.width,r.height,0);c.clip();}c.translate(instance.x,instance.y);c.scale(instance.scale,instance.scale);worldLayer(c,geo,fx,reduced,{replica,compositionCue:stripes,cueScale:replica?Math.max(1,16/(26*cam.scale*instance.scale)):1});c.restore();}
   if(stripes){

@@ -81,7 +81,7 @@ function tileBounds(cmd,scene){
 // four-phase vector squares. Geometry is authored, not copied sprite pixels.
 function scenePalette(index){const colors=root.MongyuNativePalette?.get(index).colors;return colors?[colors[0],colors[3],colors[1],colors[2]]:root.MongyuMobile.worldPalette(index)}
 function cellStyle(cmd,scene,p){const colors=root.MongyuNativePalette?.get(cmd.palette??scene.palette).colors;if(!colors)return {base:cmd.role!=='cell-decoration'&&cmd.frame===2?p[2]:p[1],accent:p[3]};return {base:cmd.role!=='cell-decoration'&&cmd.frame===2?colors[1]:colors[3],accent:colors[1]}}
-function tile(c,cmd,scene,p,dx=0,dy=0,reduced=false){
+function tile(c,cmd,scene,p,dx=0,dy=0,reduced=false,keeper){
  const color=cellStyle(cmd,scene,p);c.globalAlpha=(cmd.alpha??255)/255;c.fillStyle=color.base;
  if(cmd.role==='cell-decoration'){
   const q=point(cmd.screenX,cmd.screenY,scene),frame=reduced?3:((cmd.frame||0)%4+4)%4,angle=[-Math.PI/8,Math.PI/4,Math.PI/8,0][frame],size=frame===3?12.8:16/(Math.abs(Math.sin(angle))+Math.abs(Math.cos(angle)));
@@ -93,6 +93,9 @@ function tile(c,cmd,scene,p,dx=0,dy=0,reduced=false){
   c.restore();return;
  }
  const r=tileBounds(cmd,scene),x=r.x+dx,y=r.y+dy;
+ if(keeper&&cmd.raw==='0x5595a'){
+  root.MongyuKeepers.cell(c,keeper,x,y,cmd.frame||0);return;
+ }
  if(stageHud&&entityCommands.has(cmd.raw)){
   // Moving collision cells keep their full footprint and a distinct edge.
   c.fillStyle='#21152b';c.fillRect(x+.35,y+.35,15.3,15.3);
@@ -206,12 +209,15 @@ function speech(run,scene,player,cam,M){
 function draw(c,run,opt,geo){
  const scene=geo.nativeScene;if(!scene)return null;const M=root.MongyuMobile,reduced=!!(opt.reduced||geo.reducedMotion),p=scenePalette(scene.palette),special=scene.split||geo.boss;
  const progress=scene.transition?morphProgress(scene,run,reduced):0,player=scene.transition?morphPlayer(geo,scene,progress):geo.player;
+ const keeper=stageHud&&geo.boss&&root.MongyuKeepers?.bySlot[run.slot?.number];
  const cam=special?overview(opt.viewport):M.camera(opt.viewport,{...geo,player},opt,run);
  const art=root.MongyuStagecraft,profile=root.MongyuMapDirection?.describe(run),backdrop=art?.backgroundAt(scene,p,opt.viewport,cam.width/2,cam.height/2,reduced),actorInk=art?.inkFor(backdrop,M.look().body);opt={...opt,actorInk};
- c.save();background(c,opt.viewport,scene,p,reduced);c.fillStyle='#20183645';c.fillRect(0,0,cam.width,cam.height);if(art&&profile){const colors=root.MongyuNativePalette?.get(scene.palette).colors,basis=M.actorBasis(player);art.draw(c,cam,profile,p,fieldClock(run,opt),reduced,{intensity:opt.dreamIntensity,colors:colors?[colors[0],colors[2],colors[4],colors[5]]:undefined,focus:{x:(player.x+basis.nx*21.25)*cam.scale+cam.offsetX,y:(player.y+basis.ny*21.25)*cam.scale+cam.offsetY},tempo:root.MONGYU_EMBEDDED_MUSIC?.[profile.recordingId]?.bpm||120,morph:scene.transition?progress:0})}c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);
+ c.save();background(c,opt.viewport,scene,p,reduced);c.fillStyle='#20183645';c.fillRect(0,0,cam.width,cam.height);if(art&&profile){const colors=root.MongyuNativePalette?.get(scene.palette).colors,basis=M.actorBasis(player);art.draw(c,cam,profile,p,fieldClock(run,opt),reduced,{intensity:opt.dreamIntensity,colors:colors?[colors[0],colors[2],colors[4],colors[5]]:undefined,focus:{x:(player.x+basis.nx*21.25)*cam.scale+cam.offsetX,y:(player.y+basis.ny*21.25)*cam.scale+cam.offsetY},tempo:root.MONGYU_EMBEDDED_MUSIC?.[profile.recordingId]?.bpm||120,morph:scene.transition?progress:0})}
+ root.MongyuNightCast?.street(c,run.slot?.number,opt,run.time);
+ c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);
  for(const group of scene.groups){
   c.save();if((scene.split||stageHud)&&group.clip){c.beginPath();c.rect(group.clip.x,group.clip.y,group.clip.width,group.clip.height);c.clip()}
-  for(const cell of group.cells){if(!group.overhangs?.has(cell))tile(c,cell,scene,p,0,0,reduced)}c.globalAlpha=1;
+  for(const cell of group.cells){if(!group.overhangs?.has(cell))tile(c,cell,scene,p,0,0,reduced,keeper)}c.globalAlpha=1;
   if(!reduced)effects(c,group,scene,p);
   if(scene.split){for(const command of group.actors){const q=actorPose(command,geo,scene);if(!q)continue;if(command.role==='history-actor')M.dog(c,q,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},reduced);else M.sprite(c,q,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},reduced,geo.characterId)}}
   c.restore();
@@ -232,6 +238,7 @@ function draw(c,run,opt,geo){
   }
  }else if(scene.transition?.boss)M.sprite(c,geo.player,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},reduced,geo.characterId);
  c.restore();
+ if(keeper)root.MongyuKeepers.badge(c,keeper,cam,run.time,reduced,geo.boss.hp/geo.boss.maxHp);
  if(geo.boss&&geo.boss.maxHp>0){c.save();const w=Math.min(140,cam.width*.35),x=(cam.width-w)/2,y=64;c.fillStyle=p[1];c.fillRect(x,y,w,4);c.fillStyle=p[3];c.fillRect(x,y,w*clamp(geo.boss.hp/geo.boss.maxHp,0,1),4);c.restore()}
  if(scene.countdown>0){
   const x=cam.width/2,y=cam.height*.29;

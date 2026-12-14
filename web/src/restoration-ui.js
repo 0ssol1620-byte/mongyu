@@ -24,6 +24,9 @@ const INTRO={
  90:{name:'회오리의 반사',pages:['한 바퀴 돌 때마다 시계가 두 시로 돌아간다. 이번엔 여기서 내릴 거야.'],reaction:'?'},
  99:{name:'가슴이 뛰는 쪽',pages:['세탁소 앞에 작은 아이가 있다. 우리 사이에서 커다란 심장이 쿵쿵 뛴다.'],reaction:'…'}
 };
+if(root.MONGYU_STAGE_HUD&&root.MongyuKeepers){
+ for(const k of root.MongyuKeepers.cast)INTRO[k.slot]={...INTRO[k.slot],name:k.name,pages:[k.line]};
+}
 const STORY_REACTIONS={1:['!','?'],5:['?','…'],13:['?','…'],16:['?','!'],24:['!','?'],34:['','?'],39:['!','…'],49:['','…'],52:['','?'],55:['?','…'],62:['','?'],73:['!','?'],80:['?','…'],84:['!','…'],92:['…','?'],96:['!','…'],100:['…','?','']};
 // Authored actor staging. Marks never assert original dialogue attribution.
 function sceneStage(slot,index,kind,mark=''){
@@ -63,6 +66,7 @@ function mount(host){
  let audioBoardEntry=0,aftermath=null,scene=null,sceneLast=null,activeSlot=null,activeConfig=null,activeRun=null,callContext=null,award='',free=false,settingValue=false,settingTouched=false,qualified=false,summaryCache=null,launchAfterOpening=false,newBest=0,openingNeedsJump=false;
  let mastery=M?.load(storage)||{ok:true,save:null},completionSequence=0;
  const journalButtons=[];
+ let castControls=()=>[];
  const sessionId=Date.now().toString(36),completedRuns=new WeakSet(),aftermathRuns=new WeakSet(),progressCache=new Map(),buttons=[];
  const labels={story:'이야기',character:'동행',condition:'기억의 조건',boss:'대결',ending:'마지막 이야기'};
  function titleFor(slot){return G?.titleFor?.(slot)??slot.title}
@@ -160,7 +164,7 @@ function mount(host){
   const config=options.config||configFor(selected),intro=INTRO[selected.number];
   launchAfterOpening=options.playAfterStory===true&&selected.number===1;
   if(launchAfterOpening&&openingEnabled&&!save.collected.includes(selected.id)){
-   scene={kind:'opening',pages:[dreamEdition?'꿈에서 나를 잃어버렸다.\n거울엔 그림자만 남고, 내 빛이 벽 너머로 도망갔다.':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
+   scene={kind:'opening',pages:[dreamEdition?'꿈에서 나를 잃어버렸다.\n거울엔 그림자만 남았다. 내 빛이 벽 너머로 도망갔다.':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
   }
   const sequence=G?.getSequence(selected);
   if(sequence){scene={kind:sequence.kind,graph:G.createState(selected),sequence,index:0,pages:sequence.steps,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true}
@@ -218,6 +222,13 @@ function mount(host){
    c.lineWidth=11;c.strokeStyle='#171124';c.stroke();c.lineWidth=2;c.strokeStyle='#d899c2';c.stroke();
    c.save();c.translate(530,baseline-111);c.rotate(Math.PI/4);c.strokeStyle='#ffdeac';c.strokeRect(-12,-12,24,24);c.fillStyle='#f9ac88';c.fillRect(-6,-6,12,12);c.restore();
   }else if(root.MongyuMobile){c.strokeStyle='#dcc6a666';c.lineWidth=1.5;c.beginPath();c.ellipse(360,baseline+8,300,10,0,0,Math.PI*2);c.stroke()}else{c.fillStyle='#f6f3e9';for(let x=45;x<680;x+=18)c.fillRect(x,baseline+7,14,6);}
+  if(stageHud&&root.MongyuNightCast){
+   const guests=root.MongyuNightCast.rooms[slot.number-1];
+   const size=short?80:112;
+   root.MongyuNightCast.visit(c,slot.number,guests.length===2?105:72,baseline,size,scene.elapsed,reduced);
+   canvas.dataset.residents=guests.map(a=>a.name).join(', ');
+   canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' · '+canvas.dataset.residents);
+  }
   if(stageHud&&slot.number===100&&scene.index>=27){
    // Close the gap between the two ages. The adult keeps the child's grin.
    const together=scene.index>27||reduced?1:Math.min(1,(scene.elapsed-scene.beatAt)/1.25);
@@ -230,14 +241,24 @@ function mount(host){
    if(scene.index>=39)root.MongyuMobile.dog(c,{x:520,y:baseline,bodyHeight:bodyHeight*.42,pose:'stand'},{poseTime:scene.elapsed},!!reduced);
    canvas.setAttribute('aria-label',scene.index>=39?'활짝 웃는 길과 솔':'두 그림자가 포개지고 길이 활짝 웃는다.');
   }
+  const ride=stageHud&&scene.graph&&slot.number===47&&scene.index>=2;
+  const laugh=stageHud&&slot.number===100&&[4,25,26,27].includes(scene.index);
   if(stageHud&&scene.graph){
    // The same keepsakes change hands in the story and in the pocket.
    const item=({22:2,47:3,69:4})[slot.number];
    const amount=reduced?1:Math.min(1,(scene.elapsed-scene.beatAt)/.55);
    const nod=reduced?0:Math.round(4*Math.sin(scene.elapsed*3));
-   if(item!==undefined){
-    const handoff=scene.index===scene.pages.length-1?amount:0;
-    root.MongyuKeepsakes.draw(c,item,440-178*handoff,baseline-bodyHeight*.39+nod,short?45:75);
+   if(item!==undefined&&scene.index===scene.pages.length-1){
+    // The gift moves from the speaker's hand to Gil, never a duplicate in mid-air.
+    const from=ride?350:455;
+    root.MongyuKeepsakes.draw(c,item,from+((ride?438:291)-from)*amount,baseline-bodyHeight*.4+nod-32*Math.sin(amount*Math.PI),short?42:63);
+   }
+   if(slot.number===100&&scene.index===19){
+    c.save();c.strokeStyle='#94e9ff';c.lineWidth=2;
+    for(let i=0;i<3;i++){
+     const phase=reduced?(i+1)/4:((scene.elapsed-scene.beatAt)*.7+i/3)%1;
+     c.globalAlpha=1-phase;c.beginPath();c.ellipse(480,baseline,phase*95,phase*15,0,0,Math.PI*2);c.stroke();
+    }c.restore();
    }
    if(slot.number===100&&scene.index>=22&&scene.index<=26){
     const close=Math.min(1,(scene.index-22+amount)/3);
@@ -245,8 +266,15 @@ function mount(host){
     root.MongyuKeepsakes.draw(c,2,456-96*close,baseline-bodyHeight*.42+nod,short?45:75);
    }
   }
+  const keeper=stageHud&&scene.kind==='intro'&&root.MongyuKeepers?.bySlot[slot.number];
+  if(keeper){
+   const size=slot.number===99?bodyHeight*.45:bodyHeight;
+   root.MongyuKeepers.entrance(c,keeper,slot.number===99?365:555,baseline-bodyHeight*.57,size,scene.elapsed,reduced);
+   canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' · '+keeper.name);
+  }
   for(const actor of stage.actors){
-   const x=actor.x,dog=actor.id==='dog-only',red=actor.id==='red-form',h=red?bodyHeight*(stageHud?.61:.18):dog?bodyHeight*.4:bodyHeight;
+   if(ride&&actor.id==='elder-alone')continue;
+   const x=ride?355:keeper&&slot.number!==99?(actor.id==='walker'?245:actor.x-103):actor.x,dog=actor.id==='dog-only',red=actor.id==='red-form',h=red?bodyHeight*(stageHud?.61:.18):dog?bodyHeight*.4:bodyHeight;
    c.save();if(actor.facing===-1||effect==='look-back'&&scene.index<2){c.translate(x*2,0);c.scale(-1,1)}
    if(stageHud&&red){
     root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:bodyHeight*.61,pose:'stand',child:true,grin:true},{poseTime:scene.elapsed},!!reduced);
@@ -255,12 +283,19 @@ function mount(host){
      c.fillStyle='#ff5174';c.beginPath();c.arc(x+bodyHeight*.13,baseline-bodyHeight*.71,bodyHeight*.38,Math.PI,Math.PI*2);c.fill();
     }
    }
+   else if(ride&&actor.id==='walker'){
+    const lift=reduced?0:Math.sin(Math.PI*Math.min(1,(scene.elapsed-scene.beatAt)*2))*14;
+    root.MongyuMobile.sprite(c,{x,y:baseline-lift,bodyHeight:h,pose:'stand'},{poseTime:scene.elapsed},!!reduced,'elder');
+   }
+   else if(laugh&&actor.id==='walker')root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:h,pose:'stand',grin:true,laugh:true},{poseTime:scene.elapsed},!!reduced);
    else if(stageHud&&actor.id==='elder-alone')sceneElder(c,x,baseline,bodyHeight,fx.ink);
+   else if(stageHud&&actor.pose&&actor.id==='woman')root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:h,pose:actor.pose},{poseTime:scene.elapsed},!!reduced,'woman');
    else if(actor.pose&&!(stageHud&&dog))drawNarrativePose(c,x,baseline,h,actor.pose,scene.elapsed,!!reduced,fx.ink);
    else if(actor.id==='elder-alone')sceneElder(c,x,baseline,bodyHeight,fx.ink);
    else if(red){c.fillStyle='#ed4776';for(const [dx,dy,w,h]of [[-20,-12,40,12],[-12,-20,24,8],[-4,-27,12,7]])c.fillRect(x+dx,baseline+dy,w,h)}
    else if(dreamEdition&&root.MongyuMobile){
-    const q={x,y:baseline-lift,bodyHeight:h,height:lift,pose:'stand'};
+    const bounce=dog&&!reduced&&actor.activeSpeaker?Math.max(0,Math.sin(scene.elapsed*12))*9:0;
+    const q={x,y:baseline-lift-bounce,bodyHeight:h,height:lift,pose:'stand',sock:slot.number!==22||scene.index<5};
     if(dog)root.MongyuMobile.dog(c,q,{poseTime:scene.elapsed,ink:fx.ink},!!reduced);
     else root.MongyuMobile.sprite(c,q,{poseTime:scene.elapsed,ink:scene.kind==='opening'?'#fff2df':fx.ink},!!reduced,actor.id);
    }
@@ -409,7 +444,9 @@ function mount(host){
    text('restorationRecordBadge',newBest?'새 최고 기록':'');
    $('restorationRecordBadge').hidden=!newBest;
    const goal=stageHud&&!qualified&&objective.target?'누적 '+objective.current+' / '+objective.target+'점':'';
-   text('squareSummary',[goal||reason,goal?'':detail,!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
+   const resident=root.MongyuNightCast?.rooms[activeSlot.number-1]?.[0];
+   const reply=qualified&&stageHud&&!isFree&&(root.MongyuKeepers?.bySlot[activeSlot.number]?.reply||(!detail&&resident&&resident.name+'  “'+resident.quote+'”'));
+   text('squareSummary',[goal||reason,reply||(goal?'':detail),!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    const recordKey=isFree?'freeplay':activeSlot.id;
    const best=localRecord(recordKey).bestScore;
    const masteryNote=stageHud?(best>v.score?'최고 '+best+'점':''):recordText(recordKey);
@@ -458,6 +495,7 @@ function mount(host){
  function openJournal(event){
   host.openDialog('storyJournal',event);journalButtons.length=0;const list=$('storyJournalList');list.replaceChildren();
   for(const sequence of G.sequences){const slot=C.getSlot(sequence.slot),collected=save.collected.includes(slot.id),unlocked=collected||C.unlocked(save,slot.id);const b=host.document.createElement('button');b.id='story-page-'+slot.number;b.setAttribute('id',b.id);b.disabled=!unlocked;b.textContent=(stageHud?'':String(slot.number).padStart(3,'0')+' · ')+(unlocked?titleFor(slot):'아직 만나지 못한 이야기');b.onclick=e=>start(e,slot.id);list.appendChild(b);if(unlocked)journalButtons.push(b.id);}
+  if(stageHud&&root.MongyuNightCast)castControls=root.MongyuNightCast.journal(host.document,n=>save.collected.includes(C.getSlot(n).id),selected.number,()=>!!host.reduced?.());
   $('storyJournalClose').focus({preventScroll:true});
  }
  function syncTitle(title){$('restorationOpen').hidden=!title;if($('storyOpen'))$('storyOpen').hidden=!title;$('modeRestoration').hidden=false;$('modeSquare').hidden=false;if(title){text('titleContinue',summary().collected?'꿈 이어가기':'꿈속으로');text('restorationOpen',routeEdition?'꿈 지도':'꿈 지도  ·  '+summary().collected+' / 100')}}
@@ -518,7 +556,7 @@ function mount(host){
  return {settingChanged:(run,receipt)=>{if(run!==activeRun||!receipt.accepted||receipt.name!==activeSlot?.rule.setting)return false;if(activeConfig){activeConfig.settingValue=receipt.value;activeConfig.settingTouched=true;}if(selected.id===activeSlot.id){settingValue=receipt.value;settingTouched=true;render()}return true},tick,open,start,retry,continueJourney,complete,onRunStatus,syncTitle,select,render,sceneNext:nextScene,aftermathFor,aftermathRenderFor,finishAftermath,cancelAftermath,suspendAftermath,
   earnedCount:()=>summary().collected+(save.pendingUnlock?1:0),
   view:()=>({aftermath:aftermathFor(host.activeRun()),save:C.normalizeSave(save),status:summary(),selected:selected.id,page:page(),qualified,activeSlot:activeSlot?.id,storageOK,readOnly,scene:scene?{index:scene.index,pages:scene.pages.length,kind:scene.kind,effect:scene.vignette?.effect,nativeState:scene.sequence?.nativeState,nativeRow:scene.sequence?.nativeRow,terminalCursor:scene.sequence?.terminalCursor,sourceStringIds:scene.graph?G.getStep(selected,scene.index)?.sourceStringIds:undefined,stepKind:scene.graph?G.getStep(selected,scene.index)?.kind:undefined}:null,free,settingTouched,settingValue,mastery:localRecord(free?'freeplay':selected.id),call:callContext?{triggered:callContext.triggered,pending:callContext.pending,awarded:callContext.awarded}:null}),
-  dialogControls:{get storyJournal(){return ['storyJournalClose',...journalButtons]},get restorationCollection(){return ['restorationClose','restorationPagePrev','restorationPageNext','restorationRouteNext',buttons[selected.number-1].id,...($('restorationClock').hidden?[]:['restorationPeriod']),'restorationSetting','restorationSettingOff','restorationStart','restorationFree']},restorationScene:['restorationSceneAction','restorationSceneNext','restorationSceneSkip']}};
+  dialogControls:{get storyJournal(){return ['storyJournalClose',...castControls(),...($('storyJournalList').hidden?[]:journalButtons)]},get restorationCollection(){return ['restorationClose','restorationPagePrev','restorationPageNext','restorationRouteNext',buttons[selected.number-1].id,...($('restorationClock').hidden?[]:['restorationPeriod']),'restorationSetting','restorationSettingOff','restorationStart','restorationFree']},restorationScene:['restorationSceneAction','restorationSceneNext','restorationSceneSkip']}};
 }
 root.MongyuRestorationUI={mount,VIGNETTES,INTRO,sceneStage};if(typeof module!=='undefined')module.exports=root.MongyuRestorationUI;
 })(globalThis);
