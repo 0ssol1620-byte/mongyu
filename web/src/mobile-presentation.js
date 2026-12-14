@@ -154,41 +154,46 @@ function lanternWalker(c,q,pose,style,ink,t,reduced){
  oval(c,4.7,-2.9,.79,blink?.27:.84,trim);
  c.restore();
 }
-function prismWalker(c,q,pose,style,ink,t,reduced){
- const {hip,shoulder,legs,arms,bob,footAngles,look}=pose;
- const accent=style.detail==='plain'?'#ffb889':style.accent;
- const shaded=ink==='#18121d'?'#65506b':'#af97b6';
- const shadow=ink==='#18121d'?'#f1caaf':'#301e3c';
- const [sx,sy]=shoulder,[hx,hy]=hip;
- const headX=sx+look*.68,headY=sy-2.5;
- paintLeg(c,legs[0],[1.45,1.27,.83,.83,.49],shaded,footAngles[0]);
- paintLeg(c,legs[1],[1.74,1.44,.97,.95,.49],ink,footAngles[1]);
- contour(c,limbContour(arms[0],[1.20,1.05,.76,.69,.44]),shaded);
- const flutter=reduced?0:Math.sin(q.pose?t*2.3:(q.strideDistance??t*70)*.13)*.9;
- const tail=sx-(q.pose?7:10);
- angular(c,[[sx-2,sy-1],[tail,sy+1-flutter],[tail-4,sy+4+flutter],[tail+2,sy+5],[sx,sy+2]],accent);
- // A short asymmetric coat joins the shoulders and hips in one continuous outline.
- c.beginPath();c.moveTo(sx+1.6,sy-2);c.quadraticCurveTo(sx+5,sy-.5,sx+3.8,sy+3);
- c.lineTo(hx+3.6,hy+2);c.lineTo(hx-3.7,hy+2.7);c.lineTo(hx-5.4,hy+.8);
- c.quadraticCurveTo(sx-3.5,sy+4,sx-4.1,sy+1);c.quadraticCurveTo(sx-3.5,sy-1.9,sx+1.6,sy-2);
- c.fillStyle=ink;c.fill();
- line(c,[[sx-1.8,sy+.2],[hx+.6,hy-1.1]],shaded,.78);
- contour(c,limbContour(arms[1],[1.28,1.13,.82,.73,.56]),ink);
- const wrist=arms[1][2];
- line(c,[[wrist[0]-.48,wrist[1]+.16],[wrist[0]+.44,wrist[1]-.26]],accent,.8);
- c.save();c.translate(headX,headY+bob*.13);c.rotate(look*.075);
- // Faceted porcelain mask with a single lit slit.
- angular(c,[[-4.7,-3.5],[-3.2,-8],[-.7,-10],[4.6,-8.4],[7.1,-4.6],[6,-1.8],[2.35,.45],[-2.4,-.2]],ink);
- angular(c,[[.75,-7.1],[4.6,-6.5],[6.44,-4.45],[4.85,-2.8],[1.8,-3.72]],shadow);
- const blink=q.pose&&!reduced&&t%4.3>4.16;
- if(!blink)line(c,[[3.5,-5.25],[5.15,-4.74]],accent,.84);
- c.restore();
+// Stroke the entire figure before filling any part so the rim never divides a joint.
+function silhouette(c,q,pose,style,t,reduced,character){
+ const {hip,shoulder,legs,arms,footAngles,look}=pose;
+ const [x,y]=shoulder,[hx,hy]=hip,head=x+look*.65;
+ const rim=style.id==='moon'?'#ffe6ab':style.body;
+ const shapes=[];
+ function shape(points,sharp=false){
+  const p=new Path2D();
+  if(sharp){p.moveTo(...points[0]);for(let i=1;i<points.length;i++)p.lineTo(...points[i]);p.closePath()}
+  else contourPath(p,points);
+  shapes.push(p);
+ }
+ for(let i=0;i<2;i++){
+  shape(limbContour(legs[i],[1.9,1.6,1.25,1.13,.87]));
+  shape(footPoints(legs[i][2],footAngles[i]));
+  shape(limbContour(arms[i],[1.65,1.32,1.05,.92,.81]));
+ }
+ const flutter=reduced?0:Math.sin(q.pose?t*2.3:(q.strideDistance??t*70)*.13)*1.25;
+ const end=x-(q.pose?10:16);
+ shape([[x,y-1],[x-7,y-.4],[end,y-2+flutter],[end+2,y+1],[end-1,y+3+flutter],[x-7,y+2],[x,y+2]],true);
+ shape([[x-4,y-2],[x+4,y-2],[x+4,y+3],[hx+3.4,hy+2],[hx-5.2,hy+2.7],[x-3.3,y+5]]);
+ shape([[head-3,y],[head-5,y-5],[head-3,y-11],[head+2,y-13],[head+7,y-9],[head+7.6,y-5],[head+4,y-.5]],false);
+ if(character==='woman')shape([[x-2,y-10],[x-7,y-9],[x-9,y-4],[x-14,y-3],[x-8,y-1],[x-4,y-6]]);
+ if(character==='elder'){
+  shape([[-5,-22],[-12,-31],[-8,-39],[-4,-39],[2,-31],[5,-33],[6,-30],[-3,-27],[4,-21],[3,-18]]);
+  shape([[-12,-40],[-9,-46],[-4,-45],[-2,-40],[-6,-36]]);
+ }
+ if(style.detail==='leaf')shape([[head,y-10],[head-3,y-15],[head+1,y-14],[head+3,y-10]]);
+ if(style.detail==='comet')shape([[head,y-10],[head-12,y-13],[head-4,y-7]],true);
+ c.lineJoin='round';c.lineWidth=1.75;c.strokeStyle=rim;
+ for(const p of shapes)c.stroke(p);
+ c.fillStyle='#050509';
+ for(const p of shapes)c.fill(p);
+ if(!(q.pose&&!reduced&&t%4.3>4.16))line(c,[[head+3,y-6],[head+5.9,y-6.9]],rim,1.05);
 }
 function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
  const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:q,reduced),{hip,shoulder,legs,arms}=pose;
  const ink=fx.ink||(fx.onDark&&style.body==='#18121d'?'#fff8de':style.body),basis=actorBasis(q),size=(q.bodyHeight||60)/43.5;
  c.save();c.translate(q.x,q.y);c.rotate(basis.angle);c.scale(size,size*basis.sign);if(q.deathProgress)c.globalAlpha*=Math.max(.05,1-q.deathProgress);
- if(stageEdition&&character==='walker'){prismWalker(c,q,pose,style,ink,t,reduced);c.restore();return true}
+ if(stageEdition&&typeof Path2D==='function'){silhouette(c,q,pose,style,t,reduced,character);c.restore();return true}
  if(dreamEdition&&character==='walker'){lanternWalker(c,q,pose,style,ink,t,reduced);c.restore();return true}
  // Both legs are real filled contours; contact QA inspects their raster pixels.
  paintLeg(c,legs[0],[1.25,1.35,.95,1.05,.55],ink,pose.footAngles[0]);
@@ -227,7 +232,11 @@ function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
 
 function dog(c,q,fx={},reduced=false){
  if(!q)return;const stand=dreamEdition&&!!q.pose,phase=stand?0:Number.isFinite(q.strideDistance)?q.strideDistance/(70/3):reduced?0:(fx.poseTime??fx.t??0)*100/(70/3),air=(q.height||0)>1;
- const ink=fx.ink||look().body;c.save();c.translate(q.x,q.y);const basis=actorBasis(q);c.rotate(basis.angle);c.scale((q.bodyHeight||23)/23,(q.bodyHeight||23)/23*basis.sign);
+ const ink=stageEdition?'#050509':fx.ink||look().body;c.save();c.translate(q.x,q.y);const basis=actorBasis(q);c.rotate(basis.angle);c.scale((q.bodyHeight||23)/23,(q.bodyHeight||23)/23*basis.sign);
+ if(stageEdition){
+  const glow=c.createRadialGradient(0,-12,5,0,-12,29);
+  glow.addColorStop(0,'#fff7cf');glow.addColorStop(1,'#fff7cf00');oval(c,0,-12,29,29,glow);
+ }
  for(let i=0;i<4;i++){const front=i>=2,x=front?7:-9,u=((phase+(i%2)*.5+(front?.12:0))%1+1)%1,foot=stand?[x+(i%2?3:-3),0]:air?[x+(i%2?4:-4),-4]:u<.6?[x+7-14*u/.6,0]:[x-7+14*(u-.6)/.4,-6*Math.sin(Math.PI*(u-.6)/.4)];contour(c,limbContour([[x,-10],[x+(front?-2:2),-5],foot],[1.4,1.25,.9,.75,.5]),ink)}
  contour(c,[[-13,-14],[-8,-17],[5,-16],[10,-21],[15,-22],[17,-18],[21,-16],[20,-14],[14,-13],[10,-9],[-8,-9],[-13,-11]],ink);
  contour(c,[[9,-20],[8,-25],[14,-22],[13,-18]],ink);contour(c,[[-11,-12],[-16,-15],[-20,-21],[-17,-20],[-14,-16],[-10,-15]],ink);c.restore();

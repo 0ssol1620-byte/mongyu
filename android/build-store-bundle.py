@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -39,7 +40,7 @@ def build(args):
     expected = json.loads((ROOT / 'expected-playable-assets.json').read_text())
     html = assets / 'index.html'
     if expected['files'] != [{'path': 'index.html', 'bytes': html.stat().st_size, 'sha256': digest(html)}]:
-        raise SystemExit('Regenerate the standalone R96 assets before building the bundle.')
+        raise SystemExit('Regenerate the standalone assets before building the bundle.')
     if [p for p in assets.rglob('*') if p.is_file()] != [html]:
         raise SystemExit('Unexpected packaged assets. Regenerate the standalone build.')
 
@@ -47,7 +48,18 @@ def build(args):
     with tempfile.TemporaryDirectory(prefix='mongyu-store-') as folder:
         work = Path(folder)
         manifest = Xml.parse(MAIN / 'AndroidManifest.xml')
-        app = manifest.getroot().find('application')
+        root = manifest.getroot()
+        if args.application_id:
+            if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*(?:[.][A-Za-z][A-Za-z0-9_]*)+', args.application_id):
+                raise SystemExit('Invalid Android application ID')
+            root.set('package', args.application_id)
+        if args.version_code is not None:
+            if not 1 <= args.version_code <= 2100000000:
+                raise SystemExit('Invalid Android version code')
+            root.set(f'{{{NS}}}versionCode', str(args.version_code))
+        if args.version_name:
+            root.set(f'{{{NS}}}versionName', args.version_name)
+        app = root.find('application')
         app.set(f'{{{NS}}}debuggable', 'false')
         app.set(f'{{{NS}}}label', '몽유')
         manifest.write(work / 'AndroidManifest.xml', encoding='utf-8', xml_declaration=True)
@@ -81,6 +93,9 @@ def build(args):
         run(*tool, 'build-bundle', f'--modules={work / "base.zip"}', f'--output={bundle}')
         run(*tool, 'validate', f'--bundle={bundle}')
         parsed = Xml.fromstring(run(*tool, 'dump', 'manifest', f'--bundle={bundle}', '--module=base', capture=True))
+        for key in ('package', f'{{{NS}}}versionCode', f'{{{NS}}}versionName'):
+            if parsed.get(key) != root.get(key):
+                raise SystemExit(f'Bundle manifest mismatch for {key}')
         packed_app = parsed.find('application')
         if packed_app.get(f'{{{NS}}}debuggable', 'false') != 'false':
             raise SystemExit('Bundle manifest is debuggable.')
@@ -102,5 +117,8 @@ if __name__ == '__main__':
     parser.add_argument('--aapt2', type=Path, required=True)
     parser.add_argument('--bundletool', type=Path, required=True)
     parser.add_argument('--sdk', type=Path, default=os.environ.get('ANDROID_SDK_ROOT'), required='ANDROID_SDK_ROOT' not in os.environ)
+    parser.add_argument('--application-id', help='Override preview package for a separate installation')
+    parser.add_argument('--version-code', type=int)
+    parser.add_argument('--version-name')
     parser.add_argument('--output', type=Path, required=True)
     build(parser.parse_args())

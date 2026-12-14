@@ -231,6 +231,6 @@ body[data-restoration=true] #pauseContext{font-size:14px;line-height:1.6;margin:
 <section id="storyJournal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="storyJournalTitle" hidden><div class="box"><div class="wardrobe-head"><h1 id="storyJournalTitle">지난 이야기</h1><button id="storyJournalClose" aria-label="이야기 닫기">×</button></div><p class="story-journal-note">이야기와 대사는 몽유를 위한 각색입니다.</p><div id="storyJournalList" aria-label="만난 이야기"></div></div></section>
 <dialog id="wakeDialog" aria-label="새벽반">
 <canvas id="wakeCanvas" tabindex="0" aria-label="닿기 직전에 터치 또는 스페이스"></canvas>
-<button id="wakeExit">나가기</button><button id="wakePause">멈춤</button>
-<div id="wakeSheet"><p id="wakeInfo"></p><button id="wakePlay">시작</button></div>
+<button id="wakeExit" aria-label="나가기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><button id="wakePause" aria-label="일시정지"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+<div id="wakeSheet"><p id="wakeInfo" role="status"></p><button id="wakePlay">시작</button></div>
 </dialog><!--SCRIPTS--></body></html>

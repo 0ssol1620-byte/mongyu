@@ -35,3 +35,14 @@ test('original score spans the run and leaves mixing headroom for two effects',(
   assert.ok(Math.abs(data.at(-1))<.001);
  }
 });
+test('every visible timing window accepts a tap, including alternating early and late hits',()=>{
+ for(const seed of [0,1]){
+  const r=new Round(seed);
+  for(const [i,note] of r.notes.entries()){
+   r.advance(note.at-(i%2?1.22:-.12));
+   assert.ok(['perfect','good'].includes(r.tap()));
+   assert.equal(note.when,r.t);
+  }
+  r.advance(100);assert.equal(r.t,96);assert.equal(r.hp,4);
+ }
+});
