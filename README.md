@@ -8,9 +8,23 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 
 ## 새벽반 · 38초 도전
 
-이 브랜치의 R103 빌드에서 타이틀의 **새벽반**을 누릅니다. 알람과 식빵이 발밑 흰 선에 들어올 때 화면을 한 번 누르면 높이에 따라 점프하거나 몸을 숙입니다. 마지막 구간에서는 별을 받아칩니다. 키보드로는 스페이스바를 사용합니다. 29번 모두 정확히 맞추면 10,150점입니다. 재도전할 때 두 가지 박자 패턴이 번갈아 나옵니다. 최고점은 스토리 진행과 별도로 기기에 저장됩니다.
+이 브랜치의 R103 빌드에서 타이틀의 **새벽반**을 누릅니다. 알람이나 식빵에 흰 원이 나타날 때 화면을 한 번 누르면 높이에 따라 점프하거나 몸을 숙입니다. 마지막 구간에서는 별을 받아칩니다. 키보드로는 스페이스바를 사용합니다. 29번 모두 정확히 맞추면 10,150점입니다. 재도전할 때 두 가지 박자 패턴이 번갈아 나옵니다. 최고점은 스토리 진행과 별도로 기기에 저장됩니다.
 
 픽셀 캐릭터 4종, 150 BPM 음악과 판정음은 `web/src/wake.js`에서 직접 그리거나 합성합니다. 음량과 동작 줄이기는 기존 설정을 따릅니다. 첫 달리기에서는 장애물 앞 노란 발판에 맞춰 점프하세요.
+
+### Android 출시 후보 만들기
+
+기존 미리보기 앱은 테스트용 패키지 ID를 씁니다. 스토어에 등록할 때는 Play Console에서 사용할 ID와 버전을 지정하세요. 아래는 이번 후보의 설정입니다. 기존 등록 앱을 업데이트할 때는 해당 앱의 패키지 ID, 서명 키와 이전보다 높은 버전 코드를 확인하세요.
+
+```sh
+python3 scripts/build-playable.py
+python3 android/build-store-bundle.py --sdk "$ANDROID_SDK_ROOT" \
+  --aapt2 ci/store-tools/aapt2 --bundletool ci/store-tools/bundletool.jar \
+  --application-id org.quadrift.mongyu --version-code 104 --version-name 1.0.0 \
+  --output android/outputs/Mongyu-unsigned.aab
+```
+
+도구 버전은 [번들 검사 워크플로](.github/workflows/android-store-candidate.yml)에 고정했습니다. 빌드는 내장 HTML과 매니페스트를 검증하고 미서명 AAB를 만듭니다. 업로드에는 앱 소유자의 업로드 키로 서명한 번들이 필요합니다. 별도 테스트 앱의 ID는 `org.quadrift.mongyu.qa`입니다. 패키지별로 기록은 분리됩니다.
 
 ## 함께 개발하기
 

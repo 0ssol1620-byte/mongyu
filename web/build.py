@@ -53,6 +53,11 @@ if spectral_edition:
 if release in ('R99','R100','R101','R102','R103'):
     out=out.replace('<meta name="color-scheme"', '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="몽유"><meta name="color-scheme"',1)
 if release!='R92':out=out.replace('<title>몽유 · MONGYU R86</title>',f'<title>몽유 · MONGYU {release}</title>')
+if stage_hud:
+    icon='data:image/png;base64,'+base64.b64encode((p/'assets/mongyu.png').read_bytes()).decode('ascii')
+    out=out.replace(f'<title>몽유 · MONGYU {release}</title>',
+                    '<title>몽유</title><meta name="theme-color" content="#190f31">'
+                    f'<link rel="icon" href="{icon}"><link rel="apple-touch-icon" href="{icon}">')
 data=out.encode('utf-8');(p/f'MONGYU_{release}.html').write_bytes(data)
 report={'release':release,'bytes':len(data),'sha256':digest(data),'sourceCount':len(source_hashes),'sources':source_hashes,'audio':[{k:t[k] for k in ['id','sha256','bytes','license']} for t in tracks.values()], 'effects':[{k:t[k] for k in ['file','sha256','bytes','license']} for t in effects.values()]}
 if spectral_edition:report['artwork']=artwork
