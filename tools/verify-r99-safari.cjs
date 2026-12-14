@@ -75,14 +75,15 @@ async function verifyDreamRoute(page){
    await page.locator('#squareResult').waitFor();
    lateCollision=await page.evaluate(()=>{
     const r=QUAD_RIFT_APP.activeRun(),panel=document.querySelector('#squareResult .box');
-    const style=getComputedStyle(panel);
+    const style=getComputedStyle(panel),pulse=typeof MongyuPulse!=='undefined';
     const commands=[...panel.querySelectorAll('.result-actions button:not([hidden]):not([data-primary=true])')];
     return {index:r.crash.index,count:document.getElementById('openingResultCount').textContent,
      shards:document.querySelectorAll('#openingResultShards [data-lit=true]').length,
      card:style.backgroundImage!=='none'||style.borderRadius!=='0px',
-     aligned:commands.length===3&&new Set(commands.map(b=>b.getBoundingClientRect().top)).size===1};
+     aligned:commands.length===3&&new Set(commands.map(b=>b.getBoundingClientRect().top)).size===(pulse?2:1)};
    });
-   assert.deepEqual(lateCollision,{index:5,count:'빛 5 / 6',shards:5,card:false,aligned:true});
+   const pulse=await page.evaluate(()=>typeof MongyuPulse!=='undefined');
+   assert.deepEqual(lateCollision,{index:5,count:'빛 5 / 6',shards:5,card:pulse,aligned:true});
    if(await page.evaluate(()=>MONGYU_STAGE_HUD)){
     resultLayout=await page.evaluate(()=>{
      const root=document.getElementById('squareResult'),label=root.querySelector('.result-identity').getBoundingClientRect();
@@ -93,10 +94,18 @@ async function verifyDreamRoute(page){
      });
      return {width:innerWidth,height:innerHeight,labelY:label.y,rects};
     });
-    assert.ok(resultLayout.labelY<resultLayout.height*.27);
     assert.ok(resultLayout.rects.every(r=>r.hit&&r.w>=44&&r.h>=44));
-    assert.ok(resultLayout.rects.filter(r=>r.id!=='squareRetry').every(r=>r.y+r.h<resultLayout.height*.24));
-    assert.ok(resultLayout.rects.find(r=>r.id==='squareRetry').w<resultLayout.width*.55);
+    const retry=resultLayout.rects.find(r=>r.id==='squareRetry');
+    const secondary=resultLayout.rects.filter(r=>r.id!=='squareRetry');
+    if(pulse){
+     assert.ok(resultLayout.labelY>0&&resultLayout.labelY<retry.y);
+     assert.ok(retry.w>resultLayout.width*.55);
+     assert.ok(secondary.every(r=>r.y>=retry.y+retry.h&&r.y+r.h<=resultLayout.height));
+    }else{
+     assert.ok(resultLayout.labelY<resultLayout.height*.27);
+     assert.ok(secondary.every(r=>r.y+r.h<resultLayout.height*.24));
+     assert.ok(retry.w<resultLayout.width*.55);
+    }
    }
    await page.tap('#squareRetry');
    await page.waitForFunction(()=>QUAD_RIFT_APP.activeRun().state==='play');
@@ -106,6 +115,14 @@ async function verifyDreamRoute(page){
   assert.equal(await page.evaluate(()=>QUAD_RIFT_APP.activeRun().result.openingProof.passed),6);
   await page.tap('#squareNext');
   const stage=await page.evaluate(()=>QUAD_RIFT_APP.activeRun().slot.number);assert.equal(stage,3);
+  if(await page.evaluate(()=>typeof MongyuPulse!=='undefined')){
+   await page.waitForFunction(()=>QUAD_RIFT_APP.activeRun().pickups);
+   await page.tap('#pause');
+   assert.equal(await page.locator('#pauseSky').isVisible(),true);
+   assert.equal(await page.evaluate(()=>QUAD_RIFT_APP.musicView().playing),false);
+   await page.tap('#resumePlay');
+   assert.equal(await page.evaluate(()=>QUAD_RIFT_APP.activeRun().state),'play');
+  }
   await page.reload();
   assert.equal(await page.evaluate(()=>QUAD_RIFT_APP.restoration.view().status.collected),2);
   assert.deepEqual(errors,[]);

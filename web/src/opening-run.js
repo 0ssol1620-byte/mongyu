@@ -275,7 +275,8 @@ function draw(c,run,opts){
  const focusX=w*.48,focusY=h*.43;
  const cx=focusX-target.x*scale,cy=focusY-target.y*scale;
  c.save();
- backdrop(c,run,w,h,palette,w*.51-(target.x-110)*scale*.09,h*.37-(target.y+100)*scale*.07,-target.y*scale*.12);
+ if(root.MONGYU_STAGE_HUD&&root.MongyuPulse)root.MongyuPulse.sky(c,w,h,run,reduced);
+ else backdrop(c,run,w,h,palette,w*.51-(target.x-110)*scale*.09,h*.37-(target.y+100)*scale*.07,-target.y*scale*.12);
  if(spectralEdition){
   c.save();c.translate(w*.52-target.x*scale*.04,h*.47-target.y*scale*.06);
   spectralContours(c,time,Math.min(w,h)*.43,opts.dreamIntensity,reduced,true);
@@ -320,7 +321,8 @@ function draw(c,run,opts){
    root.MongyuWake.pixel(c,OBSTACLES[i].section,0,-OBSTACLES[i].height*.51,OBSTACLES[i].height*.85,palette.track);
    c.restore();
   }
-  if(!picked){
+  if(!picked&&live&&root.MongyuPulse)root.MongyuPulse.icon(c,"note",o.shard.x,o.shard.y,2);
+  else if(!picked){
    c.save();c.translate(o.shard.x,o.shard.y);c.rotate(Math.PI/4+(reduced?0:time*1.2+i));
    c.fillStyle='#ffeca5';c.fillRect(-3.7,-3.7,7.4,7.4);c.restore();
   }

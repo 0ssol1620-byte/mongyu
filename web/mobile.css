@@ -518,7 +518,7 @@ html[data-stage-edition=true] body[data-restoration=true] #restorationScoreValue
 html[data-stage-edition=true] body[data-restoration=true] :is(.result-actions,.pause-actions){
  grid-template-columns:repeat(2,minmax(44px,1fr));gap:3px 5px;
 }
-html[data-stage-edition=true] body[data-restoration=true] .result-actions:has(:is(#squarePractice,#squareNext):not([hidden])){
+html[data-stage-edition=true]:not([data-stage-hud=true]) body[data-restoration=true] .result-actions:has(:is(#squarePractice,#squareNext):not([hidden])){
  grid-template-columns:repeat(3,minmax(44px,1fr));
 }
 html[data-stage-edition=true] body[data-restoration=true] .pause-actions{
@@ -586,79 +586,58 @@ html[data-stage-edition=true] #wardrobeLooks button[aria-pressed=true]{
 
 html[data-stage-edition=true] #settings :is(#volumeHelp,#settingsControlsHelp){display:none}
 
-/* R103 · controls at the screen edge, a route marker for the next action. */
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet){
- --hud-edge:max(clamp(12px,4vw,25px),env(safe-area-inset-left),env(safe-area-inset-right),var(--native-safe-left,0px),var(--native-safe-right,0px));
- --hud-top:max(12px,env(safe-area-inset-top),var(--native-safe-top,0px));
- --hud-paper:#fff5e4;
- display:block;padding:0;
- background:linear-gradient(180deg,#141020e8, #141020a6 12%, #14102010 34%, transparent 57%);
+/* Same large pixel buttons as the title. Keep the focused action in flow. */
+html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet):not([hidden]){
+ display:flex;align-items:center;justify-content:center;inset:0;
+ background:#090524a8;overflow:auto;
+ padding:max(12px,env(safe-area-inset-top),var(--native-safe-top,0px)) max(14px,env(safe-area-inset-left),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom),var(--native-safe-bottom,0px));
 }
 html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) .box{
- position:absolute;inset:0;width:100%;height:100%;max-height:none;min-width:0;
- padding:0;display:block;overflow:visible;
+ display:block;position:relative;inset:auto;transform:none;overflow:auto;
+ width:min(100%,365px);min-width:0;max-height:100%;height:auto;text-align:center;
+ background:#20113e;border:3px solid #ae77ee;border-radius:2px;
+ box-shadow:0 0 0 4px #100927,0 7px #0c0723,inset 0 4px #633785;
+ padding:18px 16px 21px;backdrop-filter:none;
 }
 html[data-stage-hud=true] body[data-restoration=true] :is(.result-identity,.pause-identity){
- position:absolute;inset:max(calc(var(--hud-top) + 61px),12%) var(--hud-edge) auto;
- width:min(85%,23em);margin:0;text-shadow:0 2px 9px #120b24;
+ display:block;position:static;width:auto;text-align:center;margin:0 0 16px;
 }
 html[data-stage-hud=true] body[data-restoration=true] :is(#squareHeading,#pauseTitle){
- font-size:clamp(22px,5.8vw,29px);color:var(--hud-paper);margin:0 0 4px;
+ font-size:clamp(22px,6vw,29px);color:#fff6c2;margin:0 0 8px;text-align:center;
+ text-shadow:0 3px #ae325a;line-height:1.35;
 }
-html[data-stage-hud=true] body[data-restoration=true] #restorationResultScore{
- display:inline-flex;gap:5px;margin:1px 0 3px;
+#pauseSky{display:block;aspect-ratio:320/86;max-width:none;max-height:none;width:calc(100% + 32px);height:auto;margin:-14px -16px 14px;image-rendering:pixelated;border-bottom:3px solid #fca080}
+html[data-stage-hud=true] body[data-restoration=true] :is(#pauseContext,#squareSummary,#restorationResultNext,#itemHelp){
+ position:static;transform:none;color:#f3ddff;font:700 13px/1.6 var(--pixel);text-align:center;
+ white-space:pre-line;word-break:keep-all;width:auto;margin:4px 0;text-shadow:none;
 }
-html[data-stage-hud=true] body[data-restoration=true] #restorationScoreValue{
- font-size:clamp(26px,8vw,39px);
-}
+html[data-stage-hud=true] body[data-restoration=true] #itemHelp{color:#71f6df;font-size:12px}
 html[data-stage-hud=true] body[data-restoration=true] :is(.result-actions,.pause-actions){
- display:contents;
+ display:grid;position:static;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px;
+ width:100%;margin:0;padding:0;align-items:stretch;
 }
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) button:not([data-primary=true]):not(#resumePlay){
- position:absolute;top:var(--hud-top);right:calc(var(--hud-edge) + var(--slot,0) * 60px);
- width:58px;min-width:44px;height:49px;min-height:44px;white-space:nowrap;padding-inline:0;
- font-size:10px;letter-spacing:-.01em;color:#f8eaff;text-shadow:0 2px 6px #140c25;
+html[data-stage-hud=true] body[data-restoration=true] #restorationResultNext{grid-column:1/-1}
+html[data-stage-hud=true] body[data-restoration=true] #stage :is(#squareResult,#pauseSheet) .box button{
+ position:static;inset:auto;transform:none;clip-path:none;display:flex;align-items:center;justify-content:center;
+ background:#482878;color:#fff6df;box-shadow:0 3px #120826,inset 0 -3px #2f1557,inset 0 3px #8353be;
+ width:100%;height:auto;min-width:0;min-height:48px;margin:0;padding:8px 2px;
+ border:2px solid #100823;border-radius:2px;opacity:1;
+ font:700 clamp(13px,4vw,16px)/1.35 var(--pixel);text-shadow:none;
 }
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareCollection,#pauseRestoration){--slot:1}
-html[data-stage-hud=true] body[data-restoration=true] :is(#squarePractice,#squareRetry,#squareRestart,#retryPlay){--slot:2}
-html[data-stage-hud=true] body[data-restoration=true] #pauseOptions{--slot:3}
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult button[data-primary=true],#pauseSheet #resumePlay){
- position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);
- display:grid;justify-items:center;align-content:center;gap:8px;width:max-content;
- padding:9px 14px;margin:0;min-width:96px;background:none;color:var(--hud-paper);
- border:0;border-radius:0;clip-path:none;box-shadow:none;text-align:center;font-size:14px;
- text-shadow:0 2px 5px #190e23,0 0 11px #160c24;
+html[data-stage-hud=true] body[data-restoration=true] #stage :is(#squareResult,#pauseSheet) .box button:is(#resumePlay,[data-primary=true]):not(:disabled){
+ grid-column:1/-1;grid-row:1;background:#ffdb66;color:#271137;font-size:18px;
+ box-shadow:0 4px #ee4479,inset 0 3px #fff2ac;
 }
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult button[data-primary=true],#pauseSheet #resumePlay):active{
- transform:translate(-50%,-50%) scale(.96);
-}
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult button[data-primary=true],#pauseSheet #resumePlay)::before{
- content:'↻';display:grid;place-items:center;width:55px;height:55px;
- border:1px solid var(--end-light);border-radius:50%;color:var(--end-light);
- box-shadow:0 0 0 5px #16122388,0 0 22px #13101b5c,inset 0 0 0 3px #181123;
- background:#211b32f2;text-shadow:none;font:750 29px/1 system-ui,sans-serif;
-}
-html[data-stage-hud=true] body[data-restoration=true] #squareNext[data-primary=true]::before{
- content:'→';border-radius:14px 3px 14px 3px;
-}
-html[data-stage-hud=true] body[data-restoration=true] #squareCollection[data-primary=true]::before{content:'◇'}
-html[data-stage-hud=true] body[data-restoration=true] #resumePlay::before{content:'▸'}
-html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult button[data-primary=true],#pauseSheet #resumePlay)::after{content:none}
-html[data-stage-hud=true] body[data-restoration=true] #restorationResultNext{
- position:absolute;left:50%;top:calc(70% + 51px);transform:translateX(-50%);text-align:center;
- width:min(90%,200px);margin:0;color:#f5e4f1;text-shadow:0 2px 4px #140b22,0 0 10px #140b22;
-}
-@media(min-width:570px) and (min-aspect-ratio:5/4){
- html[data-stage-hud=true] body[data-restoration=true] :is(.result-identity,.pause-identity){
-  inset:var(--hud-top) auto auto var(--hud-edge);width:min(45%,23em);
- }
- html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult button[data-primary=true],#pauseSheet #resumePlay){
-  left:82%;top:58%;
- }
- html[data-stage-hud=true] body[data-restoration=true] #restorationResultNext{left:82%;top:calc(58% + 50px)}
-}
-html[data-stage-hud=true] body[data-dream-motion=reduced][data-restoration=true] :is(#squareResult button[data-primary=true],#pauseSheet #resumePlay):active{
- transform:translate(-50%,-50%);
+html[data-stage-hud=true] body[data-restoration=true] #stage :is(#squareResult,#pauseSheet) .box button::before,
+html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) .box button::after{content:none}
+html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) .box button:active{filter:brightness(1.25)}
+html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) .box button:disabled{opacity:.55}
+html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) :focus:not(:focus-visible){outline:none}
+@media(max-height:500px){
+ #pauseSky{display:none}
+ html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) .box{padding:10px 14px 14px;width:min(100%,500px)}
+ html[data-stage-hud=true] body[data-restoration=true] :is(.result-actions,.pause-actions){gap:6px}
+ html[data-stage-hud=true] body[data-restoration=true] :is(.result-identity,.pause-identity){margin-bottom:6px}
 }
 /* The title uses the game font and the same palette as the first night. */
 html[data-stage-hud=true] {--pixel:Galmuri,system-ui,sans-serif}
@@ -758,7 +737,7 @@ html[data-stage-hud=true] #runGoalProgress{height:3px}
 #wakeDialog :is(#wakeExit,#wakePause){
  position:absolute;top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
  display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #ffecd24d;
- background:#150e30a6;border-radius:50%;
+ background:#2f194f;border-radius:2px;border:2px solid #a978dc;box-shadow:0 3px #120c2c;
 }
 #wakeDialog #wakePause{left:auto;right:max(12px,env(safe-area-inset-right))}
 #wakeDialog #wakePause[hidden]{display:none}
@@ -829,4 +808,29 @@ html[data-stage-hud=true] #pocketHint{font:700 12px/1.5 var(--pixel);color:#8fe2
  #storyJournal .box #castGrid button{padding:2px 0 5px}
  #storyJournal .box #castPanel .cast-street{margin:1px 0}
  #storyJournal .box #castToggle{margin:3px 0}
+}
+
+html[data-stage-hud=true] body[data-square=true] #bar #pause{
+ background:#2f194f;border:2px solid #a978dc;border-radius:2px;
+ box-shadow:0 3px #120c2c;opacity:1;font-size:0;backdrop-filter:none;
+}
+html[data-stage-hud=true] #bar #pause::before{
+ content:'';display:block;width:5px;height:16px;background:#ffedb7;box-shadow:9px 0 #ffedb7;margin:auto;transform:translateX(-5px)
+}
+html[data-stage-hud=true] #runHud{
+ top:max(12px,env(safe-area-inset-top),var(--native-safe-top,0px));padding:6px 10px;
+ border:2px solid #9565c8;background:#190f34ef;box-shadow:0 3px #110920;
+}
+html[data-stage-hud=true] #runLives{color:#ff82a4}
+html[data-stage-hud=true] #runGoalProgress{accent-color:#78ffda;height:5px}
+
+html[data-stage-hud=true] #squareResult #squarePractice{grid-column:1/-1}
+html[data-stage-hud=true] #squareResult #openingResultProgress{justify-content:center}
+html[data-stage-hud=true] #runHud #pulseCount{color:#ffdc6b;font-size:12px}
+html[data-stage-hud=true] body[data-square=true][data-screen=play] #squareHud{
+ border:2px solid #9565c8;background:#190f34ef;box-shadow:0 3px #110920;
+ border-radius:0;font:700 13px/1.5 var(--pixel);
+}
+html[data-stage-hud=true] body[data-square=true] #hudCue:not(:empty){
+ font:700 13px/1.5 var(--pixel);background:#170d32e6;color:#fff5b0;padding:6px 10px;
 }

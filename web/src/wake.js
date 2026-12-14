@@ -280,28 +280,74 @@ function tone(data,start,duration,hz,end,gain,type){
   data[offset+i]+=gain*wave*Math.min(1,i/45)*(1-u)**1.65;
  }
 }
+// 24 bars, 16 steps per bar. Cache individual notes, then mix the
+// arrangement once. Delays are baked in, so pausing cannot leave voices behind.
+const songs=['다섯 분만 더','물속 우체국','달까지 야근'];
 function track(route=0){
- const beat=60/Night.routes[route].bpm;
- const out=new Float32Array(Math.round(rate*beat*bars*4));
- const melody=[[0,7,12,9,7,4,2,7],[12,16,14,12,7,9,4,7],[0,3,7,10,12,15,10,7],[12,7,3,0,10,7,5,3]];
- for(let i=0;i<bars*4;i++){
-  const a=Math.floor(i/bars),t=i*beat;
-  const chords=[[0,-5,-2,-7,0,-5],[2,-1,-3,-5,-1,2],[-3,0,2,4,-3,4]][route];
-  const base=110*2**(chords[Math.floor(i/4)%6]/12);
-  tone(out,t,.17,155,38,.21,'kick');
-  if(i%2)tone(out,t,.13,1,1,.095,'hat');
-  for(let j=0;j<2;j++){
-   const at=t+j*beat/2;
-   tone(out,at+beat/4,.054,1,1,.044,'hat');
-   const bass=base*(j?1.5:1);tone(out,at,beat*.47,bass,bass,.13,'bass');
-   if(j&&a===0&&i%2===0)continue;
-   const f=base*4*2**(melody[(a+route)%4][(i*2+j+route*3)%8]/12);
-   tone(out,at,.16,f,f,.062,route===1?'bass':'pulse');
-   if(route===1)tone(out,at+beat*.75,beat*.24,f*2,f*2,.044,'sine');
-   if(route===2&&i%4===3)tone(out,at+beat/4,.08,f*2,f,.06,'pulse');
-   if(a>=2)tone(out,at+beat/4,beat*.21,f*1.5,f*1.5,.038,'pulse');
+ const beat=60/Night.routes[route].bpm,step=beat/4;
+ const out=new Float32Array(Math.round(rate*beat*bars*4)),bank=new Map();
+ const base=[57,60,55][route],minor=[0,2,3,5,7,8,10];
+ const degree=n=>base+minor[(n%7+7)%7]+12*Math.floor(n/7);
+ const changes=[[5,6,0,2,5,3,0,4],[3,4,2,5,3,6,0,0],[0,0,5,6,0,2,3,4]][route];
+ const hook=[
+  [[0,4],[3,7],[5,7],[6,9],[9,8],[12,7],[14,4]],
+  [[0,6],[2,4],[5,3],[8,4],[11,6],[14,7]],
+  [[0,4],[3,7],[5,7],[6,9],[9,11],[12,9],[14,8]],
+  [[0,7],[3,4],[6,2],[9,1],[12,0],[15,2]]
+ ];
+ function note(at,type,midi,len,vol){
+  const k=type+':'+midi+':'+len;
+  let v=bank.get(k);
+  if(!v){
+   const f=440*2**((midi-69)/12),tau=2*Math.PI;
+   v=new Float32Array(Math.round(len*step*rate));
+   let noise=4871,last=0;
+   for(let i=0;i<v.length;i++){
+    const t=i/rate,u=i/v.length,p=f*t,a=p*tau;
+    let z;
+    if(type==='kick')z=Math.sin(tau*(51*t+2.7*(1-Math.exp(-t*53))))*Math.exp(-15*t);
+    else if(type==='snare'||type==='hat'){
+     noise=noise*16807%2147483647;
+     const raw=noise/1073741824-1,high=raw-last;last=raw;
+     z=type==='hat'?high*.65*Math.exp(-6*u):(.63*raw+.56*Math.sin(183*t*tau))*Math.exp(-5*u);
+    }else if(type==='bass'){
+     z=(Math.sin(a)+.38*Math.sin(2*a)+.19*Math.sin(3*a))*Math.exp(-1.4*u);
+    }else if(type==='keys'){
+     z=(Math.sin(a+.5*Math.sin(2*a)*Math.exp(-4*u))+.35*Math.sin(a*1.007))*Math.exp(-3*u);
+    }else{
+     const pluck=Math.sin(a+(route===1?2.4:.85)*Math.sin(2*a)*Math.exp(-7*u));
+     const chip=1-4*Math.abs(p%1-.5);
+     z=(pluck+.45*chip+.24*Math.sin(a*2.003))*Math.exp(-2.3*u);
+    }
+    v[i]=z*Math.min(1,i/33,(v.length-1-i)/120);
+   }
+   bank.set(k,v);
   }
+  const offset=Math.round((at+(at%2===1?.075:0))*step*rate);
+  for(let i=0;i<v.length&&i+offset<out.length;i++)out[offset+i]+=v[i]*vol;
  }
+ for(let bar=0;bar<24;bar++){
+  const start=bar*16,r=changes[bar%8],part=Math.floor(bar/8);
+  const fill=bar%8===7,breakdown=bar===8||bar===9;
+  for(const i of (breakdown?[0,10]:route===2?[0,6,10,13]:[0,4,8,12]))
+   note(start+i,'kick',0,2.4,.26);
+  for(const i of fill?[4,10,12,14,15]:[4,12])note(start+i,'snare',0,1.6,i%4?.09:.155);
+  for(let i=0;i<16;i+=route===2||part===2?1:2)note(start+i,'hat',0,i%4===2?1.25:.55,i%4===2?.09:.046);
+  for(const i of [0,3,6,8,10,14]){
+   const low=degree(r)-24+(i===6||i===14?12:0);
+   note(start+i,'bass',low,2.1,i%4?.142:.115);
+  }
+  for(const i of [2,6,10,14])for(const d of [0,2,4])
+   note(start+i,'keys',degree(r+d),2.65,.044);
+  for(const [i,d] of hook[(bar+route)%4]){
+   const pitch=degree(d+(part===1?-3:0)+(bar%8===6?2:0));
+   note(start+i,'lead',pitch,2.65,.125);
+   note(start+i+3,'lead',pitch,2.1,.032);
+   if(part===2)note(start+i,'keys',pitch+12,2.75,.057);
+  }
+  if(part!==0)for(const i of [1,5,9,13])note(start+i,'keys',degree(r+7+[0,2,4,2][i>>2]),2,.046);
+ }
+ for(let i=0;i<out.length;i++)out[i]=.466*Math.tanh(out[i]*2.33)*Math.min(1,(out.length-i-1)/300);
  return out;
 }
 function chirp(kind){
@@ -494,6 +540,6 @@ function mount({settings,wakeAudio,storage,stop:halt}){
   return true;
  }};
 }
-const api={Round,track,chirp,pixel,grid:drawGrid,icons,backdrop,trail,mount};
+const api={sky,songs,rate,Round,track,chirp,pixel,grid:drawGrid,icons,backdrop,trail,mount};
 root.MongyuWake=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

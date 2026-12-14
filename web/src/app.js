@@ -44,7 +44,7 @@ const squareRun=typeof QuadRiftSquare==='undefined'?null:new QuadRiftSquare.Squa
 function leaveSquare(){restorationUI?.cancelAftermath();if(!activeSquareRun)return;activeSquareRun.pause();activeSquareRun=null;restorationTrial=null;syncTrialFeedback();squareLastState='';squareStatusAt=-1;squareStatusKey='';stopSound();licensedPlayer?.release();if($('restorationCall'))$('restorationCall').hidden=true;if($('squareHud'))$('squareHud').hidden=true;if($('squareResult'))$('squareResult').hidden=true;}
 function saveSquare(){if(activeSquareRun?.mode==='restoration')return false;if(!squareRun||squareReadOnly)return false;try{const next=JSON.stringify(squareRun.exportSave());if(next.length>512)throw Error('Record too large');localStorage.setItem(SQUARE_KEY,next);squareStorageOK=localStorage.getItem(SQUARE_KEY)===next}catch(e){squareStorageOK=false}return squareStorageOK}
 function startSquare(event){if(currentEdition)return false;if(typeof MongyuMobile!=='undefined')MongyuMobile.requestImmersive(event);if(!squareRun)return false;leaveBridge();clearNarrative();invalidateMemory('square');leaveOriginIntro();if(hero?.active)leaveHero();grantAudio(event);stopSound();modal(null);collectionOpen=false;game.pause();game.drain();activeSquareRun=squareRun;squareRun.start();squareLastState='';squareLastRoom=-1;resetClock(event?.timeStamp);events();sync();draw();canvas.focus({preventScroll:true});announce('눌러서 점프');return true}
-function startRestorationRun(run,event){if(typeof MongyuMobile!=='undefined')MongyuMobile.requestImmersive(event);leaveSquare();resetOriginHeld();leaveBridge();clearNarrative();invalidateMemory('restoration');leaveOriginIntro();if(hero?.active)leaveHero();grantAudio(event);stopSound();modal(null);collectionOpen=false;game.pause();game.drain();activeSquareRun=run;restorationTrial={owner:run,soundSuppressed:run.settings?.sound===false,audioExperienced:false,visualExperienced:false,disabledExperienced:false,impact:null};fit();run.setViewport?.(viewport.width,viewport.height);run.start();if(run.nativeRuntime&&run.options.quickRetry&&!run.boss&&run.nativeFrame?.r.timerT>8)run.nativeFrame.r.timerT=8;syncAudioVolumes();syncTrialFeedback();squareLastState='';squareLastRoom=-1;squareStatusAt=-1;squareStatusKey='';resetClock(event?.timeStamp);events();sync();draw();canvas.focus({preventScroll:true});return true}
+function startRestorationRun(run,event){if(typeof MongyuMobile!=='undefined')MongyuMobile.requestImmersive(event);leaveSquare();resetOriginHeld();leaveBridge();clearNarrative();invalidateMemory('restoration');leaveOriginIntro();if(hero?.active)leaveHero();grantAudio(event);stopSound();modal(null);collectionOpen=false;game.pause();game.drain();activeSquareRun=run;run.pickups=null;restorationTrial={owner:run,soundSuppressed:run.settings?.sound===false,audioExperienced:false,visualExperienced:false,disabledExperienced:false,impact:null};fit();run.setViewport?.(viewport.width,viewport.height);run.start();if(run.nativeRuntime&&run.options.quickRetry&&!run.boss&&run.nativeFrame?.r.timerT>8)run.nativeFrame.r.timerT=8;syncAudioVolumes();syncTrialFeedback();squareLastState='';squareLastRoom=-1;squareStatusAt=-1;squareStatusKey='';resetClock(event?.timeStamp);events();sync();draw();canvas.focus({preventScroll:true});return true}
 function resumeRestorationRun(event){const run=activeSquareRun;if(run?.mode!=='restoration'||run.state!=='pause')return false;grantAudio(event);modal(null);resetOriginHeld();run.cancelInput?.();if(!run.resume())return false;resetClock(event?.timeStamp);events();sync();draw();canvas.focus({preventScroll:true});return true}
 function retrySquare(event){if(activeSquareRun?.mode==='restoration')return restorationUI.retry(event);if(!activeSquareRun)return startSquare(event);grantAudio(event);stopSound();modal(null);if(activeSquareRun.state==='clear')return startSquare(event);activeSquareRun.retry();resetClock(event?.timeStamp);events();sync();draw();canvas.focus({preventScroll:true});return true}
 function squareScoreTime(){return activeSquareRun?.time||0}
@@ -61,10 +61,11 @@ function syncNativeSquare(force=false){
   cache.layoutKey=layoutKey;document.body.dataset.square='true';document.body.dataset.screen=playing?'play':'panel';
   for(const id of ['titleScreen','r34Panel','arcadePanel','collection','resultDetails','hudMastery','flowToast','arcadeReadout','r34Readout','bridgeInvitation','primary','map','home','act','skip','next','heroExit','r34Open','arcadeRisk','replyOpen'])if($(id))$(id).hidden=true;
   $('retryPlay').disabled=dying;$('pauseSheet').hidden=!paused;$('pauseStory').hidden=true;
-  text('pauseContext',v.instruction+(v.supported?'':'\n'+v.reason));text('resumePlay','계속 달리기');text('retryPlay','이 세계 다시');
+  text('pauseContext',v.instruction+(v.supported?'':'\n'+v.reason));text('resumePlay','계속 달리기');text('retryPlay','다시 달리기');
   $('squareHud').hidden=true;$('runHud').hidden=!playing;$('pause').hidden=!playing;text('pause','Ⅱ');$('pause').setAttribute('aria-label','일시정지 · 메뉴');$('options').hidden=!dialog;$('squareResult').hidden=!result;
   canvas.inert=!!(paused||result||dying);canvas.tabIndex=dialog||paused||result||dying?-1:0;canvas.setAttribute('aria-hidden',String(!!(paused||result||dying)));
   canvas.setAttribute('aria-label',v.roomTitle+'. 화면, Space, Enter로 점프하거나 공중에서 찹니다.');
+  if(paused&&globalThis.MONGYU_STAGE_HUD)MongyuPulse.pause(run,$('pauseSky'),$('itemHelp'));
   if(paused)$('resumePlay').focus({preventScroll:true});
  }
  const score=Math.max(0,Math.floor(v.score||0));
@@ -73,9 +74,12 @@ function syncNativeSquare(force=false){
  const earningTutorial=playing&&run.metadata?.tutorial&&run.nativeFrame.r.frontier===2;
  const current=tracked?Math.max(0,Math.min(objective.target,objective.current)):0;
  text('runScore',score+'점');
- text('runLives','●'.repeat(Math.max(0,v.hearts))+'○'.repeat(Math.max(0,run.initialLives-v.hearts)));
+ text('runLives','♥'.repeat(Math.max(0,v.hearts))+'♡'.repeat(Math.max(0,run.initialLives-v.hearts)));
  if(cache.hearts!==v.hearts){$('runLives').setAttribute('aria-label','남은 기회 '+v.hearts+'번');cache.hearts=v.hearts;}
  $('runGoal').hidden=!tracked;
+ const chain=run.pickups?.chain;
+ $('pulseCount').hidden=!chain;
+ if(chain)text('pulseCount',chain+'연속'+(run.pickups.magnet?' · 자석 '+run.pickups.magnet:''));
  $('runLesson').hidden=!earningTutorial;
  if(earningTutorial){
   const needsFirstJump=run.options.requireOpeningJump&&(!run.inputCount||!run.jumps);
@@ -88,7 +92,7 @@ function syncNativeSquare(force=false){
   $('runGoalProgress').max=objective.target;
   $('runGoalProgress').value=current;
  }
- const cue=MongyuMobile.hint(v,run);text('hudCue',cue);if($('hudCue').hidden!==(!playing||!cue))$('hudCue').hidden=!playing||!cue;
+ const cue=run.pickups?.chain===0&&run.time<7?'음표가 닿을 때 점프!':MongyuMobile.hint(v,run);text('hudCue',cue);if($('hudCue').hidden!==(!playing||!cue))$('hudCue').hidden=!playing||!cue;
  const restorationKey=[v.state,v.qualified,v.freePlay,v.native.awaitingBossConfirmation].join('|');
  if(layoutChanged||force||cache.restorationKey!==restorationKey){restorationUI?.onRunStatus(v);cache.restorationKey=restorationKey}
  if(result&&layoutChanged){announce($('squareHeading').textContent+'. '+v.score+'점. '+$('squareSummary').textContent);$($('squareResult').dataset.primaryAction||'squareRetry').focus({preventScroll:true})}
@@ -98,13 +102,14 @@ function syncNativeSquare(force=false){
 function syncSquare(force=false){if(!activeSquareRun)return;if(activeSquareRun.nativeRuntime&&typeof MongyuMobile!=='undefined')return syncNativeSquare(force);$('runHud').hidden=true;const after=restorationUI?.aftermathFor(activeSquareRun),screenState=after?'aftermath':activeSquareRun.deathAnimation&&!activeSquareRun.deathAnimation.completed&&activeSquareRun.state==='play'?'dying':activeSquareRun.state,bucket=Math.floor((activeSquareRun.time+(activeSquareRun.deathAnimation?.elapsed||0))*10);if(!force&&bucket===squareStatusAt&&squareLastState===screenState)return;squareStatusAt=bucket;const v=activeSquareRun.status(),state=v.state,paused=state==='pause'&&!dialog,playing=['play','transition'].includes(state)&&!dialog,result=['fail','clear'].includes(state)&&!dialog&&!after;
  const key=JSON.stringify([screenState,activeSquareRun.inputCount||activeSquareRun.jumps||0,(v.time||0)<6,after?.phase,dialog,v.roomIndex,v.score,v.hearts,Math.round(v.progress*100),v.feedback?.text,Math.floor(v.time),v.result,v.objective,v.cue?.id,v.cue?.phase,v.cue?.text]);if(!force&&key===squareStatusKey)return;squareStatusKey=key;document.body.dataset.square='true';document.body.dataset.screen=playing||after?'play':'panel';
  for(const id of ['titleScreen','r34Panel','arcadePanel','collection','resultDetails','hudMastery','flowToast','arcadeReadout','r34Readout','bridgeInvitation','primary','map','home','act','skip','next','heroExit','r34Open','arcadeRisk','replyOpen'])if($(id))$(id).hidden=true;
- $('retryPlay').disabled=!!(v.deathAnimation&&!v.deathAnimation.completed);$('pauseSheet').hidden=!paused;$('pauseStory').hidden=true;$('pauseContext').textContent=v.mode==='restoration'?(v.instruction||v.roomTitle):(v.roomIndex+1)+' / '+v.roomCount+' · '+v.roomTitle+' · '+v.score+'점';if(v.nativeRuntime&&!v.supported)$('pauseContext').textContent+='\n'+v.reason;$('resumePlay').textContent='계속 달리기';$('retryPlay').textContent='이 세계 다시';
+ $('retryPlay').disabled=!!(v.deathAnimation&&!v.deathAnimation.completed);$('pauseSheet').hidden=!paused;$('pauseStory').hidden=true;$('pauseContext').textContent=v.mode==='restoration'?(v.instruction||v.roomTitle):(v.roomIndex+1)+' / '+v.roomCount+' · '+v.roomTitle+' · '+v.score+'점';if(v.nativeRuntime&&!v.supported)$('pauseContext').textContent+='\n'+v.reason;$('resumePlay').textContent='계속 달리기';$('retryPlay').textContent='다시 달리기';
  $('squareHud').hidden=!(playing||after);$('squareHud').textContent=v.mode==='restoration'?((activeSquareRun.slot?.number||'')+' · '+v.roomTitle+'\n'+v.score+'점  '+('●'.repeat(Math.max(0,v.hearts)))+'  '+Math.round(v.progress*100)+'%'):String(v.roomIndex+1).padStart(2,'0')+' / '+String(v.roomCount).padStart(2,'0')+'   '+v.roomTitle+'\n'+v.score+'점   '+('♥'.repeat(Math.max(0,v.hearts)))+'   '+Math.round(Math.max(0,Math.min(1,v.progress))*100)+'%';
  $('hudCue').hidden=!playing||!!activeSquareRun.encounter;$('hudCue').textContent=state==='transition'?'다음 세계로':v.mode==='restoration'?(v.cue?.text||v.feedback?.text||v.instruction||'눌러서 '+(v.actionLabel||'점프')):v.time<6?'눌러서 점프':v.feedback?.text||'';if(typeof MongyuMobile!=='undefined'){$('squareHud').textContent=v.opening?(v.opening.practice?'연습 · ':'')+v.opening.section+'  ·  빛 '+v.opening.passed+' / '+v.opening.total:MongyuMobile.hud(v);const cue=MongyuMobile.hint(v,activeSquareRun);$('hudCue').textContent=cue;$('hudCue').hidden=!playing||!cue;}$('hudCue').style.width='';$('hudCue').style.maxWidth='calc(100% - 32px)';$('hudCue').style.right='16px';$('hudCue').style.fontSize='13px';
  $('pause').hidden=!playing;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','일시정지 · 메뉴');$('options').hidden=!dialog;$('squareResult').hidden=!result;
  if(result){$('squareHeading').textContent=state==='clear'?'꿈을 뚫었다':'꿈이 접혔다';$('squareSummary').textContent=v.score+'점 · 완주 최고 '+v.best+'점\n'+(v.roomIndex+1)+' / '+v.roomCount+' 세계 · '+Math.round(v.progress*100)+'%\n'+(v.result?.reason||'')+(!squareStorageOK?'\n이번 실행에만 기록됩니다.':'');$('squareRetry').hidden=state==='clear';$('squareRestart').textContent=state==='clear'?'처음부터 다시':'새 꿈 시작';}
  restorationUI?.onRunStatus(v);canvas.inert=!!(paused||result||after||v.deathAnimation&&!v.deathAnimation.completed);canvas.tabIndex=dialog||paused||result||after?-1:0;canvas.setAttribute('aria-hidden',String(!!(paused||result||after)));canvas.setAttribute('aria-label',v.roomTitle+(v.native?.awaitingBossConfirmation?'. '+v.instruction:activeSquareRun.encounter?'. '+v.instruction:v.boss?.ruleId==='contact-return'?'. 화면, Space, Enter를 눌러 가까운 흰 사각을 쳐내거나 검은 사각을 뛰어넘으세요.':v.boss?.ruleId==='leg-sweep'?'. 낮은 발은 화면, Space, Enter를 눌러 점프하고 높은 발은 바닥에서 기다려 피하세요.':'. 화면, Space, Enter를 눌러 점프. 모서리에서는 자동으로 회전합니다.'));
- if(screenState!==squareLastState&&!dialog){if(after)$('restorationAftermathNext').focus({preventScroll:true});if(paused)$('resumePlay').focus({preventScroll:true});if(result){announce($('squareHeading').textContent+'. '+(v.mode==='restoration'&&!v.opening?v.score+'점. ':'')+(globalThis.MONGYU_STAGE_EDITION&&v.opening?$('openingResultCount').textContent+'. ':'')+$('squareSummary').textContent);$(v.mode==='restoration'?$('squareResult').dataset.primaryAction:state==='clear'?'squareRestart':'squareRetry').focus({preventScroll:true})}}
+ if(screenState!==squareLastState&&!dialog){if(after)$('restorationAftermathNext').focus({preventScroll:true});if(paused&&globalThis.MONGYU_STAGE_HUD)MongyuPulse.pause(activeSquareRun,$('pauseSky'),$('itemHelp'));
+  if(paused)$('resumePlay').focus({preventScroll:true});if(result){announce($('squareHeading').textContent+'. '+(v.mode==='restoration'&&!v.opening?v.score+'점. ':'')+(globalThis.MONGYU_STAGE_EDITION&&v.opening?$('openingResultCount').textContent+'. ':'')+$('squareSummary').textContent);$(v.mode==='restoration'?$('squareResult').dataset.primaryAction:state==='clear'?'squareRestart':'squareRetry').focus({preventScroll:true})}}
  if(v.roomIndex!==squareLastRoom){squareLastRoom=v.roomIndex;announce(v.roomTitle+'. '+(v.mode==='restoration'?v.instruction:'눌러서 점프'))}squareLastState=screenState;
 }
 const MODE_CONTROLS={'morph-floor':{name:'움직이는 바닥',action:'점프',cue:'바닥이 끊긴 틈과 솟는 벽 앞에서 점프합니다. 천장 아래에서는 누르지 마세요.'},'wave-run':{name:'물결 달리기',action:'물결 점프',cue:'물결의 경사를 보며 벽 앞에서 점프합니다. 낮은 천장 아래는 달려서 통과하세요.'},'four-room':{name:'네 방 동시 달리기',action:'함께 점프',cue:'한 번 누르면 네 사람이 함께 뜁니다. 다음 위험이 오는 방의 말풍선을 보세요.'},'throw-arena':{name:'투척 대결',action:'던지기',cue:'누르면 사각 탄환을 던집니다. 움직이는 보스와 높이가 맞을 때 쏘세요.'},'dodge-arena':{name:'돌진 피하기',action:'차선 바꾸기',cue:'누를 때마다 다음 차선으로 이동합니다. 예고된 돌진을 피해 벽에 부딪히게 하세요.'},'kick-arena':{name:'부양 발차기',action:'점프 / 킥',cue:'한 번 눌러 도약, 공중에서 다시 눌러 발차기합니다. 보스에 실제로 닿아야 합니다.'}};
@@ -465,7 +470,7 @@ function keepSfx(source,done){
  voices.add(source);source.onended=()=>{releaseVoice(source);done?.()};source.start();return true;
 }
 function releaseVoice(o){voices.delete(o);o.onended=null;try{o.stop()}catch(e){}try{o.disconnect();o._gain?.disconnect()}catch(e){}}
-function stopSound(){sceneCueOwner=null;shopAudioOwner=null;licensedPlayer?.stop();if(dreamPlayer)dreamPlayer.stop();if(squarePlayer)squarePlayer.stop();audioGeneration++;audioPending=null;transitionOwner=null;musicPhase=null;musicAccent=false;for(const o of [...voices])releaseVoice(o);if(audio)try{Promise.resolve(audio.suspend()).catch(()=>{})}catch(e){}syncAudioVolumes();}
+function stopSound(){stopPulse();sceneCueOwner=null;shopAudioOwner=null;licensedPlayer?.stop();if(dreamPlayer)dreamPlayer.stop();if(squarePlayer)squarePlayer.stop();audioGeneration++;audioPending=null;transitionOwner=null;musicPhase=null;musicAccent=false;for(const o of [...voices])releaseVoice(o);if(audio)try{Promise.resolve(audio.suspend()).catch(()=>{})}catch(e){}syncAudioVolumes();}
 function ensureAudioGraph(){if(!audio){const Context=window.AudioContext||window.webkitAudioContext;if(!Context){audioBlocked=true;throw Error('Audio unavailable')}audio=new Context();musicBus=audio.createGain();sfxBus=audio.createGain();musicBus.connect(audio.destination);sfxBus.connect(audio.destination);const values=effectiveAudio();musicBus.gain.value=values.mute?0:values.musicVolume;sfxBus.gain.value=values.mute?0:values.sfxVolume}}
 
 const transitionResults=new WeakSet(),transitionCheckpoints=new WeakMap();let transitionOwner=null,sceneCueOwner=null;
@@ -510,8 +515,34 @@ function musicNote(note){
  const role=note.accent?'accent':'music';if([...voices].some(o=>o._role===role))return;
  let o;try{const data=MongyuJourneyAudio.pcm(note,audio.sampleRate),buffer=audio.createBuffer(1,data.length,audio.sampleRate);buffer.getChannelData(0).set(data);o=audio.createBufferSource();o.buffer=buffer;o._role=role;o.connect(musicBus);voices.add(o);o.onended=()=>releaseVoice(o);o.start();o.stop(audio.currentTime+note.duration)}catch(e){if(o)releaseVoice(o)}
 }
+const songBuffers=new Map();
+let pulseVoice=null;
+function stopPulse(){
+ if(!pulseVoice)return;
+ const {source}=pulseVoice;pulseVoice=null;
+ source.stop();source.disconnect();
+}
+function playPulse(run){
+ if(pulseVoice?.run===run)return;
+ stopPulse();
+ const song=MongyuPulse.route(run);
+ let buffer=songBuffers.get(song);
+ if(!buffer){
+  const pcm=MongyuWake.track(song);
+  buffer=audio.createBuffer(1,pcm.length,MongyuWake.rate);
+  buffer.getChannelData(0).set(pcm);songBuffers.set(song,buffer);
+ }
+ const source=audio.createBufferSource();source.buffer=buffer;
+ source.connect(musicBus);source.loop=true;
+ source.start(0,run.time%buffer.duration);
+ pulseVoice={source,run};
+}
 function musicView(){
  const credit=typeof MongyuLicensedScore==='undefined'?[]:MongyuLicensedScore.credits();
+ if(globalThis.MONGYU_STAGE_HUD&&activeSquareRun?.mode==='restoration'&&['play','pause'].includes(activeSquareRun.state)){
+  const n=MongyuPulse.route(activeSquareRun),duration=96*60/MongyuNight.routes[n].bpm;
+  return {backend:'pulse',trackId:'pulse-'+n,status:pulseVoice?'playing':'paused',playing:!!pulseVoice,title:MongyuWake.songs[n],artist:'몽유',duration,position:activeSquareRun.time%duration,credits:credit};
+ }
  const view=licensedPlayer?.inspect();
  if(view?.status==='unsupported')return {...view,backend:'procedural-fallback',title:'Original procedural fallback',playing:!!activeSquareRun&&audioAllowed()&&effectiveAudio().musicVolume>0&&!!squarePlayer?.inspect().active,credits:credit};
  return {roleIntent:restorationAudioController?.inspect()||null,originalAudioRestored:false,substituteRecordingCount:credit.length,...(view||{backend:'licensed-media',status:'idle',playing:false,title:credit[0]?.title||'',artist:credit[0]?.artist||'',pulse:0,beatPhase:0,beatAligned:false}),credits:credit};
@@ -539,6 +570,8 @@ if($('musicCreditsToggle'))$('musicCreditsToggle').onclick=()=>{const node=$('mu
 function dreamMusic(){
  if($('wakeDialog')?.open)return;
  const request=restorationMusicRequest(),permitted=request?restorationMusicAllowed(request):activeSquareRun?.mode==='restoration'?false:audioAllowed();
+ const pulse=globalThis.MONGYU_STAGE_HUD&&activeSquareRun?.mode==='restoration'&&request?.scope==='gameplay';
+ if(!pulse||!permitted)stopPulse();
  if(activeSquareRun||request){
   if(!permitted){licensedPlayer?.stop();squarePlayer?.stop();return}
   // Screen music needs a packaged licensed backend; no new procedural scene score.
@@ -547,6 +580,13 @@ function dreamMusic(){
   // AudioContext resume promise is pending; the bus remains silent until ready.
   const contextReady=readyAudio(!!request);if(!contextReady&&(!audio||audioBlocked))return;
   try{
+   if(pulse){
+    if(!contextReady)return;
+    if(!pulseVoice){licensedPlayer?.stop();squarePlayer?.stop()}
+    playPulse(activeSquareRun);
+    if(isSoundTrial()&&!restorationTrial.soundSuppressed)restorationTrial.audioExperienced=true;
+    return;
+   }
    if(typeof MongyuLicensedScore!=='undefined'){
     if(!licensedPlayer)licensedPlayer=MongyuLicensedScore.createPlayer(audio,{musicDestination:musicBus});
     const media=licensedPlayer.update({authorized:audioGesture,allowed:permitted,musicVolume:effectiveAudio().musicVolume,boss:!!activeSquareRun?.boss,musicContext:request?.musicContext,entryKey:request?.key,preserveTrackOnEntry:request?.preserveTrackOnEntry,crossfadeOnEntry:request?.crossfadeOnEntry,restartOnResume:!!request});
@@ -630,7 +670,10 @@ const actPointers=new Map();let actLegacyClick=null;
 function releaseActPointers(){for(const gesture of actPointers.values())gesture.down=false}
 function resetOriginHeld(){originHeldKeys.clear();originHeldPointers.clear();releaseActPointers()}
 function resetClock(now){resetOriginHeld();last=timestamp(now);acc=0}
-function advanceClock(now){if(activeSquareRun){now=timestamp(now);if(last===null){last=now;return}if(activeSquareRun.nativeRuntime&&now-last>250){resetOriginHeld();acc=0;}const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=Math.max(last,now);if(document.hidden||dialog)return;viewTime+=elapsed;acc+=elapsed;while(acc+1e-12>=1/120){if(globalThis.MongyuPresentation)MongyuPresentation.advance(activeSquareRun,1/120);else activeSquareRun.tick(1/120);acc=Math.max(0,acc-1/120)}return}const priorResult=syncResultClock();now=timestamp(now);if(last===null){last=now;return}const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=Math.max(last,now);viewTime+=elapsed;if(priorResult&&!document.hidden&&!dialog&&!collectionOpen)resultElapsed=Math.min(.65,resultElapsed+elapsed);if(dialog||collectionOpen||r34Active()&&r34Briefing||window.QUAD_RIFT_APP?.squareReply?.active||bridgeActive()||dayNightActive())return;acc+=elapsed;while(acc+1e-12>=1/120){game.update(1/120);acc=Math.max(0,acc-1/120)}syncResultClock()}
+function advanceClock(now){if(activeSquareRun){now=timestamp(now);if(last===null){last=now;return}if(activeSquareRun.nativeRuntime&&now-last>250){resetOriginHeld();acc=0;}const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=Math.max(last,now);if(document.hidden||dialog)return;viewTime+=elapsed;acc+=elapsed;while(acc+1e-12>=1/120){const run=activeSquareRun;
+ const steps=globalThis.MongyuPresentation?MongyuPresentation.advance(run,1/120):run.tick(1/120);
+ if(steps&&globalThis.MONGYU_STAGE_HUD&&run.nativeRuntime&&run.state==='play')MongyuPulse.tick(run);
+ acc=Math.max(0,acc-1/120)}return}const priorResult=syncResultClock();now=timestamp(now);if(last===null){last=now;return}const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=Math.max(last,now);viewTime+=elapsed;if(priorResult&&!document.hidden&&!dialog&&!collectionOpen)resultElapsed=Math.min(.65,resultElapsed+elapsed);if(dialog||collectionOpen||r34Active()&&r34Briefing||window.QUAD_RIFT_APP?.squareReply?.active||bridgeActive()||dayNightActive())return;acc+=elapsed;while(acc+1e-12>=1/120){game.update(1/120);acc=Math.max(0,acc-1/120)}syncResultClock()}
 function openCollection(event){if(currentEdition)return false;leaveSquare();leaveBridge();clearNarrative();invalidateMemory('other-mode');leaveOriginIntro();if(hero?.active)leaveHero();if(dialog)modal(null);if(game.state==='play')game.pause();events();stopSound();collectionOpen=true;chapter=C.getLevel(selectedId).chapter;resetClock(event?.timeStamp);sync();draw();$('level-'+C.getLevel(selectedId).slot).focus();announce('제 '+chapter+'장 '+C.chapters[chapter-1].name+'. 꿈을 선택하세요');return true}
 function selectLevel(id,{details=true,focus=false}={}){const level=C.getLevel(Number(id));if(!level)return false;selectedId=level.id;chapter=level.chapter;settings.campaign={...settings.campaign,selected:selectedId};write();sync();draw();if(focus)$('level-'+level.slot).focus();if(details)openMission();return true}
 function openMission(showResult=false){if(currentEdition)return false;showResult=showResult===true;missionIsResult=showResult;const level=C.getLevel(selectedId),unlocked=P.unlocked(settings.campaign,selectedId);$('missionTitle').textContent=String(level.id).padStart(3,'0')+' · '+level.name;$('missionChapter').textContent='제 '+level.chapter+'장 · '+C.chapters[level.chapter-1].name+(level.isBoss?' · 보스':'');$('missionDescription').textContent=showResult&&game.state==='clear'&&level.clearClue?level.clearClue:level.description;$('missionObjectives').textContent='';for(const objective of level.objectives){const li=document.createElement('li');const row=showResult?game.objectiveProgress().find(o=>o.type===objective.type):null;li.textContent=objective.text+(row?' · '+(row.met?'달성':'미달')+' ('+row.value+' / '+row.target+')':'');$('missionObjectives').appendChild(li)}if(showResult&&game.boss){const li=document.createElement('li');li.textContent='보스 체력 · '+(game.boss.hp===0?'격파':'남은 체력 '+game.boss.hp)+' / '+game.boss.maxHp;$('missionObjectives').appendChild(li)}$('missionCue').textContent=showResult?(game.result?.reason||'기록 '+game.score+'점 · 충돌 '+(game.result?.hits||0)+'회'):'공략 · '+level.cue;$('missionLock').textContent=unlocked?(settings.campaign.completed.includes(level.id)?settings.campaign.records[level.id]?.contentVersion===5?'이전판 완료 기록과 해금을 보존했습니다. 현재 방식으로는 아직 완료하지 않았습니다. 다시 도전해 새 기록을 남기세요.':'현재 방식으로 완료한 꿈입니다. 다시 도전해 기록을 높일 수 있습니다.':'미션을 모두 달성하면 다음 꿈이 열립니다.'):P.lockReason(settings.campaign,selectedId);$('missionStart').textContent=showResult?'다시 도전':'꿈에 들어가기';$('missionClose').textContent=showResult?'결과로 돌아가기':'꿈 지도로 돌아가기';$('missionStart').disabled=!unlocked;$('missionPractice').disabled=!unlocked;$('missionRiddle').hidden=level.slot<10&&!settings.campaign.completed.includes(level.chapter*10);modal('mission',showResult?$('resultDetails'):$('level-'+level.slot));sync();(unlocked?$('missionStart'):$('missionClose')).focus();}

@@ -93,6 +93,15 @@ function tile(c,cmd,scene,p,dx=0,dy=0,reduced=false,keeper){
   c.restore();return;
  }
  const r=tileBounds(cmd,scene),x=r.x+dx,y=r.y+dy;
+ if(stageHud&&surfaceCommands.has(cmd.raw)&&[1,2].includes(cmd.frame)){
+  c.save();c.translate(x+8,y+8);c.rotate((cmd.orientation||0)*Math.PI/2);
+  c.fillStyle='#140928';c.fillRect(-8.15,-8.15,16.3,16.3);
+  c.fillStyle=cmd.frame===1?'#623678':'#3e2463';c.fillRect(-8,-5,15,9);
+  c.fillStyle='#ff5986';c.fillRect(-8,-7,16.1,3);
+  c.fillStyle='#fff5bc';c.fillRect(-8,-8,16.1,1.7);
+  c.fillStyle=cmd.frame===1?'#c07ce8':'#8553b5';c.fillRect(-6,-1,8,2);c.fillRect(-8,1,8,2);
+  c.restore();return;
+ }
  if(keeper&&cmd.raw==='0x5595a'){
   root.MongyuKeepers.cell(c,keeper,x,y,cmd.frame||0);return;
  }
@@ -212,7 +221,10 @@ function draw(c,run,opt,geo){
  const keeper=stageHud&&geo.boss&&root.MongyuKeepers?.bySlot[run.slot?.number];
  const cam=special?overview(opt.viewport):M.camera(opt.viewport,{...geo,player},opt,run);
  const art=root.MongyuStagecraft,profile=root.MongyuMapDirection?.describe(run),backdrop=art?.backgroundAt(scene,p,opt.viewport,cam.width/2,cam.height/2,reduced),actorInk=art?.inkFor(backdrop,M.look().body);opt={...opt,actorInk};
- c.save();background(c,opt.viewport,scene,p,reduced);c.fillStyle='#20183645';c.fillRect(0,0,cam.width,cam.height);if(art&&profile){const colors=root.MongyuNativePalette?.get(scene.palette).colors,basis=M.actorBasis(player);art.draw(c,cam,profile,p,fieldClock(run,opt),reduced,{intensity:opt.dreamIntensity,colors:colors?[colors[0],colors[2],colors[4],colors[5]]:undefined,focus:{x:(player.x+basis.nx*21.25)*cam.scale+cam.offsetX,y:(player.y+basis.ny*21.25)*cam.scale+cam.offsetY},tempo:root.MONGYU_EMBEDDED_MUSIC?.[profile.recordingId]?.bpm||120,morph:scene.transition?progress:0})}
+ c.save();
+ if(stageHud&&root.MongyuPulse)root.MongyuPulse.sky(c,cam.width,cam.height,run,reduced);
+ else {background(c,opt.viewport,scene,p,reduced);c.fillStyle='#20183645';c.fillRect(0,0,cam.width,cam.height);if(art&&profile){const colors=root.MongyuNativePalette?.get(scene.palette).colors,basis=M.actorBasis(player);art.draw(c,cam,profile,p,fieldClock(run,opt),reduced,{intensity:opt.dreamIntensity,colors:colors?[colors[0],colors[2],colors[4],colors[5]]:undefined,focus:{x:(player.x+basis.nx*21.25)*cam.scale+cam.offsetX,y:(player.y+basis.ny*21.25)*cam.scale+cam.offsetY},tempo:root.MONGYU_EMBEDDED_MUSIC?.[profile.recordingId]?.bpm||120,morph:scene.transition?progress:0})}
+ }
  root.MongyuNightCast?.street(c,run.slot?.number,opt,run.time);
  c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);
  for(const group of scene.groups){
@@ -231,6 +243,7 @@ function draw(c,run,opt,geo){
    if(stageHud&&!reduced&&opt.dreamIntensity!=='calm'&&player.height>0&&!player.impact){
     root.MongyuWake?.trail(c,player,M.actorBasis(player),Math.min(player.height,36));
    }
+   if(stageHud)root.MongyuPulse?.draw(c,run,player,reduced);
    M.sprite(c,player,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},reduced,geo.characterId);
   }
   if(!readableNotices&&scene.phase==='notification'){

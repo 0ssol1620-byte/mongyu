@@ -1,10 +1,22 @@
 # 몽유 · R103
 
-몽유는 바닥을 달리다가 벽과 천장으로 넘어가는 원터치 러너입니다. R103은 네 방향 벽 접합부를 다듬고, 달리기 결과를 화면 상단과 재시도 표식으로 표시합니다. 꿈 지도에서는 길 위의 금빛 표식으로 다음 기억을 고를 수 있습니다.
+몽유는 바닥에서 벽과 천장으로 이어지는 길을 달리는 원터치 러너입니다. 본편과 새벽반에서 같은 픽셀 캐릭터와 세 곡의 음악을 만날 수 있습니다. 이 브랜치의 변경 사항은 아래 공개 배포판에 아직 반영되지 않았습니다.
 
-[Safari에서 플레이](https://0ssol1620-byte.github.io/mongyu/?v=103) · [Android APK 다운로드](https://raw.githubusercontent.com/0ssol1620-byte/mongyu/b7779f59851153741e0202f4cc8188798f6db9b4/MONGYU_R103_ANDROID.apk) · [플레이 화면 검수](docs/R103_PLAY_UI_AUDIT_KO.md) · [캐릭터·음악·효과음 상세와 출처](docs/R98_PRESENTATION_AND_AUDIO_KO.md)
+![길과 솔이 있는 타이틀, 300점의 길에서 음표를 만나는 장면, 일시정지 메뉴](docs/gil/pulse.png)
 
-iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. 공유 메뉴에서 ‘홈 화면에 추가’를 선택하면 홈 화면에 아이콘을 만들 수 있습니다. 웹의 진행 기록은 접속한 주소의 브라우저 저장소에 남습니다. Android 8.0 이상의 R102 테스트 앱은 R103으로 업데이트할 수 있습니다.
+## 음표를 잡는 법
+
+첫 달리기에서는 노란 발판에서 높이 뛰면 음표 하나에 10점이 더해집니다. 그다음 **300점의 길**에서는 네 박마다 아이템이 다가옵니다. 음표가 길에게 닿을 때 점프하세요. 놓쳐도 기회가 줄어들지 않습니다.
+
+|아이템|효과|
+|---|---|
+|음표|점수 목표가 있는 구간에서 10점, 20점, 이후 30점씩 더합니다.|
+|하트|잃어버린 기회를 한 번 회복합니다.|
+|자석|세 번째 연속 아이템으로 등장합니다. 잡으면 다음 두 개를 자동으로 끌어옵니다.|
+
+이야기, 전화와 새벽반은 따로 진행됩니다. 새벽반의 별과 최고 기록은 그대로 유지됩니다.
+
+[기존 Safari 배포판](https://0ssol1620-byte.github.io/mongyu/?v=103) · [기존 Android 배포판](https://raw.githubusercontent.com/0ssol1620-byte/mongyu/b7779f59851153741e0202f4cc8188798f6db9b4/MONGYU_R103_ANDROID.apk) · [플레이 화면 검수](docs/R103_PLAY_UI_AUDIT_KO.md) · [캐릭터·음악·효과음 상세와 출처](docs/R98_PRESENTATION_AND_AUDIO_KO.md)
 
 ## 나를 잃어버린 밤
 
@@ -20,7 +32,7 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 
 네 번 연속 정확히 맞히면 피버가 시작됩니다. 세 편을 완주하면 뒷이야기, 별 아홉 개를 모으면 비밀 결말이 열립니다. 곡마다 두 가지 박자 배치가 번갈아 나오고 최고점과 별은 따로 저장됩니다. [플레이 안내와 디자인 조사, 어셋 출처](docs/NIGHT_ROUTES_KO.md)
 
-상단의 공개 링크는 이전 배포판입니다. 이 브랜치는 `python3 scripts/build-playable.py`로 빌드하고 `web/MONGYU_R103.html`을 열어 확인할 수 있습니다.
+이 브랜치는 `python3 scripts/build-playable.py`로 빌드하고 `web/MONGYU_R103.html`을 열어 확인할 수 있습니다.
 
 ### Android 출시 후보 만들기
 
@@ -30,7 +42,7 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 python3 scripts/build-playable.py
 python3 android/build-store-bundle.py --sdk "$ANDROID_SDK_ROOT" \
   --aapt2 ci/store-tools/aapt2 --bundletool ci/store-tools/bundletool.jar \
-  --application-id org.quadrift.mongyu --version-code 110 --version-name 1.3.0 \
+  --application-id org.quadrift.mongyu --version-code 111 --version-name 1.4.0 \
   --output android/outputs/Mongyu-unsigned.aab
 ```
 

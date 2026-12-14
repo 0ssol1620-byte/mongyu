@@ -474,7 +474,7 @@ function mount(host){
     const shard=host.document.createElement('i');shard.dataset.lit=String(i<passed);return shard;
    }));
    text('openingResultCount','빛 '+passed+' / '+total);
-   const hint=cleared?'':stageHud?(crash?.early?'조금만 더 달려서 노란 발판에서 톡!':'노란 발판을 밟을 때 점프!'):crash?.early?'장애물에 조금 더 가까워진 뒤 탭':'장애물에 닿기 직전에 탭';
+   const hint=cleared&&stageHud?'음표 '+clean+'개 · '+v.score+'점':cleared?'':stageHud?(crash?.early?'조금만 더 달려서 노란 발판에서 톡!':'노란 발판을 밟을 때 점프!'):crash?.early?'장애물에 조금 더 가까워진 뒤 탭':'장애물에 닿기 직전에 탭';
    text('squareSummary',[hint,!storageOK||readOnly?'기록은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    text('restorationResultMastery',newBest||practice?'':record);
    $('restorationResultMastery').hidden=newBest||practice||!record||cleared;

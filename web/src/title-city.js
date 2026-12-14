@@ -83,21 +83,7 @@ function draw(c,opts){
   sparkle(c,sx-sign*logo*.09,sy+sign*logo*.12,3,'#ff98bd');
  }
  c.globalAlpha=1;
- // A pixel-stepped disc and transparent slits let the skyline show through.
- const disc=c.createLinearGradient(0,cy-r,0,cy+r);
- disc.addColorStop(0,'#fff9b4');disc.addColorStop(.47,'#ffbe60');disc.addColorStop(.8,'#ff7066');disc.addColorStop(1,'#ff467e');
- c.fillStyle=disc;
- for(let i=-42;i<42;i++){
-  if(i>0&&(i%6===0||i>15&&i%6===1||i>26&&i%6===2))continue;
-  const dx=Math.round(Math.sqrt(42*42-(i+.5)**2))*r/42;
-  c.fillRect(x-dx,Math.floor(cy+i*r/42),dx*2,Math.ceil(r/42)+.5);
- }
- for(let i=0;i<14;i++){
-  const px=Math.floor(((i*193+2*w-t*7)%(w+180)+(w+180))%(w+180))-100;
-  const py=Math.floor(cy+r*((i*27)%17-9)*.08);
-  c.fillStyle=i%2?'#ffd5a948':'#ff68a854';c.fillRect(px,py,30+i%4*22,2);
-  if(i%3===0)c.fillRect(px+8,py-3,24,3);
- }
+ sun(c,x,cy,r,t,w);
  skyline(c,w,y,x,r,t,false);
  skyline(c,w,y,x,r,t,true);
  const ground=c.createLinearGradient(0,y,0,h);
@@ -131,7 +117,24 @@ function draw(c,opts){
  }
  c.restore();
 }
-const api={layout,fit,draw};
+function sun(c,x,cy,r,t,w){
+ // A pixel-stepped disc and transparent slits let the skyline show through.
+ const disc=c.createLinearGradient(0,cy-r,0,cy+r);
+ disc.addColorStop(0,'#fff9b4');disc.addColorStop(.47,'#ffbe60');disc.addColorStop(.8,'#ff7066');disc.addColorStop(1,'#ff467e');
+ c.fillStyle=disc;
+ for(let i=-42;i<42;i++){
+  if(i>0&&(i%6===0||i>15&&i%6===1||i>26&&i%6===2))continue;
+  const dx=Math.round(Math.sqrt(42*42-(i+.5)**2))*r/42;
+  c.fillRect(x-dx,Math.floor(cy+i*r/42),dx*2,Math.ceil(r/42)+.5);
+ }
+ for(let i=0;i<14;i++){
+  const px=Math.floor(((i*193+2*w-t*7)%(w+180)+(w+180))%(w+180))-100;
+  const py=Math.floor(cy+r*((i*27)%17-9)*.08);
+  c.fillStyle=i%2?'#ffd5a948':'#ff68a854';c.fillRect(px,py,30+i%4*22,2);
+  if(i%3===0)c.fillRect(px+8,py-3,24,3);
+ }
+}
+const api={layout,fit,draw,sun,skyline};
 root.MongyuTitleCity=api;
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

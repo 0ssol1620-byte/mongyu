@@ -91,12 +91,12 @@ async function dismissLauncherAnr(){
  })`);
  assert.ok(commands.every(b=>b.w>=44&&b.h>=44),JSON.stringify(commands));
  const secondary=commands.filter(b=>b.id!=='squareRetry');
- assert.equal(secondary.length,3);assert.equal(new Set(secondary.map(b=>b.y)).size,1);
- assert.equal(new Set(secondary.map(b=>b.x)).size,3);
+ assert.equal(secondary.length,3);assert.equal(new Set(secondary.map(b=>b.y)).size,2);
+ assert.equal(new Set(secondary.map(b=>b.x)).size,2);
  const retry=commands.find(b=>b.id==='squareRetry');
- assert.ok(secondary.every(b=>b.y+b.h<coverage.height*.24));
- assert.ok(retry.w<coverage.width*.55&&retry.y+retry.h<coverage.height*.85);
- report.checks.push({name:'Collision result keeps the stage visible with six shard slots, a compact retry marker and three top-edge commands',passed:true});
+ assert.ok(secondary.every(b=>b.y>=retry.y+retry.h&&b.y+b.h<=coverage.height));
+ assert.ok(retry.w>Math.min(300,coverage.width*.55)&&retry.y+retry.h<coverage.height*.85);
+ report.checks.push({name:'Collision result has six shard slots, a wide retry button and three controls below it',passed:true});
  await screenshot('idle-collision');
  await evaluate(`document.getElementById('squareRetry').addEventListener('click',()=>{
   const start=performance.now();

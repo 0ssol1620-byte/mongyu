@@ -121,12 +121,16 @@ const rooms=streets.flatMap((_,j)=>Array.from({length:10},(_,i)=>cast.filter(a=>
 const colors=['#f8a9ee','#76eaf7','#ffce66','#9bffa5','#ff9667','#88bcff','#65f3d7','#e6afff','#fff08c','#ff7699'];
 // Pixel masks are drawn at integer positions, then outlined once as a union.
 const W=44,H=48,cache=new Map();
-function pixels(a,frame){
- const data=new Uint8Array(W*H),wave=[0,1,2,1,0,-1,-2,-1][frame],hop=Math.max(0,wave);
- const dot=(x,y,v=1)=>{x=Math.round(x)+22;y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H)data[y*W+x]=v};
+function grid(W,H,cx,cy){
+ const data=new Uint8Array(W*H);
+ const dot=(x,y,v=1)=>{x=Math.round(x)+cx;y=Math.round(y)+cy;if(x>=0&&x<W&&y>=0&&y<H)data[y*W+x]=v};
  function box(x,y,w,h,v){for(let i=0;i<w;i++)for(let j=0;j<h;j++)dot(x+i,y+j,v)}
  function disc(x,y,rx,ry=rx,v){for(let i=-rx;i<=rx;i++)for(let j=-ry;j<=ry;j++)if(i*i/(rx*rx)+j*j/(ry*ry)<=1)dot(x+i,y+j,v)}
  function line(x,y,u,v,r=1,color){const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)));for(let i=0;i<=n;i++)disc(x+(u-x)*i/n,y+(v-y)*i/n,r,r,color)}
+ return {data,dot,disc,line,box};
+}
+function pixels(a,frame){
+ const {data,dot,disc,line,box}=grid(W,H,22,0),wave=[0,1,2,1,0,-1,-2,-1][frame],hop=Math.max(0,wave);
  const b=a.body,m=a.move,base=42-(m===2?2*hop:0),y=base-[25,21,19,23,20,18,21,22,20,18,17][b]-hop;
  const x=m===1?wave:0,w=[4,7,10,6,9,5,8,6,5,9,4][b];
  for(const s of [-1,1]){
@@ -204,21 +208,103 @@ function pixels(a,frame){
   case 8:box(-3,hem-1,6,4,2);box(-2,hem-1,4,2);break;
   case 9:box(-3,hem,7,2,2);box(2,hem,2,4,2);break;
  }
+ return outline(data,W);
+}
+function outline(data,W){
  const mask=data.slice();
  for(let i=W+1;i<data.length-W-1;i++)if(!data[i]&&(data[i-W]||data[i+W]||data[i-1]||data[i+1]))mask[i]=4;
  return mask;
 }
-function draw(c,a,x,feet,size,t=0,reduced=false){
- const frame=reduced?0:Math.floor(Math.max(0,t)*6)%8,key=a.id*8+frame;
- let tile=cache.get(key);
- if(!tile){
-  tile=root.document.createElement('canvas');tile.width=W;tile.height=H;
-  const ctx=tile.getContext('2d'),p=pixels(a,frame),inks=['','#0a0814',colors[a.chapter],'#fff6cf','#ffeaca'];
+function paint(p,W,H,accent){
+  const tile=root.document.createElement('canvas');tile.width=W;tile.height=H;
+  const ctx=tile.getContext('2d'),inks=['','#0a0814',accent,'#fff6cf','#ffeaca','#ff9945','#90ed92'];
   for(let i=0;i<p.length;){
    if(!p[i]){i++;continue}
    const start=i;while(p[i]===p[start]&&i<p.length)i++;
    ctx.fillStyle=inks[p[start]];ctx.fillRect(start%W,Math.floor(start/W),i-start,1);
   }
+ return tile;
+}
+// Use the residents' ink, grid and one-pixel outer rim. Keep the rig's foot
+// positions in surface coordinates, even on ceilings and in a corner turn.
+const runnerTiles=new Map();
+function dog(c,q,phase,reduced){
+ const frame=reduced?0:Math.floor(phase*12)%12,air=q.height>1;
+ const key=['sol',frame,air,q.sock!==false,!!q.pose].join(',');
+ let tile=runnerTiles.get(key);
+ if(!tile){
+  const {data,box,disc,line}=grid(44,30,21,27);
+  const wag=Math.round(Math.sin(frame*Math.PI/6)*2);
+  for(let i=0;i<4;i++){
+   const x=i<2?-6:4,u=q.pose?0:Math.sin(frame*Math.PI/6+i*Math.PI+(i>1?1.1:0));
+   const dx=air?(i<2?-4:4):Math.round(u*4);
+   const foot=air?-5:-2-Math.max(0,-u)*3;
+   line(x,-8,x+dx,foot);box(x+dx-1,foot,4,2);
+  }
+  line(-7,-9,-14,-13);line(-14,-13,-15+wag,-18);line(-15+wag,-18,-12+wag,-20);
+  box(-8,-12,14,8);disc(-7,-9,4);disc(5,-10,4);
+  disc(9,-15,6);box(11,-16,7,5);box(16,-16,3,2);
+  box(5,-21,4,6);box(5,-23,2,3);box(11,-22,3,6);
+  line(3,-13,7,-9,1,2);box(11,-17,2,3,3);
+  if(q.sock!==false){box(14,-11,3,7,3);box(12,-6,5,3,3);box(14,-10,3,1,2)}
+  tile=paint(outline(data,44),44,30,'#ff5c82');
+  if(runnerTiles.size>=96)runnerTiles.delete(runnerTiles.keys().next().value);
+  runnerTiles.set(key,tile);
+ }
+ c.imageSmoothingEnabled=false;c.drawImage(tile,-21,-27);
+}
+function runner(c,q,pose,character,t,reduced){
+ const width=64,height=56,feet=53;
+ const [hx,hy]=pose.hip.map(Math.round),y=Math.round(-31+pose.bob)+(character==='elder'?1:0);
+ const face=character==='woman'?'cap':character==='elder'?'carry':q.child?'child':'gil';
+ const blink=!reduced&&t%3.7>3.58;
+ const limbs=[...pose.legs,...pose.arms].flat(2).map(Math.round);
+ const key=[face,hx,hy,y,blink,q.grin,...limbs].join(',');
+ let tile=runnerTiles.get(key);
+ if(!tile){
+  const {data,line,box,disc,dot}=grid(width,height,32,feet);
+  for(const [i,[,k,f]] of pose.legs.entries()){
+   const side=i?1:-1;
+   line(hx+side*2,hy,k[0],k[1]);line(...k,...f);
+   box(f[0]-1,Math.min(-2,f[1]-1),5,2);
+  }
+  box(-3,y+1,7,hy-y+1);box(-2,y,5,3);
+  for(const [i,[s,e,f]] of pose.arms.entries()){
+   const shift=-s[0]+(i?3:-3);
+   const ex=e[0]+shift,fx=f[0]+shift;
+   line(i?3:-3,y+2,ex,e[1]);line(ex,e[1],fx,f[1]);disc(fx,f[1],2);
+  }
+  // Tousled fringe, square eyes, a crooked smile. No accessory on the torso.
+  const x=1;
+  disc(x,y-5,7,6);box(x-5,y-9,11,9);
+  if(face==='cap'){
+   box(-6,y-11,14,4);box(-6,y-9,16,2,2);box(-7,y-6,3,9);
+  }else{
+   box(-4,y-12,7,4);box(-3,y-13,3,2);box(-4,y-14,2,1);box(2,y-12,3,2);
+   box(-7,y-9,5,3);box(-8,y-10,4,1);
+  }
+  for(const eye of [0,5])box(eye,y-6,2,blink?1:3,3);
+  box(2,y-2,3,1,3);dot(5,y-3,3);
+  if(q.grin){box(1,y-3,5,2,3);dot(4,y-2,1)}
+  if(face==='child'){box(-5,y-12,11,3);box(-4,y-14,9,3);box(1,y-15,2,2)}
+  if(face==='carry'){
+   const a=-10,b=y-4;
+   box(a-3,b+3,7,9);line(a,b+5,-3,b+7);
+   disc(a,b,6);disc(a-3,b-6,3);box(a-3,b-3,7,1,2);
+   for(const j of [-1,3]){disc(a+j,b,2,2,3);box(a+j,b-1,1,2)}
+   box(a,b+3,3,1,3);disc(a-4,b+8,3,3,5);box(a-4,b+5,2,1,6);
+  }
+  tile=paint(outline(data,width),width,height,'#80f5ea');
+  if(runnerTiles.size>=96)runnerTiles.delete(runnerTiles.keys().next().value);
+  runnerTiles.set(key,tile);
+ }
+ c.imageSmoothingEnabled=false;c.drawImage(tile,-32,-feet);
+}
+function draw(c,a,x,feet,size,t=0,reduced=false){
+ const frame=reduced?0:Math.floor(Math.max(0,t)*6)%8,key=a.id*8+frame;
+ let tile=cache.get(key);
+ if(!tile){
+  tile=paint(pixels(a,frame),W,H,colors[a.chapter]);
   cache.set(key,tile);
  }
  const unit=size/H;
@@ -233,7 +319,7 @@ function street(c,slot,opt,time){
  const {width:w,height:h}=opt.viewport,size=Math.min(68,Math.min(w,h)*.17);
  const boss=root.MongyuKeepers?.bySlot[slot];
  const x=w*(slot===2?.26:slot%2?.79:.21);
- const y=slot===2?h*.73:boss?Math.min(h-16,h*.52+Math.min(w/400,h/448)*192+size+9):h*.31;
+ const y=slot===2?h*.73:boss?Math.min(h-16,h*.52+Math.min(w/400,h/448)*192+size+9):h*.77;
  c.save();c.globalAlpha*=.8;
  const span=size*(rooms[slot-1].length===2?.7:.38);
  c.fillStyle='#1a1235';c.fillRect(x-span,y-1,2*span,5);
@@ -288,6 +374,6 @@ function journal(doc,done,slot,reduced){
  switchTo(false);
  return ()=>panel.hidden?['castToggle']:['castToggle','castPrev','castNext',...ids];
 }
-const api={cast,rooms,pixels,draw,visit,street,journal};
+const api={dog,runner,cast,rooms,pixels,draw,visit,street,journal};
 root.MongyuNightCast=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

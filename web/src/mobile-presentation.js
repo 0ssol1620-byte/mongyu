@@ -287,6 +287,9 @@ function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
  const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:character==='walker'||character==='dog'?q:{...q,companion:true},reduced),{hip,shoulder,legs,arms}=pose;
  const ink=fx.ink||(fx.onDark&&style.body==='#18121d'?'#fff8de':style.body),basis=actorBasis(q),size=(q.bodyHeight||60)/43.5;
  c.save();c.translate(q.x,q.y);c.rotate(basis.angle);c.scale(size,size*basis.sign);if(q.deathProgress)c.globalAlpha*=Math.max(.05,1-q.deathProgress);
+ if(stageEdition&&root.MongyuNightCast?.runner){
+  root.MongyuNightCast.runner(c,q,pose,character,t,reduced);c.restore();return true;
+ }
  if(stageEdition&&typeof Path2D==='function'){silhouette(c,q,pose,style,t,reduced,character);c.restore();return true}
  if(dreamEdition&&character==='walker'){lanternWalker(c,q,pose,style,ink,t,reduced);c.restore();return true}
  // Both legs are real filled contours; contact QA inspects their raster pixels.
@@ -327,28 +330,8 @@ function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
 function dog(c,q,fx={},reduced=false){
  if(!q)return;const stand=dreamEdition&&!!q.pose,phase=stand?0:Number.isFinite(q.strideDistance)?q.strideDistance/(70/3):reduced?0:(fx.poseTime??fx.t??0)*100/(70/3),air=(q.height||0)>1;
  const ink=stageEdition?'#050509':fx.ink||look().body;c.save();c.translate(q.x,q.y);const basis=actorBasis(q);c.rotate(basis.angle);c.scale((q.bodyHeight||23)/23,(q.bodyHeight||23)/23*basis.sign);
- if(root.MONGYU_STAGE_HUD){
-  const wag=reduced?0:Math.sin(stand?(fx.poseTime||0)*9:phase*TAU),edge='#ffdf93',black='#080612';
-  c.lineCap='round';c.lineJoin='round';
-  function leg(coords,width){
-   c.beginPath();coords.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));
-   c.strokeStyle=edge;c.lineWidth=width+1.45;c.stroke();
-   c.strokeStyle=black;c.lineWidth=width;c.stroke();
-  }
-  for(let i=0;i<4;i++){
-   const x=i<2?-6:5,u=stand?0:Math.sin(phase*TAU+i*Math.PI+(i>1?1.1:0));
-   leg([[x,-8],[x+u*2,-4],[x+(air?(i<2?-4:4):u*4),air?-5:-1.3-Math.max(0,-u)*3]],2.4);
-  }
-  leg([[-8,-10],[-13,-12],[-15+wag*2,-17],[-12+wag*2,-20],[-10+wag*2,-17]],2.35);
-  leg([[-7,-9],[4,-9],[8,-13]],8.25);
-  leg([[6,-14],[5,-20],[10,-18],[12,-22],[13,-15],[18,-14],[15,-10],[9,-11],[6,-14]],2.6);
-  leg([[7,-18],[3,-20],[-1,-18+wag*2],[3,-15]],2.45);
-  c.fillStyle=black;c.fillRect(6,-18,7,7);
-  oval(c,11.4,-15,1.36,1.5,'#fff4ce');
-  oval(c,17.6,-14.8,1.45,1.06,black);
-  if(q.sock!==false){c.save();c.translate(15,-11);c.rotate(.25+wag*.36);
-  c.fillStyle='#fff3cb';c.fillRect(-1,0,3.2,6);c.fillRect(-3,4,4,2.5);c.fillStyle='#f35472';c.fillRect(-1,1,3.2,1);c.restore()}
-  c.lineWidth=1.8;c.strokeStyle='#ff6982';c.beginPath();c.moveTo(3,-13);c.lineTo(8,-8);c.stroke();
+ if(root.MONGYU_STAGE_HUD&&root.MongyuNightCast?.dog){
+  root.MongyuNightCast.dog(c,q,phase,reduced);
   c.restore();return;
  }
  if(stageEdition){
