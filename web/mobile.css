@@ -692,3 +692,19 @@ html[data-stage-hud=true] #runHud{
  text-shadow:0 1px 2px #150d24,0 0 3px #150d24,0 0 7px #150d24,0 0 11px #150d24;
 }
 html[data-stage-hud=true] #runGoalProgress{height:3px}
+
+body[data-square=true] #wakeOpen{
+ grid-column:1/-1;justify-self:center;width:185px;min-height:42px;
+ background:#ffcf55;color:#211234;border:2px solid #1e1035;border-radius:4px;
+ font:900 17px system-ui;box-shadow:0 4px #ff5688;transform:rotate(-2deg);margin-bottom:9px;
+}
+#wakeOpen b{font-size:12px;background:#241239;color:#ffebba;padding:2px 6px;margin-left:5px}
+#wakeDialog{position:fixed;inset:0;margin:0;border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#180d2b;color:#fff7d5;overflow:hidden}
+#wakeCanvas{display:block;width:100%;height:100%;max-height:none;max-width:none;touch-action:none;outline:none}
+#wakeDialog button{background:#1d1135;color:#fff7d5;font-weight:800;border:2px solid #fff7d5;border-radius:4px;min-height:42px;padding:6px 15px}
+#wakeExit,#wakePause{position:absolute;top:max(8px,env(safe-area-inset-top));left:12px}
+#wakePause{left:auto;right:12px}
+#wakeSheet{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(288px,80vw);text-align:center;background:#190f30;border:3px solid #ffdf7c;box-shadow:6px 6px #ff5285;padding:20px}
+#wakeInfo{white-space:pre-line;line-height:1.65;margin:0 0 14px;font:750 17px/1.65 system-ui}
+#wakeDialog #wakePlay{background:#ffcf55;color:#201134;min-width:150px;font-size:18px}
+@media(max-height:520px){body[data-square=true] #wakeOpen{margin-bottom:1px;min-height:36px}}

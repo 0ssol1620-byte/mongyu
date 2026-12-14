@@ -222,6 +222,9 @@ function draw(c,run,opt,geo){
   if(geo.companion)M.dog(c,geo.companion,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},reduced);
   if(visible||scene.groups.length===0){
    const player=root.MONGYU_DREAM_EDITION===true&&scene.phase==='countdown'?{...geo.player,pose:'stand'}:geo.player;
+   if(stageHud&&!reduced&&opt.dreamIntensity!=='calm'&&player.height>0&&!player.impact){
+    root.MongyuWake?.trail(c,player,M.actorBasis(player),Math.min(player.height,36));
+   }
    M.sprite(c,player,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},reduced,geo.characterId);
   }
   if(!readableNotices&&scene.phase==='notification'){

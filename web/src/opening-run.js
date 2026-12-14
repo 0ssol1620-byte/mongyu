@@ -112,7 +112,7 @@ class OpeningRun{
  }
  status(){
   const section=SECTIONS[this.mapChanges],crash=this.crash;
-  const prompt=crash&&this.practice?'잠시 후 '+section.name+' 처음부터':this.time-this.crossedAt<.65?'빛 회수':this.index===this.firstIndex?'장애물 앞에서 탭':this.distance>=FLOOR&&this.distance<WALL_START+72?'벽에서도 같은 타이밍으로 탭':'';
+  const prompt=crash&&this.practice?'잠시 후 '+section.name+' 처음부터':this.time-this.crossedAt<.65?'빛 회수':this.index===this.firstIndex?(root.MONGYU_STAGE_HUD?'노란 발판에서 탭':'장애물 앞에서 탭'):this.distance>=FLOOR&&this.distance<WALL_START+72?'벽에서도 같은 타이밍으로 탭':'';
   return {mode:this.mode,state:this.state,time:this.time,hearts:this.hearts,score:this.score,best:0,
    progress:this.distance/FINISH,roomTitle:'접힌 빛',roomIndex:this.mapChanges,roomCount:SECTIONS.length,
    instruction:'탭하여 점프 · 빛 '+this.index+' / '+OBSTACLES.length,
@@ -254,6 +254,10 @@ function drawLobby(c,opts){
   const py=-r*(.55+(i*13%83)*.016),px=r*((i*47%139)*.018-1.24);
   ellipse(c,px,py+(i%2?dust:-dust)*.65,1+(i%3)*.35,1+(i%3)*.35,i%3===0?'#ffd4a8aa':'#c692bb85');
  }
+ if(root.MONGYU_STAGE_HUD&&root.MongyuWake){
+  const bounce=Math.abs(Math.sin(t*3.5));
+  root.MongyuWake.pixel(c,0,-r*.86,-r*(.11+bounce*.25),r*.53,'#ff618c',bounce<.16);
+ }
  c.save();c.translate(r*.64,-r*.58+dust*.65);c.rotate(Math.PI/4+(opts.reduced?0:Math.sin(t*.4)*.18));
  c.strokeStyle='#ffe4b5';c.lineWidth=1.2;c.strokeRect(-8,-8,16,16);
  c.fillStyle='#f7b98e';c.fillRect(-4,-4,8,8);c.restore();
@@ -280,6 +284,20 @@ function draw(c,run,opts){
   spectralContours(c,time,Math.min(w,h)*.43,opts.dreamIntensity,reduced,true);
   c.restore();
  }
+ const live=root.MONGYU_STAGE_HUD&&root.MongyuWake;
+ if(live&&opts.dreamIntensity!=='calm')root.MongyuWake.backdrop(c,w,h,run.mapChanges,time,reduced);
+ if(live&&!reduced&&opts.dreamIntensity!=='calm'){
+  // Short rays behind the rail mark the two bends without moving the hitboxes.
+  const spin=Math.abs(Math.sin(foot.a*2));
+  if(spin>.02){
+   c.save();c.translate(focusX,focusY);c.globalAlpha=spin*.62;
+   for(let i=0;i<32;i++){
+    c.rotate(Math.PI/16);c.fillStyle=i%2?palette.track:'#ff6695';
+    c.fillRect(Math.min(w,h)*(.26+i%5*.052),0,Math.max(w,h),i%3+1);
+   }
+   c.restore();
+  }
+ }
  c.translate(cx,cy);c.scale(scale,scale);
  c.save();c.translate(target.x*.18,target.y*.17);c.fillStyle=palette.far+'9c';c.fill(starField());c.restore();
  const visible=Math.min(PATH_POINTS.length,Math.ceil((run.distance+620)/48)*4);
@@ -296,6 +314,14 @@ function draw(c,run,opts){
   c.lineWidth=1.25;c.strokeStyle='#ffe1b9';c.stroke();
   const seam=offset(o.p,OBSTACLES[i].height*.68);
   path(c,[o.points[0],seam,o.points[3]]);c.strokeStyle='#ffd9b67c';c.stroke();
+  if(live&&!picked){
+   const mark=surface(OBSTACLES[i].at-SPEED*FLIGHT/2);
+   c.save();c.translate(mark.x,mark.y);c.rotate(mark.a);
+   c.fillStyle='#fff8b3';c.fillRect(-10,3,20,3);c.fillRect(-4,6,8,2);c.restore();
+   c.save();c.translate(o.p.x,o.p.y);c.rotate(o.p.a);
+   root.MongyuWake.pixel(c,OBSTACLES[i].section,0,-OBSTACLES[i].height*.51,OBSTACLES[i].height*.85,palette.track);
+   c.restore();
+  }
   if(!picked){
    c.save();c.translate(o.shard.x,o.shard.y);c.rotate(Math.PI/4+(reduced?0:time*1.2+i));
    c.fillStyle='#ffeca5';c.fillRect(-3.7,-3.7,7.4,7.4);c.restore();
@@ -310,6 +336,9 @@ function draw(c,run,opts){
  const contact=offset(foot,1);
  c.save();c.translate(contact.x,contact.y);c.rotate(foot.a);
  ellipse(c,0,0,7,1.7,'#fff8de38');c.restore();
+ if(live&&!reduced&&run.height>0&&opts.dreamIntensity!=='calm'){
+  root.MongyuWake.trail(c,actor,{angle:foot.a,sign:1},run.height);
+ }
  root.MongyuMobile.sprite(c,{...actor,bodyHeight:44,renderAngle:foot.a,strideDistance:run.distance,
   nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT},{poseTime:time,onDark:true},reduced);
  if(run.crash){
@@ -323,10 +352,12 @@ function draw(c,run,opts){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(c,actor.x+Math.cos(a)*(12+age*22),actor.y+Math.sin(a)*(12+age*22),1.6,1.6,'#ffeca5')}
  }
  c.restore();
- const line=dialogue(run);
+ const line=live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
+  ?['알람 껐다!','또 울려?!','식빵이 왜…','잼은 어디에?','고양이도 비행 중','나만 걸어?!'][run.index-1]
+  :dialogue(run);
  if(!line)return null;
  const head=offset(foot,run.height+44);
- return {text:line,x:clamp(cx+head.x*scale,92,Math.max(92,w-92)),y:clamp(cy+head.y*scale-10,88,Math.max(88,h-106))};
+ return {text:line,x:clamp(cx+head.x*scale,92,Math.max(92,w-92)),y:clamp(cy+Math.min(head.y,actor.y)*scale-10,88,Math.max(88,h-106))};
 }
 const api=Object.freeze({OpeningRun,validResult,draw,drawLobby,surface,SECTIONS,OBSTACLES,FINISH});
 root.MongyuOpening=api;if(typeof module!=='undefined')module.exports=api;
