@@ -22,7 +22,7 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 python3 scripts/build-playable.py
 python3 android/build-store-bundle.py --sdk "$ANDROID_SDK_ROOT" \
   --aapt2 ci/store-tools/aapt2 --bundletool ci/store-tools/bundletool.jar \
-  --application-id org.quadrift.mongyu --version-code 105 --version-name 1.1.0 \
+  --application-id org.quadrift.mongyu --version-code 106 --version-name 1.1.1 \
   --output android/outputs/Mongyu-unsigned.aab
 ```
 

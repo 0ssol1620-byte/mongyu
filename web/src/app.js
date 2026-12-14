@@ -386,6 +386,7 @@ function write(){
 let viewport={width:360,height:480,scale:1,offsetX:0,offsetY:0,dpr:1};
 function fit(){
  const previousViewport=viewport;const box=$('stage'),w=Math.max(1,box.clientWidth||360),h=Math.max(1,box.clientHeight||480),scale=Math.max(.01,Math.min(w/360,h/480)),dpr=globalThis.MongyuPresentation?MongyuPresentation.pixelRatio(w,h,window.devicePixelRatio||1):Math.max(1,Math.min(2,window.devicePixelRatio||1));
+ if(globalThis.MONGYU_STAGE_HUD)MongyuTitleCity.fit($('titleScreen'),w,h);
  viewport={width:w,height:h,scale,offsetX:(w-360*scale)/2,offsetY:(h-480*scale)/2,dpr};
  canvas.style.width=w+'px';canvas.style.height=h+'px';const collection=$('collection');collection.style.width=360*scale+'px';collection.style.height=480*scale+'px';collection.className='collection-layer'+(scale<.89?' compact':'');
  const bw=Math.max(1,Math.round(w*dpr)),bh=Math.max(1,Math.round(h*dpr));if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh}canvas.dataset.dpr=String(dpr);canvas.dataset.logicalSize='360x480';
