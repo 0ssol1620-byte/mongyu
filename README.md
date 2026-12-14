@@ -6,6 +6,12 @@
 
 iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. 공유 메뉴에서 ‘홈 화면에 추가’를 선택하면 홈 화면에 아이콘을 만들 수 있습니다. 웹의 진행 기록은 접속한 주소의 브라우저 저장소에 남습니다. Android 8.0 이상의 R102 테스트 앱은 R103으로 업데이트할 수 있습니다.
 
+## 나를 잃어버린 밤
+
+**꿈속으로**에서 거울 속에 그림자만 남은 길의 이야기를 시작합니다. 첫 달리기에서는 강아지 솔이 뒤를 따르고 담 할머니가 등에 올라탑니다. **주머니**를 열어 물건을 누르면 길이 잊어버렸던 일요일의 기억을 읽을 수 있습니다. 이전 버전의 진행 기록을 그대로 사용합니다.
+
+[캐릭터, 이야기와 픽셀 작업 기록](docs/LOST_SELF_KO.md)
+
 ## 새벽반 · 사라진 일요일
 
 이 브랜치의 빌드에서 **새벽반**을 누르고 양옆 화살표로 **일요일 도난 사건**, **해저 목욕탕**, **달나라 야간조**를 고르세요. 한 곡은 33~38초입니다. 흰 원이 나타나면 화면을 한 번 누르세요. 키보드에서는 스페이스바를 씁니다. 노란 꼬리는 한 박자 꾹 눌러 150점을 더 받을 수 있습니다.
@@ -22,7 +28,7 @@ iPhone에서는 Safari로 링크를 열고 ‘꿈속으로’를 누르세요. �
 python3 scripts/build-playable.py
 python3 android/build-store-bundle.py --sdk "$ANDROID_SDK_ROOT" \
   --aapt2 ci/store-tools/aapt2 --bundletool ci/store-tools/bundletool.jar \
-  --application-id org.quadrift.mongyu --version-code 106 --version-name 1.1.1 \
+  --application-id org.quadrift.mongyu --version-code 107 --version-name 1.2.0 \
   --output android/outputs/Mongyu-unsigned.aab
 ```
 

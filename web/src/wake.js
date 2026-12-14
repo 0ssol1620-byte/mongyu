@@ -67,11 +67,21 @@ const icons=[
 const ink='#150e30',cream='#fff7d5';
 function pixel(c,id,x,y,size,accent,blink=false){
  const grid=icons[id]||Night.sprites[id-4],colors={K:ink,W:cream,P:accent,Y:'#ffb636',R:'#ff6375'};
- c.save();c.translate(x,y);c.scale(size/15,size/15);c.translate(-7.5,-grid.length/2);
+ drawGrid(c,grid,colors,x,y,size,blink);
+}
+function drawGrid(c,grid,colors,x,y,size,blink=false){
+ // Rasterize once per cell on an integral device grid, including quarter turns.
+ c.save();
+ const m=c.getTransform(),scale=Math.hypot(m.a,m.b);
+ const step=Math.max(1,Math.round(size*scale/15));
+ const ax=m.a*x+m.c*y+m.e,ay=m.b*x+m.d*y+m.f;
+ const left=ax-(m.a*grid[0].length+m.c*grid.length)*step/(2*scale);
+ const top=ay-(m.b*grid[0].length+m.d*grid.length)*step/(2*scale);
+ c.setTransform(m.a*step/scale,m.b*step/scale,m.c*step/scale,m.d*step/scale,Math.round(left),Math.round(top));
  grid.forEach((row,j)=>{
   for(let i=0;i<row.length;i++){
    const k=row[i];if(k==='.')continue;
-   c.fillStyle=blink&&j===6&&i>3&&i<11&&k==='K'?cream:colors[k];c.fillRect(i,j,1.045,1.045);
+   c.fillStyle=blink&&j===6&&i>3&&i<11&&k==='K'?cream:colors[k];c.fillRect(i,j,1,1);
   }
  });
  c.restore();
@@ -139,8 +149,8 @@ function paint(c,w,h,r,reduced,playing){
   const y=wide?-51:(top-150)/2;
   const size=wide?64:Math.min(92,-top-175);
   c.save();c.translate(header,y);
-  if(!reduced)c.rotate(Math.sin(s*Math.PI)*.055);
-  pixel(c,r.story.art[a],0,0,size+(reduced?0:Math.sin(s*Math.PI)*3),pop,age<.5);
+  if(!reduced)c.translate(0,Math.round(Math.sin(s*Math.PI)*3));
+  pixel(c,r.story.art[a],0,0,size,pop,age<.5);
   c.restore();
  }
  const headline=playing?(intro||!r.combo?tip:(r.fever?'피버! ':'')+r.combo+' 콤보'):'';
@@ -192,10 +202,18 @@ function paint(c,w,h,r,reduced,playing){
  if(playing){
   const phase=Math.min(1,(t-r.last)/1.65),lift=Math.sin(phase*Math.PI),duck=r.kind===1;
   const jump=r.kind===0?lift*66:0;
+  if(a===1||a===3){
+   const join=reduced?1:Math.min(1,local/2);
+   const lastNote=r.notes[r.index-1];
+   const delay=lastNote?Math.min(1,Math.max(0,(t-lastNote.when-.45)/1.35)):0;
+   const hop=lastNote?.result!=='miss'?Math.sin(Math.PI*delay)*23:0;
+   root.MongyuMobile.dog(c,{x:-165+join*47,y:91-hop,bodyHeight:22,renderAngle:0,strideDistance:t*49,height:hop},{poseTime:s*r.beat},reduced);
+  }
   c.save();c.translate(-68,91-jump);
-  if(duck)c.scale(1+lift*.45,1-lift*.69);
+  if(duck)c.scale(1+lift*.25,1-lift*.56);
+
   if(r.fever&&!reduced)trail(c,{x:0,y:0},{angle:0,sign:1},53);
-  root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:53,renderAngle:0,strideDistance:t*59,nativeState:0,height:jump,jumpProgress:phase},{poseTime:s*r.beat,onDark:true},reduced);
+  root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:53,renderAngle:0,strideDistance:t*59,nativeState:0,height:jump,jumpProgress:phase,heart:a===3},{poseTime:s*r.beat,onDark:true},reduced,a===2||a===3?'elder':'walker');
   c.restore();
   if(r.kind===3&&phase<1){c.strokeStyle=sun;c.lineWidth=5;c.beginPath();c.arc(-66,64,34,-1.3,1.3);c.stroke()}
   if(r.hold){
@@ -211,7 +229,7 @@ function paint(c,w,h,r,reduced,playing){
    }
    const returned=note.kind===3&&note.result&&note.result!=='miss';
    const x=returned?-55+(t-note.when)*190:-68+gap*78;
-   const y=note.kind===1?43:note.kind===3?64:76;
+   const y=note.kind===1?39:note.kind===3?64:76;
    if(note===r.notes[r.index]&&ready){
     c.strokeStyle=cream;c.lineWidth=1.8;
     c.beginPath();c.arc(x,y,19+(reduced?0:Math.max(0,gap)*6),0,Math.PI*2);c.stroke();
@@ -476,6 +494,6 @@ function mount({settings,wakeAudio,storage,stop:halt}){
   return true;
  }};
 }
-const api={Round,track,chirp,pixel,backdrop,trail,mount};
+const api={Round,track,chirp,pixel,grid:drawGrid,icons,backdrop,trail,mount};
 root.MongyuWake=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

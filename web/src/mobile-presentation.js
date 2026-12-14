@@ -171,23 +171,52 @@ function silhouette(c,q,pose,style,t,reduced,character){
   shape(footPoints(legs[i][2],footAngles[i]));
   shape(limbContour(arms[i],[1.65,1.32,1.05,.92,.81]));
  }
- const flutter=reduced?0:Math.sin(q.pose?t*2.3:(q.strideDistance??t*70)*.13)*1.25;
- const end=x-(q.pose?10:16);
- shape([[x,y-1],[x-7,y-.4],[end,y-2+flutter],[end+2,y+1],[end-1,y+3+flutter],[x-7,y+2],[x,y+2]],true);
- shape([[x-4,y-2],[x+4,y-2],[x+4,y+3],[hx+3.4,hy+2],[hx-5.2,hy+2.7],[x-3.3,y+5]]);
- shape([[head-3,y],[head-5,y-5],[head-3,y-11],[head+2,y-13],[head+7,y-9],[head+7.6,y-5],[head+4,y-.5]],false);
+ // The shadow has no costume. Its two lights share one blink, even when inverted.
+ function disc(cx,cy,r){const p=new Path2D();p.arc(cx,cy,r,0,TAU);shapes.push(p)}
+ shape([[x-3,y-2],[x+3,y-2],[hx+3.3,hy+2],[hx-3.5,hy+2]]);
+ const radius=6.7;
+ disc(head+1,y-6,radius);
  if(character==='woman')shape([[x-2,y-10],[x-7,y-9],[x-9,y-4],[x-14,y-3],[x-8,y-1],[x-4,y-6]]);
- if(character==='elder'){
-  shape([[-5,-22],[-12,-31],[-8,-39],[-4,-39],[2,-31],[5,-33],[6,-30],[-3,-27],[4,-21],[3,-18]]);
-  shape([[-12,-40],[-9,-46],[-4,-45],[-2,-40],[-6,-36]]);
- }
- if(style.detail==='leaf')shape([[head,y-10],[head-3,y-15],[head+1,y-14],[head+3,y-10]]);
- if(style.detail==='comet')shape([[head,y-10],[head-12,y-13],[head-4,y-7]],true);
- c.lineJoin='round';c.lineWidth=1.75;c.strokeStyle=rim;
+ if(character==='grandma')disc(head-4,y-11,3.1);
+ c.lineJoin='round';c.lineWidth=1.5;c.strokeStyle=rim;
  for(const p of shapes)c.stroke(p);
  c.fillStyle='#050509';
  for(const p of shapes)c.fill(p);
- if(!(q.pose&&!reduced&&t%4.3>4.16))line(c,[[head+3,y-6],[head+5.9,y-6.9]],rim,1.05);
+ const blink=!reduced&&t%3.7>3.58;
+ for(const dx of [2,5.25]){
+  if(character==='grandma'){
+   c.lineWidth=.48;c.strokeStyle=rim;c.beginPath();c.arc(head+dx,y-5.7,1.55,0,TAU);c.stroke();
+  }
+  oval(c,head+dx,y-5.7,.68,blink?.18:1.13,'#fff5ce');
+ }
+ if(character==='elder')passenger(c,x,y,hx,hy,q,reduced);
+ if(q.heart)heart(c,x-1,y+4,1);
+}
+function heart(c,x,y,size){
+ c.save();c.translate(x,y);c.scale(size,size);c.fillStyle='#ff597e';
+ c.fillRect(-2.5,-2,2,1);c.fillRect(.5,-2,2,1);c.fillRect(-2.5,-1,5,2);c.fillRect(-1.5,1,3,1);c.fillRect(-.5,2,1,1);
+ c.restore();
+}
+// Passenger follows both shoulders and hips. Her swinging shoes never affect the runner's feet.
+function passenger(c,x,y,hx,hy,q,reduced){
+ const bob=reduced?0:Math.sin((q.strideDistance||0)*.15)*.75;
+ const dx=x-11,dy=y-5+bob;
+ c.save();
+ const ink='#090612',edge='#ffe9a8';
+ c.lineJoin='round';c.lineCap='round';
+ function stroke(points,width){
+  c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));
+  c.lineWidth=width+1.35;c.strokeStyle=edge;c.stroke();c.lineWidth=width;c.strokeStyle=ink;c.stroke();
+ }
+ stroke([[hx-5,hy],[hx+1,hy-1],[hx+3,hy+4+bob],[hx+5,hy+4+bob]],2.45);
+ stroke([[dx,dy+3],[hx-6,hy-2]],6.5);
+ stroke([[dx+1,dy+6],[x-1,y+1],[x+2,y+2]],2);
+ for(const [a,b,r] of [[dx-4,dy-4.8,2.8],[dx,dy,5.25]]){
+  c.beginPath();c.arc(a,b,r,0,TAU);c.lineWidth=1.25;c.strokeStyle=edge;c.stroke();c.fillStyle=ink;c.fill();
+ }
+ c.strokeStyle=edge;c.lineWidth=.62;
+ for(const d of [.5,3.5]){c.beginPath();c.arc(dx+d,dy+.2,1.39,0,TAU);c.stroke()}
+ c.restore();
 }
 function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
  const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:q,reduced),{hip,shoulder,legs,arms}=pose;
@@ -233,6 +262,26 @@ function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
 function dog(c,q,fx={},reduced=false){
  if(!q)return;const stand=dreamEdition&&!!q.pose,phase=stand?0:Number.isFinite(q.strideDistance)?q.strideDistance/(70/3):reduced?0:(fx.poseTime??fx.t??0)*100/(70/3),air=(q.height||0)>1;
  const ink=stageEdition?'#050509':fx.ink||look().body;c.save();c.translate(q.x,q.y);const basis=actorBasis(q);c.rotate(basis.angle);c.scale((q.bodyHeight||23)/23,(q.bodyHeight||23)/23*basis.sign);
+ if(root.MONGYU_STAGE_HUD){
+  const wag=stand||reduced?0:Math.sin(phase*TAU),edge='#ffdf93',black='#080612';
+  c.lineCap='round';c.lineJoin='round';
+  function leg(coords,width){
+   c.beginPath();coords.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));
+   c.strokeStyle=edge;c.lineWidth=width+1.45;c.stroke();
+   c.strokeStyle=black;c.lineWidth=width;c.stroke();
+  }
+  for(let i=0;i<4;i++){
+   const x=i<2?-6:5,u=stand?0:Math.sin(phase*TAU+i*Math.PI+(i>1?1.1:0));
+   leg([[x,-8],[x+u*2,-4],[x+(air?(i<2?-4:4):u*4),air?-5:-1.3-Math.max(0,-u)*3]],2.4);
+  }
+  leg([[-8,-10],[-13,-12],[-14+wag*2,-17],[-12+wag*2,-18]],2);
+  leg([[-7,-9],[4,-9],[8,-13]],8.25);
+  leg([[6,-14],[5,-21],[10,-18],[12,-21],[13,-15],[17,-14],[15,-11],[9,-11],[6,-14]],2.6);
+  c.fillStyle=black;c.fillRect(6,-18,7,7);
+  oval(c,11.4,-15,1,1.1,'#fff4ce');
+  c.lineWidth=1.8;c.strokeStyle='#ff6982';c.beginPath();c.moveTo(3,-13);c.lineTo(8,-8);c.stroke();
+  c.restore();return;
+ }
  if(stageEdition){
   const glow=c.createRadialGradient(0,-12,5,0,-12,29);
   glow.addColorStop(0,'#fff7cf');glow.addColorStop(1,'#fff7cf00');oval(c,0,-12,29,29,glow);
@@ -324,7 +373,9 @@ function hint(v,run){
 }
 function icon(item){return '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="#9eacac"/><g fill="'+item.body+'"><path d="M39 43Q35 49 29 52Q27 54 31 63L33 65L34 64L33 62L32 54Q40 52 42 47L48 53L41 63L40 65L44 65L45 63L53 54Q54 51 43 43L46 32L45 29L42 29Q42 35 39 43Z"/><path d="M43 33Q37 33 32 40L35 47L38 47L37 44L36 40L42 37Q48 41 53 40L56 35L54 33L51 37L46 33Z"/><path d="M41 29L41 23L46 19L50 19L49 24L46 27L46 30Z"/></g></svg>'}
 function narrative(c,x,y,h,pose,t,reduced,ink){return sprite(c,{x,y,bodyHeight:h,pose,tangent:{x:1,y:0}},{poseTime:t,ink},reduced)}
-function mount(host){const d=host.document,$=id=>d.getElementById(id);progress=host.progress;try{selected=decode(host.storage.getItem(KEY))}catch(_){saved=false}
+function mount(host){
+ if(root.MONGYU_STAGE_HUD)return root.MongyuKeepsakes.mount(host);
+ const d=host.document,$=id=>d.getElementById(id);progress=host.progress;try{selected=decode(host.storage.getItem(KEY))}catch(_){saved=false}
  function render(){const n=count(progress()),equipped=look();$('wardrobeCount').textContent=n+' / 100개의 기억';$('wardrobeStatus').textContent=saved?'기억을 모으면 새로운 옷이 열려요.':'이번 실행에만 옷을 보관할 수 있어요.';
   for(const item of looks){const b=$('look-'+item.id),owned=available(item.id,n);b.disabled=!owned;b.setAttribute('aria-pressed',String(equipped.id===item.id));b.setAttribute('aria-label',item.name+(owned?equipped.id===item.id?' · 입는 중':' · 입기':' · 기억 '+item.at+'개 필요'));b.querySelector('small').textContent=owned?equipped.id===item.id?'입는 중':'입기':'기억 '+item.at+'개'}
  }

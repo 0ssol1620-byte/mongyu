@@ -615,8 +615,8 @@ html[data-stage-hud=true] body[data-restoration=true] :is(.result-actions,.pause
  display:contents;
 }
 html[data-stage-hud=true] body[data-restoration=true] :is(#squareResult,#pauseSheet) button:not([data-primary=true]):not(#resumePlay){
- position:absolute;top:var(--hud-top);right:calc(var(--hud-edge) + var(--slot,0) * 52px);
- width:48px;min-width:44px;height:49px;min-height:44px;
+ position:absolute;top:var(--hud-top);right:calc(var(--hud-edge) + var(--slot,0) * 60px);
+ width:58px;min-width:44px;height:49px;min-height:44px;white-space:nowrap;padding-inline:0;
  font-size:10px;letter-spacing:-.01em;color:#f8eaff;text-shadow:0 2px 6px #140c25;
 }
 html[data-stage-hud=true] body[data-restoration=true] :is(#squareCollection,#pauseRestoration){--slot:1}
@@ -714,17 +714,17 @@ html[data-stage-hud=true] body[data-square=true] #titleScreen :is(#wakeOpen,#tit
  letter-spacing:.03em;border:2px solid #150c30;box-shadow:inset 0 3px var(--highlight),0 4px var(--edge),0 6px #100b25;
  text-shadow:none;transition:filter .12s;
 }
-html[data-stage-hud=true] body[data-square=true] #wakeOpen{
+html[data-stage-hud=true] body[data-square=true] #titleContinue{
  background:#ffd461;color:#210f36;--highlight:#fff2a4;--edge:#ff527e;
 }
-html[data-stage-hud=true] body[data-square=true] #titleContinue{
+html[data-stage-hud=true] body[data-square=true] #wakeOpen{
  background:#46277c;color:#fff1cf;--highlight:#9758ce;--edge:#7132a4;
 }
 html[data-stage-hud=true] body[data-square=true] #titleScreen :is(#wakeOpen,#titleContinue)::after{
  content:'';position:absolute;display:block;inset:50% 8% auto auto;transform:translateY(-50%);margin:0;
  background:currentColor;width:10px;height:14px;clip-path:polygon(0 0,33% 0,33% 20%,66% 20%,66% 40%,100% 40%,100% 60%,66% 60%,66% 80%,33% 80%,33% 100%,0 100%);
 }
-html[data-stage-hud=true] body[data-square=true] #titleScreen #titleContinue::after{color:#ffdda9}
+html[data-stage-hud=true] body[data-square=true] #titleScreen #titleContinue::after{color:#210f36}
 html[data-stage-hud=true] body[data-square=true] .title-links{display:contents}
 html[data-stage-hud=true] body[data-square=true] #titleScreen :is(#restorationOpen,#shopOpen,#storyOpen){
  width:100%;min-width:0;min-height:44px;padding:0;color:#fff1e8;background:none;box-shadow:none;border:0;
@@ -734,7 +734,7 @@ html[data-stage-hud=true] #titleScreen :is(#restorationOpen,#shopOpen,#storyOpen
  content:'';display:inline-block;background:var(--glyph);width:14px;height:14px;vertical-align:-2px;margin-right:5px;
 }
 html[data-stage-hud=true] #titleScreen #restorationOpen{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%235ae7dc' d='M1 3h4V2h1v12H2v1H1zm6-1h2v1h1v11H8v-1H7zm4 1h2V2h2v11h-2v1h-2z'/%3E%3C/svg%3E")}
-html[data-stage-hud=true] #titleScreen #shopOpen{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff89b3' d='M3 2h3v2h4V2h3v2h2v4h-3v6H4V8H1V4h2z'/%3E%3C/svg%3E")}
+html[data-stage-hud=true] #titleScreen #shopOpen{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff89b3' d='M2 2h4v2h4V2h4v2h2v6h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V4h2z'/%3E%3C/svg%3E")}
 html[data-stage-hud=true] #titleScreen #storyOpen{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffcb65' fill-rule='evenodd' d='M2 1h12v14H2zm2 2v8h1V3zm3 1v2h5V4zm-3 8v1h8v-1z'/%3E%3C/svg%3E")}
 html[data-stage-hud=true] #titleScreen button:focus-visible{outline:3px solid #81fef8;outline-offset:4px}
 @media(hover:hover){html[data-stage-hud=true] #titleScreen button:hover{filter:brightness(1.2)}}
@@ -783,3 +783,21 @@ html[data-stage-hud=true] #runGoalProgress{height:3px}
 #wakeDialog #wakeFoot button{padding:0 6px;border:0;background:none;color:var(--light);min-height:36px;text-decoration:underline}
 #wakeDialog [hidden]{display:none!important}
 @media(max-height:410px){#wakeSheet{padding:5px 10px}#wakeInfo,#wakeFoot{margin:4px 0}#wakeStamps{padding:4px 0}#wakeHint{margin:3px 0}#wakeRoute strong{font-size:17px}}
+html[data-stage-hud=true] #wardrobePanel .box{width:min(100%,450px);background:#170e2b;border:3px solid #ffa878;box-shadow:4px 4px #ff527d;padding:16px}
+html[data-stage-hud=true] #wardrobeCount{color:#ffdc80;font-size:14px}
+html[data-stage-hud=true] #wardrobeLooks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html[data-stage-hud=true] #wardrobeLooks button{
+ min-width:0;min-height:80px;border:2px solid #49346f;background:#241844;border-radius:3px;color:#fff5d6;font:700 12px/1.4 var(--pixel);padding:6px 1px;word-break:keep-all;display:grid;place-content:center;justify-items:center
+}
+html[data-stage-hud=true] #wardrobeLooks button[aria-pressed=true]{border-color:#ffe26f;background:#523375}
+html[data-stage-hud=true] #wardrobeLooks button:disabled{font-size:24px;color:#bb9fda;opacity:.64}
+html[data-stage-hud=true] #wardrobeLooks canvas{width:45px;height:45px;image-rendering:pixelated}
+html[data-stage-hud=true] #wardrobeLooks canvas[hidden]{display:none}
+html[data-stage-hud=true] #wardrobeStatus{white-space:pre-line;margin:16px 0 8px;text-align:center;color:#ffefda;word-break:keep-all;font:700 clamp(13px,3.8vw,16px)/1.65 var(--pixel)}
+html[data-stage-hud=true] #pocketHint{font:700 12px/1.5 var(--pixel);color:#8fe2ea;text-align:center;margin:6px 0}
+@media(max-height:460px){
+ html[data-stage-hud=true] #wardrobePanel .box{width:min(100%,620px);padding:8px 12px}
+ html[data-stage-hud=true] #wardrobeCount{display:none}
+ html[data-stage-hud=true] #wardrobeLooks{grid-template-columns:repeat(6,1fr)}
+ html[data-stage-hud=true] #wardrobeStatus{font-size:13px;margin:8px 0 0}
+}

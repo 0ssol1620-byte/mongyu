@@ -336,8 +336,15 @@ function draw(c,run,opts){
  if(live&&!reduced&&run.height>0&&opts.dreamIntensity!=='calm'){
   root.MongyuWake.trail(c,actor,{angle:foot.a,sign:1},run.height);
  }
+ if(live&&run.index>=2){
+  const delay=52+(reduced?0:Math.max(0,1-(run.distance-300)/80)*42);
+  const d=run.distance-delay,place=surface(d);
+  const arc=Math.min(...OBSTACLES.map(o=>Math.abs(o.at-d)));
+  const lift=arc<40?Math.cos(arc*Math.PI/80)*34:0;
+  root.MongyuMobile.dog(c,{...offset(place,lift),renderAngle:place.a,bodyHeight:19,strideDistance:d,height:lift},{poseTime:time},reduced);
+ }
  root.MongyuMobile.sprite(c,{...actor,bodyHeight:44,renderAngle:foot.a,strideDistance:run.distance,
-  nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT},{poseTime:time,onDark:true},reduced);
+  nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT,heart:run.index===6},{poseTime:time,onDark:true},reduced,live&&run.index>=4?'elder':'walker');
  if(run.crash){
   const obstacle=OBSTACLE_ART[run.crash.index],impact=stageEdition&&obstacle?offset(obstacle.p,OBSTACLES[run.crash.index].height*.6):actor;
   c.beginPath();c.arc(impact.x,impact.y,stageEdition?18:13,0,Math.PI*2);
@@ -350,7 +357,7 @@ function draw(c,run,opts){
  }
  c.restore();
  const line=live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
-  ?['알람 껐다!','또 울려?!','식빵이 왜…','잼은 어디에?','고양이도 비행 중','나만 걸어?!'][run.index-1]
+  ?['내 얼굴 어디 갔지?','어? 강아지다!','내 양말 내놔!','할머니?!','등에 미터기 없어요!','어라, 심장이 뛴다.'][run.index-1]
   :dialogue(run);
  if(!line)return null;
  const head=offset(foot,run.height+44);

@@ -117,9 +117,12 @@ function draw(c,opts){
   c.fillStyle=veil;c.fillRect(0,0,w,h);
  }
  const runner={x:x-r*.19,y:y-1,bodyHeight:r*1.27,strideDistance:beat*42+8,renderAngle:0};
- root.MongyuMobile.sprite(c,runner,{poseTime:t,onDark:true},!!opts.reduced);
+ const found=root.MongyuKeepsakes.progress();
+ runner.heart=found>=100;
+ if(found>=2)root.MongyuMobile.dog(c,{x:x-r*1.14,y:y-1,bodyHeight:r*.46,strideDistance:runner.strideDistance*.72},{poseTime:t},opts.reduced);
+ root.MongyuMobile.sprite(c,runner,{poseTime:t,onDark:true},!!opts.reduced,found>=47?'elder':'walker');
  const clockX=x+r*1.07,clockY=y-r*(.31+.35*Math.sin(phase*Math.PI));
- c.save();c.translate(clockX,clockY);c.rotate(.13*Math.sin(beat*Math.PI));
+ c.save();c.translate(clockX,clockY);
  root.MongyuWake.pixel(c,0,0,0,r*.53,'#ff5583',phase>.91);c.restore();
  for(let i=0;i<3;i++){
   const d=(phase+i/3)%1;
