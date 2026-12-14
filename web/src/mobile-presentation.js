@@ -99,6 +99,11 @@ function gait(time=0,q={},reduced=false){
  const legs=feet.map(foot=>!air&&!q.pose&&q.nativeState===0?plantedLeg(hip,foot,q):legPose(hip,foot));
  const footAngles=samples.map((sample,i)=>idle||wall||q.climbing||q.turning||(!air&&Math.hypot(legs[i][2][0]-feet[i][0],legs[i][2][1]-feet[i][1])>1)?0:sample.angle*(1-airMix));
  const u=clamp(q.jumpProgress??.5,0,1),reach=Math.sin(Math.PI*u),fall=ease((u-.55)/.45),hands=relaxed&&q.pose==='stand'?[[-3+look*.65,-18],[8-look*.58,-19]]:q.pose?[[-10,q.pose==='raise-arms'?-46:-25],[14,q.pose==='raise-arms'?-46:-25]]:idle?[[-4,-21],[7,-22]]:q.nativeState===11?[[-17,-34],[18,-34]]:wall?[[-9,-38],[12,-43]]:q.climbing?[[-7,-45],[13,-43]]:[[-10+3*reach,-29-8*reach+6*fall],[12+3*reach,-33-7*reach+10*fall]];
+ // A triumphant reach, then a scramble for balance on the way down.
+ if(stageEdition&&air&&!idle&&!wall&&!q.climbing&&q.nativeState!==11){
+  hands[0]=[-12+5*reach-3*fall,-25-17*reach+7*fall];
+  hands[1]=[17+2*fall,-31-14*reach+10*fall];
+ }
  const running=[0,1].map(i=>{const swing=Math.cos(phase*TAU+i*Math.PI),angle=-.88*swing,flex=1.15-.65*swing,elbow=[shoulder[0]+8.5*Math.sin(angle),shoulder[1]+8.5*Math.cos(angle)],wrist=[elbow[0]+7.5*Math.sin(angle+flex),elbow[1]+7.5*Math.cos(angle+flex)];return [shoulder,elbow,wrist]}),posed=hands.map(hand=>{const dx=hand[0]-shoulder[0],dy=hand[1]-shoulder[1],k=Math.min(1,15.99/(Math.hypot(dx,dy)||1)),wrist=[shoulder[0]+dx*k,shoulder[1]+dy*k];return [shoulder,joint(shoulder,wrist,8.5,7.5,wrist[0]<shoulder[0]?-1:1),wrist]});
  const arms=idle||wall||q.climbing||q.nativeState===11?posed:air?running.map((a,i)=>blendArm(a,posed[i],airMix)):running;
  return {hip,shoulder,legs,arms,air,bob,footAngles,look};
@@ -169,11 +174,14 @@ function silhouette(c,q,pose,style,t,reduced,character){
  for(let i=0;i<2;i++){
   shape(limbContour(legs[i],[1.9,1.6,1.25,1.13,.87]));
   shape(footPoints(legs[i][2],footAngles[i]));
-  shape(limbContour(arms[i],[1.65,1.32,1.05,.92,.81]));
+  shape(limbContour(arms[i],[1.85,1.45,1.15,1.36,1.55]));
+  const [wx,wy]=arms[i][2];
+  disc(wx,wy,1.92);
+  disc(wx+.92,wy-1,1.05);
  }
- // The shadow has no costume. Its two lights share one blink, even when inverted.
+
  function disc(cx,cy,r){const p=new Path2D();p.arc(cx,cy,r,0,TAU);shapes.push(p)}
- shape([[x-3,y-2],[x+3,y-2],[hx+3.3,hy+2],[hx-3.5,hy+2]]);
+ shape([[x-4,y-2],[x+4.7,y-2],[x+5,y+4],[hx+3.3,hy+2],[hx-3.5,hy+2],[x-5,y+4]]);
  const radius=6.7;
  disc(head+1,y-6,radius);
  if(character==='woman')shape([[x-2,y-10],[x-7,y-9],[x-9,y-4],[x-14,y-3],[x-8,y-1],[x-4,y-6]]);
@@ -182,15 +190,36 @@ function silhouette(c,q,pose,style,t,reduced,character){
  for(const p of shapes)c.stroke(p);
  c.fillStyle='#050509';
  for(const p of shapes)c.fill(p);
+ // The missing tooth only shows when Gil forgets to look serious.
  const blink=!reduced&&t%3.7>3.58;
+ const leap=pose.air&&!q.climbing&&q.nativeState!==12;
+ const gasp=leap&&q.jumpProgress>.76;
+ const grin=q.heart||(leap&&!gasp)||character==='elder';
+ const paper='#fff5ce';
  for(const dx of [2,5.25]){
   if(character==='grandma'){
    c.lineWidth=.48;c.strokeStyle=rim;c.beginPath();c.arc(head+dx,y-5.7,1.55,0,TAU);c.stroke();
   }
-  oval(c,head+dx,y-5.7,.68,blink?.18:1.13,'#fff5ce');
+  const h=gasp?1.55:grin?.74:dx===2?.6:1.02;
+  oval(c,head+dx,y-6.4,gasp?.94:.76,blink?.18:h,paper);
  }
  if(character==='elder')passenger(c,x,y,hx,hy,q,reduced);
- if(q.heart)heart(c,x-1,y+4,1);
+ if(gasp)oval(c,head+3,y-3.25,1,1.16,paper);
+ else if(grin){
+  c.fillStyle=paper;c.beginPath();c.moveTo(head-.65,y-4.65);
+  c.lineTo(head+5.8,y-4.65);c.quadraticCurveTo(head+3,y+.2,head-.65,y-4.65);c.fill();
+  c.fillStyle='#050509';c.fillRect(head+2.85,y-4.78,1.15,1.36);
+ }
+ // The two o'clock promise gives way to a heartbeat at the reunion.
+ const cx=(x+hx)*.5+.65,cy=y+4.2;
+ if(q.heart)heart(c,cx,cy,1);
+ else if(character==='walker'||character==='elder'){
+  // Face the correct hour even when the scene mirrors the runner.
+  const m=c.getTransform?.(),side=m&&m.a*m.d<m.b*m.c?-1:1;
+  oval(c,cx,cy,2.66,2.66,'#ffdb68');
+  c.strokeStyle='#160d29';c.lineWidth=.78;c.lineCap='round';
+  c.beginPath();c.moveTo(cx,cy-1.86);c.lineTo(cx,cy);c.lineTo(cx+side*1.26,cy-.73);c.stroke();
+ }
 }
 function heart(c,x,y,size){
  c.save();c.translate(x,y);c.scale(size,size);c.fillStyle='#ff597e';
