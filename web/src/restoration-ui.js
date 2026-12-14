@@ -219,16 +219,16 @@ function mount(host){
    c.save();c.translate(530,baseline-111);c.rotate(Math.PI/4);c.strokeStyle='#ffdeac';c.strokeRect(-12,-12,24,24);c.fillStyle='#f9ac88';c.fillRect(-6,-6,12,12);c.restore();
   }else if(root.MongyuMobile){c.strokeStyle='#dcc6a666';c.lineWidth=1.5;c.beginPath();c.ellipse(360,baseline+8,300,10,0,0,Math.PI*2);c.stroke()}else{c.fillStyle='#f6f3e9';for(let x=45;x<680;x+=18)c.fillRect(x,baseline+7,14,6);}
   if(stageHud&&slot.number===100&&scene.index>=27){
-   // Close the gap between the two ages. The light stays in the adult's chest.
+   // Close the gap between the two ages. The adult keeps the child's grin.
    const together=scene.index>27||reduced?1:Math.min(1,(scene.elapsed-scene.beatAt)/1.25);
    const walkX=180+180*together;
-   root.MongyuMobile.sprite(c,{x:walkX,y:baseline,bodyHeight,pose:'stand',heart:together===1},{poseTime:scene.elapsed},!!reduced);
+   root.MongyuMobile.sprite(c,{x:walkX,y:baseline,bodyHeight,pose:'stand',grin:together===1},{poseTime:scene.elapsed},!!reduced);
    if(together<1){
     c.save();c.translate(540-together*180,baseline);c.scale(-1,1);c.globalAlpha=1-together*.8;
-    root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:bodyHeight*.61,pose:'stand',heart:true},{poseTime:scene.elapsed},false);c.restore();
+    root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:bodyHeight*.61,pose:'stand',child:true,grin:true},{poseTime:scene.elapsed},false);c.restore();
    }
    if(scene.index>=39)root.MongyuMobile.dog(c,{x:520,y:baseline,bodyHeight:bodyHeight*.42,pose:'stand'},{poseTime:scene.elapsed},!!reduced);
-   canvas.setAttribute('aria-label',scene.index>=39?'가슴에 불이 켜진 길과 솔':'두 그림자가 포개지고 길의 가슴에 불이 켜졌다.');
+   canvas.setAttribute('aria-label',scene.index>=39?'활짝 웃는 길과 솔':'두 그림자가 포개지고 길이 활짝 웃는다.');
   }
   if(stageHud&&scene.graph){
    // The same keepsakes change hands in the story and in the pocket.
@@ -249,7 +249,7 @@ function mount(host){
    const x=actor.x,dog=actor.id==='dog-only',red=actor.id==='red-form',h=red?bodyHeight*(stageHud?.61:.18):dog?bodyHeight*.4:bodyHeight;
    c.save();if(actor.facing===-1||effect==='look-back'&&scene.index<2){c.translate(x*2,0);c.scale(-1,1)}
    if(stageHud&&red){
-    root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:bodyHeight*.61,pose:'stand',heart:true},{poseTime:scene.elapsed},!!reduced);
+    root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:bodyHeight*.61,pose:'stand',child:true,grin:true},{poseTime:scene.elapsed},!!reduced);
     if(scene.index<19){
      c.strokeStyle='#ffcba7';c.lineWidth=4;c.beginPath();c.moveTo(x+bodyHeight*.13,baseline-bodyHeight*.31);c.lineTo(x+bodyHeight*.13,baseline-bodyHeight*.85);c.stroke();
      c.fillStyle='#ff5174';c.beginPath();c.arc(x+bodyHeight*.13,baseline-bodyHeight*.71,bodyHeight*.38,Math.PI,Math.PI*2);c.fill();

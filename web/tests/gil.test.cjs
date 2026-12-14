@@ -19,3 +19,14 @@ test('Gil reaches up at the apex and spreads both arms on descent without stretc
   }
  }
 });
+
+test('adult Gil plants both feet wide and keeps his fists clear of the waist',()=>{
+ for(const t of [0,.5,1,2,3]){
+  const {legs,arms,hip}=gait(t,{pose:'stand'});
+  assert.ok(legs[1][2][0]-legs[0][2][0]>12);
+  for(const i of [0,1]){
+   assert.ok(Math.abs(legs[i][2][1]+1)<.05);
+   assert.ok(Math.abs(arms[i][2][0]-hip[0])>8);
+  }
+ }
+});

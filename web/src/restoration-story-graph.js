@@ -33,7 +33,7 @@ const sequences=freeze([
           "str-021"
         ],
         "sourceTextIndex": 1,
-        "text": "거울엔 그림자 하나. 가슴엔 두 시에 멈춘 시계 하나.",
+        "text": "거울에 시커먼 녀석이 서 있다. 머리 뻗친 쪽이 나랑 똑같다.",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -231,7 +231,7 @@ const sequences=freeze([
           "str-457"
         ],
         "sourceTextIndex": 40,
-        "text": "가슴을 톡톡 쳐 봤다. 넌 누굴 기다리니?",
+        "text": "누가 기다리고 있었지?",
         "kind": "reflection",
         "authored": true,
         "speakerLane": null,
@@ -1934,7 +1934,7 @@ const sequences=freeze([
           "str-050"
         ],
         "sourceTextIndex": 106,
-        "text": "멈춰 있던 시계가 가슴속에서 뛰기 시작했다.",
+        "text": "한참 웃다가 가슴에 손을 얹었다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,
@@ -1964,7 +1964,7 @@ const sequences=freeze([
           "str-371"
         ],
         "sourceTextIndex": 108,
-        "text": "초침 소리가 아니었다. 내 심장 소리였다.",
+        "text": "어릴 때 문을 두드리던 내 박자다.",
         "kind": "closing",
         "authored": true,
         "speakerLane": null,

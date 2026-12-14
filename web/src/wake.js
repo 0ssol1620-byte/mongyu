@@ -213,7 +213,7 @@ function paint(c,w,h,r,reduced,playing){
   if(duck)c.scale(1+lift*.25,1-lift*.56);
 
   if(r.fever&&!reduced)trail(c,{x:0,y:0},{angle:0,sign:1},53);
-  root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:53,renderAngle:0,strideDistance:t*59,nativeState:0,height:jump,jumpProgress:phase,heart:a===3},{poseTime:s*r.beat,onDark:true},reduced,a===2||a===3?'elder':'walker');
+  root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:53,renderAngle:0,strideDistance:t*59,nativeState:0,height:jump,jumpProgress:phase,grin:a===3},{poseTime:s*r.beat,onDark:true},reduced,a===2||a===3?'elder':'walker');
   c.restore();
   if(r.kind===3&&phase<1){c.strokeStyle=sun;c.lineWidth=5;c.beginPath();c.arc(-66,64,34,-1.3,1.3);c.stroke()}
   if(r.hold){

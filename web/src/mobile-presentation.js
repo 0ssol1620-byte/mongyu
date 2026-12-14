@@ -86,10 +86,13 @@ function gait(time=0,q={},reduced=false){
  const idle=!!q.pose||reduced&&!Number.isFinite(q.strideDistance),wall=q.nativeState===12,height=Math.max(0,q.height||0),air=!!q.climbing||height>.05||wall,airMix=wall||q.climbing?1:ease(height/6),phase=idle?0:Number.isFinite(q.strideDistance)?q.strideDistance/42:time*2.4,local=((phase%1)+1)%1,step=local%.5;
  const x=9.45-42*Math.min(step,.45),flight=step>.45?.7*Math.sin(Math.PI*(step-.45)/.05):0,runPelvis=1.12+Math.sqrt(21.2**2-x*x)+flight,turn=(!air&&q.turning)?Math.sin(Math.PI*(q.turnProgress||0)):0;
  const relaxed=idle&&dreamEdition,breath=relaxed&&!reduced?Math.sin(time*2.55):0,look=relaxed&&!reduced?Math.sin(time*1.7):0;
- const standingHeight=stageEdition?22.65:22.25;
+ const gil=stageEdition&&!q.companion&&!q.child;
+ const planted=gil&&q.pose==='stand';
+ const standingHeight=planted?21.35:stageEdition?22.65:22.25;
  const pelvis=(idle?(relaxed?standingHeight+breath*.16:22.3):(runPelvis+(21.5-runPelvis)*airMix)*(1-turn)+21.5*turn)-(q.carrier?1:0),bob=idle?breath*.56:(21.1-runPelvis)*.6*(1-airMix)-.15*airMix,hip=[idle?look*.31:-.65,-pelvis],shoulder=[q.carrier?5:relaxed?1+look*.43:3,(q.carrier?-30.5:-31.5)+bob];
  const samples=[0,.5].map(offset=>runFoot(((phase+offset)%1+1)%1));
  const feet=samples.map((sample,i)=>{
+  if(planted)return [i?6.6:-6.6,-1];
   if(idle)return [i?(stageEdition?3.6:3):-3,-1];
   if(wall){const u=clamp((q.poseFrame??q.nativeFrame??0)/6,0,1);return i?[7+5*Math.sin(u*Math.PI),-8-6*Math.sin(u*Math.PI)]:[-9+5*u,-3-7*Math.sin(u*Math.PI)]}
   if(q.climbing)return i?[9,-16]:[-7,-3];
@@ -101,10 +104,20 @@ function gait(time=0,q={},reduced=false){
  const u=clamp(q.jumpProgress??.5,0,1),reach=Math.sin(Math.PI*u),fall=ease((u-.55)/.45),hands=relaxed&&q.pose==='stand'?[[-3+look*.65,-18],[8-look*.58,-19]]:q.pose?[[-10,q.pose==='raise-arms'?-46:-25],[14,q.pose==='raise-arms'?-46:-25]]:idle?[[-4,-21],[7,-22]]:q.nativeState===11?[[-17,-34],[18,-34]]:wall?[[-9,-38],[12,-43]]:q.climbing?[[-7,-45],[13,-43]]:[[-10+3*reach,-29-8*reach+6*fall],[12+3*reach,-33-7*reach+10*fall]];
  // A triumphant reach, then a scramble for balance on the way down.
  if(stageEdition&&air&&!idle&&!wall&&!q.climbing&&q.nativeState!==11){
-  hands[0]=[-12+5*reach-3*fall,-25-17*reach+7*fall];
-  hands[1]=[17+2*fall,-31-14*reach+10*fall];
+  hands[0]=[-12+3*reach-3*fall,-25-17*reach+7*fall];
+  hands[1]=[21+2*fall,-31-14*reach+10*fall];
  }
- const running=[0,1].map(i=>{const swing=Math.cos(phase*TAU+i*Math.PI),angle=-.88*swing,flex=1.15-.65*swing,elbow=[shoulder[0]+8.5*Math.sin(angle),shoulder[1]+8.5*Math.cos(angle)],wrist=[elbow[0]+7.5*Math.sin(angle+flex),elbow[1]+7.5*Math.cos(angle+flex)];return [shoulder,elbow,wrist]}),posed=hands.map(hand=>{const dx=hand[0]-shoulder[0],dy=hand[1]-shoulder[1],k=Math.min(1,15.99/(Math.hypot(dx,dy)||1)),wrist=[shoulder[0]+dx*k,shoulder[1]+dy*k];return [shoulder,joint(shoulder,wrist,8.5,7.5,wrist[0]<shoulder[0]?-1:1),wrist]});
+ if(planted){
+  hands[0]=[-9+look*.45,-17];hands[1]=[10-look*.45,-17.5];
+ }
+ const running=[0,1].map(i=>{const swing=Math.cos(phase*TAU+i*Math.PI),angle=-(gil?1.15:.88)*swing,flex=gil ? .92-.48*swing:1.15-.65*swing,elbow=[shoulder[0]+8.5*Math.sin(angle),shoulder[1]+8.5*Math.cos(angle)],wrist=[elbow[0]+7.5*Math.sin(angle+flex),elbow[1]+7.5*Math.cos(angle+flex)];return [shoulder,elbow,wrist]});
+ const posed=hands.map((hand,i)=>{
+  const span=planted?5:0;
+  const root=[shoulder[0]+(i?span:-span),shoulder[1]];
+  const dx=hand[0]-root[0],dy=hand[1]-root[1],k=Math.min(1,15.99/(Math.hypot(dx,dy)||1));
+  const wrist=[root[0]+dx*k,root[1]+dy*k];
+  return [root,joint(root,wrist,8.5,7.5,(dx<0?-1:1)*(span?-1:1)),wrist];
+ });
  const arms=idle||wall||q.climbing||q.nativeState===11?posed:air?running.map((a,i)=>blendArm(a,posed[i],airMix)):running;
  return {hip,shoulder,legs,arms,air,bob,footAngles,look};
 }
@@ -162,7 +175,8 @@ function lanternWalker(c,q,pose,style,ink,t,reduced){
 // Stroke the entire figure before filling any part so the rim never divides a joint.
 function silhouette(c,q,pose,style,t,reduced,character){
  const {hip,shoulder,legs,arms,footAngles,look}=pose;
- const [x,y]=shoulder,[hx,hy]=hip,head=x+look*.65;
+ const gil=(character==='walker'||character==='elder')&&!q.child;
+ const [x,y]=shoulder,[hx,hy]=hip,head=x+look*.65+(gil?(q.pose ? .7 : 2.1):0);
  const rim=style.id==='moon'?'#ffe6ab':style.body;
  const shapes=[];
  function shape(points,sharp=false){
@@ -172,18 +186,33 @@ function silhouette(c,q,pose,style,t,reduced,character){
   shapes.push(p);
  }
  for(let i=0;i<2;i++){
-  shape(limbContour(legs[i],[1.9,1.6,1.25,1.13,.87]));
+  shape(limbContour(legs[i],gil?[2.45,2.1,1.38,1.45,.94]:[1.9,1.6,1.25,1.13,.87]));
   shape(footPoints(legs[i][2],footAngles[i]));
-  shape(limbContour(arms[i],[1.85,1.45,1.15,1.36,1.55]));
+  shape(limbContour(arms[i],gil?[3,2.6,1.55,2.28,1.65]:[1.85,1.45,1.15,1.36,1.55]));
   const [wx,wy]=arms[i][2];
-  disc(wx,wy,1.92);
-  disc(wx+.92,wy-1,1.05);
+  if(gil){
+   shape([[wx-2.4,wy-1.65],[wx+1.6,wy-2.2],[wx+2.55,wy-.7],[wx+1.65,wy+2.1],[wx-1.6,wy+2.25],[wx-2.42,wy+.7]],true);
+  }else{
+   disc(wx,wy,1.92);
+   disc(wx+.92,wy-1,1.05);
+  }
  }
 
  function disc(cx,cy,r){const p=new Path2D();p.arc(cx,cy,r,0,TAU);shapes.push(p)}
- shape([[x-4,y-2],[x+4.7,y-2],[x+5,y+4],[hx+3.3,hy+2],[hx-3.5,hy+2],[x-5,y+4]]);
- const radius=6.7;
- disc(head+1,y-6,radius);
+ if(gil){
+  // Keep the neck visible between a squared jaw and the leading shoulder.
+  shape([[x-2,y-5],[x+3,y-5],[x+3,y+2],[x-3,y+2]],true);
+  shape([[x-7.6,y-.5],[x-6,y-2.2],[x-1,y-2.35],[x+5.9,y-1.7],[x+7.15,y-.25],
+   [x+5.8,y+3.8],[hx+3.3,hy-1],[hx+3.85,hy+2],[hx-3.85,hy+2],[hx-3.4,hy-1],[x-6.4,y+4]]);
+  const flick=reduced?0:pose.air?1:Math.sin((q.strideDistance??t*9)*.3)*.42;
+  shape([[-3,-4],[-5,-7],[-7,-8.5],[-4.9,-8.8],[-7.3,-12+flick],[-2,-11],
+   [-3,-13.6+flick],[1.5,-12],[4.3,-12.5],[5.25,-10],[5,-7.6],[5.75,-6.45],
+   [5,-6],[4.65,-3.2],[1.85,-3],[-1.2,-4.8]].map(([u,v])=>[head+u,y+v]),true);
+ }else{
+  shape([[x-4,y-2],[x+4.7,y-2],[x+5,y+4],[hx+3.3,hy+2],[hx-3.5,hy+2],[x-5,y+4]]);
+  disc(head+1,y-6,6.7);
+  if(q.child)shape([[head-3,y-7],[head-7.8,y-12.8],[head-2,y-11.6],[head-3.1,y-14.8],[head+3,y-11.4]],true);
+ }
  if(character==='woman')shape([[x-2,y-10],[x-7,y-9],[x-9,y-4],[x-14,y-3],[x-8,y-1],[x-4,y-6]]);
  if(character==='grandma')disc(head-4,y-11,3.1);
  c.lineJoin='round';c.lineWidth=1.5;c.strokeStyle=rim;
@@ -194,9 +223,23 @@ function silhouette(c,q,pose,style,t,reduced,character){
  const blink=!reduced&&t%3.7>3.58;
  const leap=pose.air&&!q.climbing&&q.nativeState!==12;
  const gasp=leap&&q.jumpProgress>.76;
- const grin=q.heart||(leap&&!gasp)||character==='elder';
+ const grin=q.grin||(leap&&!gasp)||character==='elder';
  const paper='#fff5ce';
- for(const dx of [2,5.25]){
+ if(gil){
+  for(const dx of [.45,3.75]){
+   const ex=head+dx,ey=y-8;
+   if(blink||gasp)oval(c,ex,ey,.84,blink?.18:1.22,paper);
+   else{
+    const dir=dx<2?1:-1;
+    angular(c,[[ex-dir*1.42,ey-.95],[ex+dir*1.14,ey-.08],[ex+dir*.75,ey+.72],[ex-dir*.75,ey+.54]],paper);
+   }
+  }
+  if(gasp)oval(c,head+2.8,y-5.3,.94,1.18,paper);
+  else if(grin){
+   angular(c,[[head-1.8,y-6.7],[head+4.35,y-6],[head+3.6,y-4.4],[head+1.42,y-4.53]],paper);
+   c.fillStyle='#050509';c.fillRect(head+2,y-6.3,.96,.98);
+  }else angular(c,[[head+.25,y-5.95],[head+4.1,y-5.42],[head+1.62,y-5.04]],paper);
+ }else for(const dx of [2,5.25]){
   if(character==='grandma'){
    c.lineWidth=.48;c.strokeStyle=rim;c.beginPath();c.arc(head+dx,y-5.7,1.55,0,TAU);c.stroke();
   }
@@ -204,27 +247,13 @@ function silhouette(c,q,pose,style,t,reduced,character){
   oval(c,head+dx,y-6.4,gasp?.94:.76,blink?.18:h,paper);
  }
  if(character==='elder')passenger(c,x,y,hx,hy,q,reduced);
- if(gasp)oval(c,head+3,y-3.25,1,1.16,paper);
- else if(grin){
+ if(!gil&&gasp)oval(c,head+3,y-3.25,1,1.16,paper);
+ else if(!gil&&grin){
   c.fillStyle=paper;c.beginPath();c.moveTo(head-.65,y-4.65);
   c.lineTo(head+5.8,y-4.65);c.quadraticCurveTo(head+3,y+.2,head-.65,y-4.65);c.fill();
   c.fillStyle='#050509';c.fillRect(head+2.85,y-4.78,1.15,1.36);
  }
- // The two o'clock promise gives way to a heartbeat at the reunion.
- const cx=(x+hx)*.5+.65,cy=y+4.2;
- if(q.heart)heart(c,cx,cy,1);
- else if(character==='walker'||character==='elder'){
-  // Face the correct hour even when the scene mirrors the runner.
-  const m=c.getTransform?.(),side=m&&m.a*m.d<m.b*m.c?-1:1;
-  oval(c,cx,cy,2.66,2.66,'#ffdb68');
-  c.strokeStyle='#160d29';c.lineWidth=.78;c.lineCap='round';
-  c.beginPath();c.moveTo(cx,cy-1.86);c.lineTo(cx,cy);c.lineTo(cx+side*1.26,cy-.73);c.stroke();
- }
-}
-function heart(c,x,y,size){
- c.save();c.translate(x,y);c.scale(size,size);c.fillStyle='#ff597e';
- c.fillRect(-2.5,-2,2,1);c.fillRect(.5,-2,2,1);c.fillRect(-2.5,-1,5,2);c.fillRect(-1.5,1,3,1);c.fillRect(-.5,2,1,1);
- c.restore();
+
 }
 // Passenger follows both shoulders and hips. Her swinging shoes never affect the runner's feet.
 function passenger(c,x,y,hx,hy,q,reduced){
@@ -248,7 +277,7 @@ function passenger(c,x,y,hx,hy,q,reduced){
  c.restore();
 }
 function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
- const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:q,reduced),{hip,shoulder,legs,arms}=pose;
+ const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:character==='walker'?q:{...q,companion:true},reduced),{hip,shoulder,legs,arms}=pose;
  const ink=fx.ink||(fx.onDark&&style.body==='#18121d'?'#fff8de':style.body),basis=actorBasis(q),size=(q.bodyHeight||60)/43.5;
  c.save();c.translate(q.x,q.y);c.rotate(basis.angle);c.scale(size,size*basis.sign);if(q.deathProgress)c.globalAlpha*=Math.max(.05,1-q.deathProgress);
  if(stageEdition&&typeof Path2D==='function'){silhouette(c,q,pose,style,t,reduced,character);c.restore();return true}

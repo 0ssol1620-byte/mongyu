@@ -344,7 +344,7 @@ function draw(c,run,opts){
   root.MongyuMobile.dog(c,{...offset(place,lift),renderAngle:place.a,bodyHeight:19,strideDistance:d,height:lift},{poseTime:time},reduced);
  }
  root.MongyuMobile.sprite(c,{...actor,bodyHeight:44,renderAngle:foot.a,strideDistance:run.distance,
-  nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT,heart:run.index===6},{poseTime:time,onDark:true},reduced,live&&run.index>=4?'elder':'walker');
+  nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT,grin:run.index===6},{poseTime:time,onDark:true},reduced,live&&run.index>=4?'elder':'walker');
  if(run.crash){
   const obstacle=OBSTACLE_ART[run.crash.index],impact=stageEdition&&obstacle?offset(obstacle.p,OBSTACLES[run.crash.index].height*.6):actor;
   c.beginPath();c.arc(impact.x,impact.y,stageEdition?18:13,0,Math.PI*2);
