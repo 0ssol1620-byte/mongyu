@@ -30,10 +30,37 @@ function obstacleHeight(o,gap){
  return o.height*clamp((1-relative)/.72,0,1);
 }
 
+// On the first visit, let the player see each change of gravity before
+// requiring a jump. The second obstacle on each surface is unassisted.
+function taught(run){return run.guided&&run.index<6&&run.index%2===0}
+function lesson(run){
+ if(run.practice)return '노란 발판에서 화면을 한 번 눌러요';
+ if(run.waiting)return ['지금 화면을 한 번 눌러 점프!','벽에서도 톡!  왼쪽으로 뛰어요','천장에서도 톡!  아래로 뛰어요'][run.index/2];
+ if(run.early)return '조금 빨라요! 노란 발판을 기다려요';
+ if(run.index>=6)return '빛 여섯 개를 모았어요!';
+ if(run.index%2)return ['다음 발판에선 혼자 뛰어 봐요','노란 발판에서 톡! 음표는 보너스','마지막 발판! 한 번 더 톡!'][(run.index-1)/2];
+ return ['노란 발판에서 점프해 빨간 뿔을 넘어요','모퉁이는 저절로 돌아요','천장에서도 노란 발판을 찾아요'][run.index/2];
+}
+function pointer(c,run,foot,reduced){
+ const wave=reduced?0:Math.sin((run.songTime||0)*7);
+ c.save();c.translate(foot.x,foot.y);c.rotate(foot.a);
+ // The dots use the very same parabola as the input that follows.
+ for(let i=1;i<14;i++){
+  const u=i/14,h=4*PEAK*u*(1-u);
+  c.fillStyle=i%2?'#ffdf73':'#fff6c9';c.fillRect(SPEED*FLIGHT*u-1,-h-3,3,3);
+ }
+ c.translate(0,-64-wave*2);
+ for(let i=0;i<4;i++){
+  c.fillStyle='#261335';c.fillRect(-10+2*i,2*i-1,20-4*i,5);
+ }
+ c.fillStyle='#ffdb63';for(let i=0;i<4;i++)c.fillRect(-8+2*i,2*i,16-4*i,2);
+ c.restore();
+}
 class OpeningRun{
  constructor(options){
   this.options=options;this.openingCourse=true;this.mode='restoration';this.slot=options.slot;
   this.settings={...options.settings};this.attempt=options.attempt;this.practice=options.practice===true;
+  this.guided=options.guided===true&&!this.practice;this.waiting=false;this.early=false;
   this.checkpoint=this.practice?clamp(Math.trunc(options.section||0),0,2):0;
   this.familyIndex=0;this.state='ready';this.time=0;this.updates=0;this.inputCount=0;
   this.score=0;this.clean=0;this.jumps=0;this.hits=0;this.hearts=1;
@@ -54,6 +81,8 @@ class OpeningRun{
  cancelInput(){this.held=false;this.buffer=0}
  action(){
   if(this.state!=='play'||this.recoverAt!==undefined)return false;
+  if(taught(this)&&OBSTACLES[this.index].at-this.distance>49){this.early=true;return false}
+  this.waiting=false;this.early=false;
   this.inputCount++;
   if(this.flight!==null){if(this.flight>=FLIGHT-BUFFER)this.buffer=BUFFER;return false}
   return this.jump();
@@ -62,6 +91,12 @@ class OpeningRun{
  drainEvents(){return this.events.splice(0)}
  tick(dt){
   if(this.state!=='play')return;
+  if(this.waiting)return;
+  if(taught(this)&&this.flight===null){
+   const left=OBSTACLES[this.index].at-this.distance-42;
+   if(left<=.001){this.waiting=true;this.early=false;return}
+   dt=Math.min(dt,left/SPEED);
+  }
   this.updates++;this.time+=dt;
   if(this.recoverAt!==undefined){
    if(this.time<this.recoverAt)return;
@@ -112,7 +147,7 @@ class OpeningRun{
  }
  status(){
   const section=SECTIONS[this.mapChanges],crash=this.crash;
-  const prompt=crash&&this.practice?'잠시 후 '+section.name+' 처음부터':this.time-this.crossedAt<.65?'빛 회수':this.index===this.firstIndex?(root.MONGYU_STAGE_HUD?'노란 발판에서 탭':'장애물 앞에서 탭'):this.distance>=FLOOR&&this.distance<WALL_START+72?'벽에서도 같은 타이밍으로 탭':'';
+  const prompt=root.MONGYU_STAGE_HUD&&this.recoverAt===undefined?lesson(this):crash&&this.practice?'잠시 후 '+section.name+' 처음부터':this.time-this.crossedAt<.65?'빛 회수':this.index===this.firstIndex?(root.MONGYU_STAGE_HUD?'노란 발판에서 탭':'장애물 앞에서 탭'):this.distance>=FLOOR&&this.distance<WALL_START+72?'벽에서도 같은 타이밍으로 탭':'';
   return {mode:this.mode,state:this.state,time:this.time,hearts:this.hearts,score:this.score,best:0,
    progress:this.distance/FINISH,roomTitle:'접힌 빛',roomIndex:this.mapChanges,roomCount:SECTIONS.length,
    instruction:'탭하여 점프 · 빛 '+this.index+' / '+OBSTACLES.length,
@@ -333,6 +368,7 @@ function draw(c,run,opts){
   c.save();c.translate(gate.x,gate.y);c.rotate(Math.PI/4);c.strokeStyle=palette.track;c.lineWidth=3;
   c.strokeRect(-14,-14,28,28);c.lineWidth=1;c.strokeRect(-20,-20,40,40);c.restore();
  }
+ if(live&&run.waiting)pointer(c,run,foot,reduced);
  const contact=offset(foot,1);
  c.save();c.translate(contact.x,contact.y);c.rotate(foot.a);
  ellipse(c,0,0,7,1.7,'#fff8de38');c.restore();
@@ -347,7 +383,7 @@ function draw(c,run,opts){
   root.MongyuMobile.dog(c,{...offset(place,lift),renderAngle:place.a,bodyHeight:19,strideDistance:d,height:lift},{poseTime:time},reduced);
  }
  root.MongyuMobile.sprite(c,{...actor,bodyHeight:44,renderAngle:foot.a,strideDistance:run.distance,
-  nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT,grin:run.index===6},{poseTime:time,onDark:true},reduced,live&&run.index>=4?'elder':'walker');
+  pose:run.waiting?'stand':undefined,nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT,grin:run.index===6},{poseTime:time,onDark:true},reduced,live&&run.index>=4?'elder':'walker');
  if(run.crash){
   const obstacle=OBSTACLE_ART[run.crash.index],impact=stageEdition&&obstacle?offset(obstacle.p,OBSTACLES[run.crash.index].height*.6):actor;
   c.beginPath();c.arc(impact.x,impact.y,stageEdition?18:13,0,Math.PI*2);
@@ -359,12 +395,12 @@ function draw(c,run,opts){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(c,actor.x+Math.cos(a)*(12+age*22),actor.y+Math.sin(a)*(12+age*22),1.6,1.6,'#ffeca5')}
  }
  c.restore();
- const line=live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
-  ?['내 얼굴 어디 갔지?','어? 강아지다!','내 양말 내놔!','할머니?!','등에 미터기 없어요!','어라, 심장이 뛴다.'][run.index-1]
+ const line=run.waiting?['저 빛, 내 목소리야!','솔아, 양말 놔!','할머니, 꽉 잡아요!'][run.index/2]:live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
+  ?['누가 날 불렀어.','솔아! 그 양말은…','어릴 때 내 거잖아.','할머니가 왜 여기서…','등에 미터기 없어요!','두 시에 보자고?'][run.index-1]
   :dialogue(run);
  if(!line)return null;
  const head=offset(foot,run.height+44);
- return {text:line,x:clamp(cx+head.x*scale,92,Math.max(92,w-92)),y:clamp(cy+Math.min(head.y,actor.y)*scale-10,88,Math.max(88,h-106))};
+ return {text:line,x:clamp(cx+head.x*scale,92,Math.max(92,w-92)),y:clamp(cy+Math.min(head.y,actor.y)*scale-10-(run.waiting?[36,54,8][run.index/2]:0),88,Math.max(88,h-106))};
 }
 const api=Object.freeze({OpeningRun,validResult,draw,drawLobby,surface,SECTIONS,OBSTACLES,FINISH});
 root.MongyuOpening=api;if(typeof module!=='undefined')module.exports=api;

@@ -151,7 +151,7 @@ function mount(host){
   // Local-call interruption remains the explicitly authored scene bridge.
   const opening=activeSlot.number===2&&!free&&openingEnabled;
   const Run=opening?root.MongyuOpening.OpeningRun:native&&!isCall&&native.slotMetadata(activeSlot.number,{freePlay:free}).supported?native.RestorationRun:R.RestorationRun;
-  const run=new Run({settings:{speed:'fast'},slot:activeSlot,viewport:host.viewport?.(),attempt:save.attempt+1,practice:free||isCall,...config,openingAssist:!opening&&activeSlot.number===2&&!free,requireOpeningJump:!opening&&activeSlot.number===2&&!free&&!save.collected.includes(activeSlot.id),frontier:save.collected.length+1,priorCredit:save.nativeProgress?.[activeSlot.id]?.credit??save.slotScores[activeSlot.id]??0,recordScore:save.nativeProgress?.[activeSlot.id]?.recordScore??0});
+  const run=new Run({settings:{speed:'fast'},slot:activeSlot,viewport:host.viewport?.(),attempt:save.attempt+1,practice:free||isCall,...config,guided:stageHud&&opening&&!save.collected.includes(activeSlot.id),openingAssist:!opening&&activeSlot.number===2&&!free,requireOpeningJump:!opening&&activeSlot.number===2&&!free&&!save.collected.includes(activeSlot.id),frontier:save.collected.length+1,priorCredit:save.nativeProgress?.[activeSlot.id]?.credit??save.slotScores[activeSlot.id]??0,recordScore:save.nativeProgress?.[activeSlot.id]?.recordScore??0});
   activeRun=run;callContext=isCall?{run,triggered:false,answered:false,pending:false,awarded:false}:null;
   host.startRun(run,event);return true;
  }
@@ -164,7 +164,7 @@ function mount(host){
   const config=options.config||configFor(selected),intro=INTRO[selected.number];
   launchAfterOpening=options.playAfterStory===true&&selected.number===1;
   if(launchAfterOpening&&openingEnabled&&!save.collected.includes(selected.id)){
-   scene={kind:'opening',pages:[dreamEdition?'꿈에서 나를 잃어버렸다.\n거울엔 그림자만 남았다. 내 빛이 벽 너머로 도망갔다.':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
+   scene={kind:'opening',pages:[dreamEdition?'꿈에서 나를 잃어버렸다.\n거울엔 그림자뿐. 빛이 벽 너머로 도망갔다.\n“두 시야. 오늘도 안 와?”':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
   }
   const sequence=G?.getSequence(selected);
   if(sequence){scene={kind:sequence.kind,graph:G.createState(selected),sequence,index:0,pages:sequence.steps,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true}
@@ -443,9 +443,9 @@ function mount(host){
    const reason=qualified||openingNeedsJump?'':currentGoal&&openingEnabled?'이번 '+currentGoal.current+' / 목표 '+currentGoal.target+'점':v.state==='fail'&&v.hearts===0?'남은 기회를 모두 썼어요.':v.result?.reason;
    text('restorationRecordBadge',newBest?'새 최고 기록':'');
    $('restorationRecordBadge').hidden=!newBest;
-   const goal=stageHud&&!qualified&&objective.target?'누적 '+objective.current+' / '+objective.target+'점':'';
+   const goal=stageHud&&!qualified&&objective.target&&activeSlot.rule.type==='cumulative-score'?'누적 '+objective.current+' / '+objective.target+'점':'';
    const resident=root.MongyuNightCast?.rooms[activeSlot.number-1]?.[0];
-   const reply=qualified&&stageHud&&!isFree&&(root.MongyuKeepers?.bySlot[activeSlot.number]?.reply||(!detail&&resident&&resident.name+'  “'+resident.quote+'”'));
+   const reply=qualified&&stageHud&&!isFree&&(root.MongyuPulse?.outro(activeSlot.number)||root.MongyuKeepers?.bySlot[activeSlot.number]?.reply||(!detail&&resident&&resident.name+'  “'+resident.quote+'”'));
    text('squareSummary',[goal||reason,reply||(goal?'':detail),!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    const recordKey=isFree?'freeplay':activeSlot.id;
    const best=localRecord(recordKey).bestScore;
@@ -474,7 +474,7 @@ function mount(host){
     const shard=host.document.createElement('i');shard.dataset.lit=String(i<passed);return shard;
    }));
    text('openingResultCount','빛 '+passed+' / '+total);
-   const hint=cleared&&stageHud?'음표 '+clean+'개 · '+v.score+'점':cleared?'':stageHud?(crash?.early?'조금만 더 달려서 노란 발판에서 톡!':'노란 발판을 밟을 때 점프!'):crash?.early?'장애물에 조금 더 가까워진 뒤 탭':'장애물에 닿기 직전에 탭';
+   const hint=cleared&&stageHud?(practice?'': '알람 속엔 내 글씨로 쓴 쪽지가 있었다.\n「일요일 두 시에 꼭 놀아 주기.」\n')+'음표 '+clean+'개 · '+v.score+'점':cleared?'':stageHud?(crash?.early?'조금만 더 달려서 노란 발판에서 톡!':'노란 발판을 밟을 때 점프!'):crash?.early?'장애물에 조금 더 가까워진 뒤 탭':'장애물에 닿기 직전에 탭';
    text('squareSummary',[hint,!storageOK||readOnly?'기록은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    text('restorationResultMastery',newBest||practice?'':record);
    $('restorationResultMastery').hidden=newBest||practice||!record||cleared;

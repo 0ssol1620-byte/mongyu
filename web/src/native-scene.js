@@ -178,7 +178,12 @@ function morph(c,geo,scene,run,opt,p,u,player){
  const n=Math.min(200,t.count,b.oldX.length,b.newX.length);
  for(let i=0;i<n;i++){
   const q=point(mix(b.oldX[i],b.newX[i]),mix(b.oldY[i],b.newY[i]),scene),frame=u<.5?b.oldCommands[i]:b.newCommands[i];
-  c.fillStyle=frame===2?p[2]:p[1];c.fillRect(q.x-(scene.mask?8:0),q.y-(scene.mask?8:16),15,15);
+  const x=q.x-(scene.mask?8:0),y=q.y-(scene.mask?8:16);
+  c.fillStyle=stageHud?'#231039':frame===2?p[2]:p[1];c.fillRect(x,y,15,15);
+  if(stageHud){
+   c.fillStyle=['#ff659b','#82ffe1','#ffde62'][(i+Math.floor(u*6))%3];
+   c.fillRect(x+1,y+1,13,3);c.fillRect(x+3,y+8,8,2);
+  }
  }
  if(t.actor)root.MongyuMobile.sprite(c,player,{poseTime:opt.presentationTime||0,contrast:true,ink:opt.actorInk},!!opt.reduced,geo.characterId);
 }
@@ -225,6 +230,7 @@ function draw(c,run,opt,geo){
  if(stageHud&&root.MongyuPulse)root.MongyuPulse.sky(c,cam.width,cam.height,run,reduced);
  else {background(c,opt.viewport,scene,p,reduced);c.fillStyle='#20183645';c.fillRect(0,0,cam.width,cam.height);if(art&&profile){const colors=root.MongyuNativePalette?.get(scene.palette).colors,basis=M.actorBasis(player);art.draw(c,cam,profile,p,fieldClock(run,opt),reduced,{intensity:opt.dreamIntensity,colors:colors?[colors[0],colors[2],colors[4],colors[5]]:undefined,focus:{x:(player.x+basis.nx*21.25)*cam.scale+cam.offsetX,y:(player.y+basis.ny*21.25)*cam.scale+cam.offsetY},tempo:root.MONGYU_EMBEDDED_MUSIC?.[profile.recordingId]?.bpm||120,morph:scene.transition?progress:0})}
  }
+ if(stageHud)root.MongyuPulse?.wind(c,run,cam.width,cam.height,reduced||opt.dreamIntensity==='calm');
  root.MongyuNightCast?.street(c,run.slot?.number,opt,run.time);
  c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);
  for(const group of scene.groups){

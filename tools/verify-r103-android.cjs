@@ -80,12 +80,14 @@ async function dismissLauncherAnr(){
  await tap('restorationSceneNext');
  const coverage=await evaluate('(()=>{const r=document.getElementById("stage").getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,screenWidth:innerWidth,screenHeight:innerHeight}})()');
  assert.equal(coverage.x,0);assert.equal(coverage.y,0);assert.ok(Math.abs(coverage.width-coverage.screenWidth)<1&&Math.abs(coverage.height-coverage.screenHeight)<1);
+ await waitFor(()=>evaluate('QUAD_RIFT_APP.activeRun().waiting'),'first guided jump');
+ await tap('screen');
  await waitFor(()=>evaluate('QUAD_RIFT_APP.activeRun().state==="fail"'),'idle collision');
- assert.equal(await evaluate('QUAD_RIFT_APP.activeRun().index'),0);
+ assert.equal(await evaluate('QUAD_RIFT_APP.activeRun().index'),1);
  assert.equal(await evaluate('QUAD_RIFT_APP.restoration.view().status.collected'),1);
  assert.equal(await evaluate('document.documentElement.dataset.stageEdition'),'true');
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#squareResult .box")).backgroundImage'),'none');
- assert.equal(await evaluate('document.getElementById("openingResultCount").textContent'),'빛 0 / 6');
+ assert.equal(await evaluate('document.getElementById("openingResultCount").textContent'),'빛 1 / 6');
  const commands=await evaluate(`[...document.querySelectorAll('#squareResult button:not([hidden])')].map(button=>{
   const r=button.getBoundingClientRect();return {id:button.id,x:r.left,y:r.top,w:r.width,h:r.height};
  })`);
@@ -109,7 +111,7 @@ async function dismissLauncherAnr(){
  const retryMs=await evaluate('window.retryLatency');assert.ok(retryMs<500);
  const attempts=[];
  const point={x:coverage.width*.5,y:coverage.height*.3};
- for(const lead of [64,58,67]){
+ for(const lead of [46,45,43]){
   const touches=[];
   for(let i=0;i<6;i++){
    const before=await evaluate(`new Promise(resolve=>{

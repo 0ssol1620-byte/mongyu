@@ -2,8 +2,10 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const P=require('../src/pulse.js'),Wake=require('../src/wake.js');
 function run(){
- const r={time:0,initialLives:3,scoreFinalization:true,events:[],syncFields(){this.score=this.nativeFrame.u.score},
-  nativeFrame:{r:{timerT:0},u:{lives:3,score:0},game:{actor:{actorState:0}},pendingUiState:-1}};
+ const r={state:"play",hits:0,familyIndex:0,metadata:{category:0},slot:{number:3},mapChanges:0,time:0,initialLives:3,scoreFinalization:true,events:[],syncFields(){this.score=this.nativeFrame.u.score},
+  nativeFrame:{r:{timerT:0,conditionType:10,conditionTarget:300,slot:2,frontier:3,pending:0},
+   u:{l:0,s:222,lives:3,score:0},game:{controller:{controllerStateUK:0},actor:{actorState:0,height:36},
+   pool:{currentIndex:0,objects:[{position:0,geometry:{activeLength:1,columns:{c:[0]}}}]}},pendingUiState:-1}};
  P.tick(r);return r;
 }
 function land(r,beat,state=3){
@@ -11,21 +13,40 @@ function land(r,beat,state=3){
 }
 test('one hit per beat window, three catches draw in two notes, missing resets the streak',()=>{
  const r=run();
- land(r,4);land(r,4);land(r,4.1);assert.equal(r.score,10);
+ land(r,4);land(r,4);land(r,4.1);assert.equal(r.score,6);
  land(r,8);assert.equal(r.pickups.kind,'magnet');
  land(r,12);assert.equal(r.pickups.magnet,2);
  land(r,16,0);land(r,20,0);assert.equal(r.pickups.magnet,0);
- assert.equal(r.events.length,5);assert.equal(r.score,120);
+ assert.equal(r.events.length,5);assert.equal(r.score,51);
  land(r,25,0);assert.equal(r.pickups.chain,0);
- land(r,28);assert.equal(r.score,130);
+ land(r,28);assert.equal(r.score,57);
 });
-test('recover a lost heart without exceeding the cap, reviving a failed attempt or changing a boss goal',()=>{
- const r=run();r.boss={hp:8};r.scoreFinalization=false;
- r.nativeFrame.u.lives=2;r.time=4*60/174;P.tick(r);
- assert.equal(r.pickups.kind,'heart');r.nativeFrame.game.actor.actorState=3;P.tick(r);
- assert.equal(r.nativeFrame.u.lives,3);assert.equal(r.score,0);assert.equal(r.boss.hp,8);
- r.nativeFrame.u.lives=0;r.time=8*60/174;P.tick(r);
- assert.equal(r.nativeFrame.u.lives,0);assert.equal(r.pickups,null);
+test('only a well timed high jump can recover a single last-chance heart',()=>{
+ const r=run(),f=r.nativeFrame;
+ f.u.lives=2;r.hits++;land(r,1);land(r,1.1);
+ assert.equal(r.pickups.kind,'note');
+ f.u.lives=1;r.hits++;land(r,2);land(r,2.1);
+ assert.equal(r.pickups.kind,'heart');
+ f.game.actor.height=10;land(r,6);assert.equal(f.u.lives,1);
+ f.game.actor.height=36;land(r,6.2);assert.equal(f.u.lives,2);
+ f.u.lives=1;r.hits++;land(r,7);land(r,7.2);land(r,11);
+ assert.equal(f.u.lives,1);assert.equal(r.pickups.kind,'note');
+});
+test('missing spends the chance, damage cancels magnets and no pickup revives the runner',()=>{
+ const r=run(),f=r.nativeFrame;r.boss={hp:8};r.scoreFinalization=false;
+ r.pickups.magnet=2;f.u.lives=1;r.hits=2;land(r,1);land(r,1.1);
+ assert.equal(r.pickups.magnet,0);assert.equal(r.pickups.kind,'heart');
+ land(r,5,0);land(r,5.5);land(r,9);
+ assert.equal(f.u.lives,1);assert.equal(f.u.score,0);assert.equal(r.boss.hp,8);
+ f.u.lives=0;land(r,10);assert.equal(r.pickups,null);
+});
+test('a fold never consumes the only heart before its pickup window',()=>{
+ const r=run(),f=r.nativeFrame;
+ f.u.s=-12;f.u.lives=1;r.hits=2;land(r,1);land(r,1.1);
+ assert.equal(r.pickups.kind,'note');assert.ok(!r.heartOffered);
+ f.u.l=1;land(r,1.3);assert.equal(r.pickups,null);
+ r.mapChanges++;f.u.l=0;f.u.s=100;land(r,2);
+ assert.equal(r.pickups.kind,'heart');
 });
 test('the three arrangements share the arcade clock and are sample deterministic',()=>{
  const hooks=new Set();

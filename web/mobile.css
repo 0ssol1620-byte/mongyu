@@ -834,3 +834,12 @@ html[data-stage-hud=true] body[data-square=true][data-screen=play] #squareHud{
 html[data-stage-hud=true] body[data-square=true] #hudCue:not(:empty){
  font:700 13px/1.5 var(--pixel);background:#170d32e6;color:#fff5b0;padding:6px 10px;
 }
+html[data-stage-hud=true] body[data-square=true] #hudCue:not(:empty){
+ color:#fff4ce;border-radius:2px;border:2px solid #ac82f8;background:#1d1139f5;
+ text-shadow:none;padding:8px 12px;box-shadow:0 3px #0e081f;
+ word-break:keep-all;white-space:normal;line-height:1.55;
+}
+html[data-stage-hud=true] body[data-square=true] #hudCue[data-waiting=true]:not(:empty){
+ color:#281134;background:#ffdc6d;border-color:#fff2bb;box-shadow:0 4px #f45085;
+ font-size:14px!important;
+}
