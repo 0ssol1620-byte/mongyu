@@ -151,7 +151,8 @@ function mount(host){
   // Local-call interruption remains the explicitly authored scene bridge.
   const opening=activeSlot.number===2&&!free&&openingEnabled;
   const Run=opening?root.MongyuOpening.OpeningRun:native&&!isCall&&native.slotMetadata(activeSlot.number,{freePlay:free}).supported?native.RestorationRun:R.RestorationRun;
-  const run=new Run({settings:{speed:'fast'},slot:activeSlot,viewport:host.viewport?.(),attempt:save.attempt+1,practice:free||isCall,...config,guided:stageHud&&opening&&!save.collected.includes(activeSlot.id),openingAssist:!opening&&activeSlot.number===2&&!free,requireOpeningJump:!opening&&activeSlot.number===2&&!free&&!save.collected.includes(activeSlot.id),frontier:save.collected.length+1,priorCredit:save.nativeProgress?.[activeSlot.id]?.credit??save.slotScores[activeSlot.id]??0,recordScore:save.nativeProgress?.[activeSlot.id]?.recordScore??0});
+  const seed=stageHud&&root.MongyuPulse?root.MongyuPulse.retrySeed(activeSlot,save.nativeProgress?.[activeSlot.id]):7;
+  const run=new Run({seed,settings:{speed:'fast'},slot:activeSlot,viewport:host.viewport?.(),attempt:save.attempt+1,practice:free||isCall,...config,guided:stageHud&&opening&&!save.collected.includes(activeSlot.id),openingAssist:!opening&&activeSlot.number===2&&!free,requireOpeningJump:!opening&&activeSlot.number===2&&!free&&!save.collected.includes(activeSlot.id),frontier:save.collected.length+1,priorCredit:save.nativeProgress?.[activeSlot.id]?.credit??save.slotScores[activeSlot.id]??0,recordScore:save.nativeProgress?.[activeSlot.id]?.recordScore??0});
   activeRun=run;callContext=isCall?{run,triggered:false,answered:false,pending:false,awarded:false}:null;
   host.startRun(run,event);return true;
  }
@@ -446,7 +447,11 @@ function mount(host){
    const goal=stageHud&&!qualified&&objective.target&&activeSlot.rule.type==='cumulative-score'?'누적 '+objective.current+' / '+objective.target+'점':'';
    const resident=root.MongyuNightCast?.rooms[activeSlot.number-1]?.[0];
    const reply=qualified&&stageHud&&!isFree&&(root.MongyuPulse?.outro(activeSlot.number)||root.MongyuKeepers?.bySlot[activeSlot.number]?.reply||(!detail&&resident&&resident.name+'  “'+resident.quote+'”'));
-   text('squareSummary',[goal||reason,reply||(goal?'':detail),!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
+   const trip=host.activeRun(),rode=trip?.expressRoom!==undefined&&trip.mapChanges>=trip.expressRoom;
+   const back=stageHud&&rode?'막차표 뒷면에 도장이 두 개 찍혔다.':'';
+   const tip=stageHud&&!qualified&&currentGoal&&!goal?
+    (trip?.hits>=3?'빨간 이빨 앞에서 톡! 음표는 놓쳐도 괜찮아요.':''):null;
+   text('squareSummary',[goal||reason,back,reply||tip||(goal?'':detail),!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    const recordKey=isFree?'freeplay':activeSlot.id;
    const best=localRecord(recordKey).bestScore;
    const masteryNote=stageHud?(best>v.score?'최고 '+best+'점':''):recordText(recordKey);

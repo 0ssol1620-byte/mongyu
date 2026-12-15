@@ -16,6 +16,7 @@ function geometry(run){
  return {nativeRuntime:true,player,characterId:run.characterId,room:run.room,bounds:{left:0,top:0,right:384,bottom:384,width:384,height:384},nativeSurfaces:[],boss:run.boss?{...run.boss}:null,time:run.time,familyIndex:run.familyIndex};
 }
 const surfaceCommands=new Set(['0x4d936','0x4d68a','0x4d35a','0x4d72c']);
+const reflections=new Set(['0x4d7f2','0x4d834','0x4d3b8','0x4da10','0x4d54c','0x4db54']);
 const entityCommands=new Set(['0x4c91e','0x4c88a','0x4caac']);
 const surfaceDirection=[[1,0],[0,-1],[-1,0],[0,1]];
 function jointOverhangs(cells,pool,rotate){
@@ -85,6 +86,17 @@ function tile(c,cmd,scene,p,dx=0,dy=0,reduced=false,keeper){
  const color=cellStyle(cmd,scene,p);c.globalAlpha=(cmd.alpha??255)/255;c.fillStyle=color.base;
  if(cmd.role==='cell-decoration'){
   const q=point(cmd.screenX,cmd.screenY,scene),frame=reduced?3:((cmd.frame||0)%4+4)%4,angle=[-Math.PI/8,Math.PI/4,Math.PI/8,0][frame],size=frame===3?12.8:16/(Math.abs(Math.sin(angle))+Math.abs(Math.cos(angle)));
+  if(stageHud&&!keeper&&entityCommands.has(cmd.raw)){
+   // The red bite is never a reward. Keep the same 16px footprint at
+   // every orientation, including the small blocks of a compound threat.
+   c.save();c.translate(q.x+dx,q.y+dy);
+   c.fillStyle='#230c2a';c.fillRect(-7,-6,14,12);c.fillRect(-5,-8,3,2);c.fillRect(2,-8,3,2);
+   c.fillStyle=cmd.kind===2?'#ff874b':'#ff3d61';c.fillRect(-6,-5,12,10);
+   c.fillStyle='#370e31';c.fillRect(-5,-1,10,5);
+   c.fillStyle='#fff5ca';c.fillRect(-4,-4,2,2);c.fillRect(2,-4,2,2);
+   const tooth=frame%2?2:3;c.fillRect(-4,-1,2,tooth);c.fillRect(2,-1,2,tooth);
+   c.restore();return;
+  }
   c.save();c.translate(q.x+dx,q.y+dy);c.rotate(angle);
   c.fillStyle='#241a34';c.fillRect(-size/2,-size/2,size,size);
   c.fillStyle=cmd.kind===2?'#fff0c1':'#ffbc8f';
@@ -93,6 +105,13 @@ function tile(c,cmd,scene,p,dx=0,dy=0,reduced=false,keeper){
   c.restore();return;
  }
  const r=tileBounds(cmd,scene),x=r.x+dx,y=r.y+dy;
+ if(stageHud&&reflections.has(cmd.raw)){
+  c.save();c.translate(x+8,y+8);c.rotate((cmd.orientation||0)*Math.PI/2);
+  c.fillStyle='#102142';c.fillRect(-8,-8,16,16);
+  c.fillStyle=cmd.frame===1?'#1f4e75':'#1a395f';c.fillRect(-8,-6,15,9);
+  c.fillStyle='#57ded6';c.fillRect(-8,-8,16,2);c.fillStyle='#4086a4';c.fillRect(-5,-3,7,2);
+  c.restore();return;
+ }
  if(stageHud&&surfaceCommands.has(cmd.raw)&&[1,2].includes(cmd.frame)){
   c.save();c.translate(x+8,y+8);c.rotate((cmd.orientation||0)*Math.PI/2);
   c.fillStyle='#140928';c.fillRect(-8.15,-8.15,16.3,16.3);
@@ -224,14 +243,15 @@ function draw(c,run,opt,geo){
  const scene=geo.nativeScene;if(!scene)return null;const M=root.MongyuMobile,reduced=!!(opt.reduced||geo.reducedMotion),p=scenePalette(scene.palette),special=scene.split||geo.boss;
  const progress=scene.transition?morphProgress(scene,run,reduced):0,player=scene.transition?morphPlayer(geo,scene,progress):geo.player;
  const keeper=stageHud&&geo.boss&&root.MongyuKeepers?.bySlot[run.slot?.number];
- const cam=special?overview(opt.viewport):M.camera(opt.viewport,{...geo,player},opt,run);
+ const cam=special?overview(opt.viewport):M.camera(opt.viewport,{...geo,player},{...opt,forwardView:stageHud},run);
  const art=root.MongyuStagecraft,profile=root.MongyuMapDirection?.describe(run),backdrop=art?.backgroundAt(scene,p,opt.viewport,cam.width/2,cam.height/2,reduced),actorInk=art?.inkFor(backdrop,M.look().body);opt={...opt,actorInk};
  c.save();
- if(stageHud&&root.MongyuPulse)root.MongyuPulse.sky(c,cam.width,cam.height,run,reduced);
+ if(stageHud&&root.MongyuPulse)root.MongyuPulse.sky(c,cam.width,cam.height,run,reduced||opt.dreamIntensity==='calm');
  else {background(c,opt.viewport,scene,p,reduced);c.fillStyle='#20183645';c.fillRect(0,0,cam.width,cam.height);if(art&&profile){const colors=root.MongyuNativePalette?.get(scene.palette).colors,basis=M.actorBasis(player);art.draw(c,cam,profile,p,fieldClock(run,opt),reduced,{intensity:opt.dreamIntensity,colors:colors?[colors[0],colors[2],colors[4],colors[5]]:undefined,focus:{x:(player.x+basis.nx*21.25)*cam.scale+cam.offsetX,y:(player.y+basis.ny*21.25)*cam.scale+cam.offsetY},tempo:root.MONGYU_EMBEDDED_MUSIC?.[profile.recordingId]?.bpm||120,morph:scene.transition?progress:0})}
  }
  if(stageHud)root.MongyuPulse?.wind(c,run,cam.width,cam.height,reduced||opt.dreamIntensity==='calm');
- root.MongyuNightCast?.street(c,run.slot?.number,opt,run.time);
+ if(!stageHud||special||!root.MongyuStreets)root.MongyuNightCast?.street(c,run.slot?.number,opt,run.time);
+ else root.MongyuStreets.visitor(c,run,opt);
  c.translate(cam.offsetX,cam.offsetY);c.scale(cam.scale,cam.scale);
  for(const group of scene.groups){
   c.save();if((scene.split||stageHud)&&group.clip){c.beginPath();c.rect(group.clip.x,group.clip.y,group.clip.width,group.clip.height);c.clip()}

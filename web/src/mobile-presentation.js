@@ -384,13 +384,42 @@ function cameraZoom(geo,opt={},run){
  // invented permanent push-in is removed. Native layout effects render below.
  return 1;
 }
+// Track the lane, never the simulated world. During a jump, let the body
+// move within a soft band instead of moving the whole floor by the same amount.
+// Only filter the offset: the map can rebase coordinates at any corner.
+const followOffsets=new WeakMap();
+function forwardView(viewport,geo,opt,run,basis,scale){
+ const {width,height}=viewport, time=opt.presentationTime??run.time;
+ const q=geo.player;
+ if(opt.reduced||geo.reducedMotion||opt.dreamIntensity==='calm'){
+  followOffsets.delete(run);
+  return {x:0,y:0};
+ }
+ const size=Math.min(width,height);
+ const length=Math.min(52,size*(opt.dreamIntensity==='intense'?.128:.094));
+ const weight=geo.nativeScene?.transition?0:1;
+ const rise=Math.min(32*scale,Math.max(0,q.height||0)*.68*scale);
+ const x=weight*(basis.tx*length-basis.nx*rise);
+ const y=weight*(basis.ty*length-basis.ny*rise);
+ let a=followOffsets.get(run);
+ if(!a||a.width!==width||a.height!==height||time<a.time||a.attempt!==run.attempt){
+  a={width,height,time,x,y,attempt:run.attempt};followOffsets.set(run,a);
+ }else{
+  const dt=clamp(time-a.time,0,.1);
+  a.time=time;
+  if(run.state==='play'){
+   const blend=1-Math.exp(-dt*12);
+   a.x+=(x-a.x)*blend;a.y+=(y-a.y)*blend;
+  }
+ }
+ return a;
+}
 function camera(viewport,geo,opt={},run){
  if(!geo.nativeRuntime||geo.boss||!geo.player)return null;
  const width=Math.max(1,viewport.width),height=Math.max(1,viewport.height),q=geo.player,basis=actorBasis(q);
  const baseScale=Math.min(width/384,height/384),zoom=cameraZoom(geo,opt,run),scale=baseScale;
- // Track the displayed body centre, including interpolated jumps and turns.
- // A fixed screen target avoids the old direction-dependent orbit across the phone.
- const half=(q.bodyHeight||42.5)/2,targetX=q.x+basis.nx*half,targetY=q.y+basis.ny*half;
+ const look=opt.forwardView&&run?forwardView(viewport,geo,opt,run,basis,scale):{x:0,y:0};
+ const half=(q.bodyHeight||42.5)/2,targetX=q.x+basis.nx*half+look.x/scale,targetY=q.y+basis.ny*half+look.y/scale;
  const offsetX=width/2-targetX*scale,offsetY=height/2-targetY*scale;
  return {width,height,scale,baseScale,zoom,offsetX,offsetY,left:-offsetX/scale,right:(width-offsetX)/scale,top:-offsetY/scale,bottom:(height-offsetY)/scale,follow:true,framing:'viewport-cover',target:{x:targetX,y:targetY}};
 }

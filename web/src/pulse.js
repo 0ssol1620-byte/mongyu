@@ -2,6 +2,12 @@
 (function(root){
 'use strict';
 const Night=root.MongyuNight||require('./night-routes.js');
+// Vary retries of ordinary score courses only. The first encounter keeps
+// the authored introduction; special objectives and bosses keep their seed.
+function retrySeed(slot,prior){
+ if(!prior||!['run-score','cumulative-score'].includes(slot.rule.type))return 7;
+ return [1,12,53,117,933][prior.attempt%5];
+}
 function route(run){return run.boss?2:(run.familyIndex||0)%3}
 function beats(run){return (run.songTime??run.time)*Night.routes[route(run)].bpm/60}
 // Short exchanges during quiet moments, between the journal's longer scenes.
@@ -31,24 +37,54 @@ const threads=[
 ];
 function thread(n){for(let i=threads.length-1;i>=0;i--)if(threads[i][0]<=n)return threads[i]}
 function outro(n){return root.MongyuKeepers?.bySlot[n]?null:threads.find(row=>row[0]===n)?.[4]}
+// The timetable is also a record of the promise. Each stop remembers
+// a different detail about the child waiting for Gil.
+const stops=[
+ ['태엽 골목','수몰 우체국','달의 놀이터','네가 올 때까지 시계를 멈춰 뒀어.','내가 접은 비행기, 아직 날아?'],
+ ['요일 세탁소','비눗방울 만','빨랫줄 극장','일요일은 널어 놔도 안 마르더라.','주머니에 일요일 하나 더 있어.'],
+ ['솔이네 옥상','개헤엄 교실','양말 극장','승객 한 분, 꼬리는 통로 안으로!','양말 한 짝이면 인형 두 명이 돼.'],
+ ['짝짝이 신발길','물먹은 신발장','토끼 신발집','신발은 컸는데 발자국은 그대로야.','발등에 네가 그린 별이 남았어.'],
+ ['귤빛 계단','수중 목욕탕','초승달 부엌','등에 업힌 사람은 반값이래.','귤 까는 냄새가 나면 다 온 거야.'],
+ ['공중전화 골목','잠긴 수화기','통화권 이탈','나중에 씨는 오늘도 결석이래.','여보세요? 네 목소리가 둘이야.'],
+ ['김 서린 정류장','유리 바닷길','낙서 천문대','창문에 그린 얼굴이 먼저 탔어.','앞니도 하나 빼 줘야 나지.'],
+ ['막차 종점','해저 개찰구','별빛 환승역','여기서 내리면 다시 일요일이야.','표 두 장 주세요. 둘 다 어린이요.'],
+ ['앞니 빠진 골목','물거울 호수','둘이 타는 그네','빈자리 아니야. 네 자리야.','그네 좀 밀어 줘. 네가 제일 잘해.'],
+ ['우산 가게','거꾸로 오는 비','두 시의 문','비 오면 같이 쓰자고 큰 걸 샀어.','오늘은 내가 너 데리러 왔어.']
+];
+function stop(run){return stops[Math.min(9,Math.floor((run.slot.number-1)/10))]}
+function aboard(run){return run.expressRoom!==undefined&&run.expressRoom===run.mapChanges}
+function station(run){return aboard(run)?'두 시의 막차':stop(run)[zone(run)]}
+function cueStyle(run,text){
+ if(!text)return '';
+ if(run.boss||!run.nativeFrame)return 'hint';
+ if(run.deathAnimation||beats(run)-run.hurtBeat<1.8)return 'hurt';
+ if(switching(run.nativeFrame)||run.nativeFrame.u.s<=-8)return 'fold';
+ if(run.pickups?.kind==='plane'||run.pickups?.kind==='heart')return 'chance';
+ return text.includes('“')?'line':'hint';
+}
 function cue(run,v){
  const f=run.nativeFrame,b=beats(run),p=run.pickups,room=run.roomFlow;
  if(!run.supported||run.state!=='play'||run.freePlay||v.native?.awaitingBossConfirmation)return '';
  if(run.deathAnimation)return '불이 꺼진다…';
  if(b-run.hurtBeat<1.8)return run.hearts===1?'마지막 기회!':'앗! 남은 기회 '+run.hearts;
  if(run.boss)return f.r.timerT>0?run.slot.instruction:'';
- if(f.r.timerT>0)return run.slot.number===3?'세 번 부딪히기 전에 300점!':run.slot.instruction;
- if(switching(f))return '길이 바뀐다!';
+ if(f.r.timerT>0)return run.slot.number===3?'빨간 이빨을 피해 300점!':run.slot.instruction;
+ if(switching(f))return run.expressRoom===room?.index+1?'두 시의 막차가 들어옵니다!':'길이 바뀐다!';
  if(f.u.s<=-8)return '곧 길이 접혀요!';
  if(!room)return '';
  const age=(run.songTime??run.time)-room.start;
+ if(p?.kind==='plane')return '종이비행기를 잡으면 막차에 타요!';
  if(p?.kind==='heart')return '딱 한 번! 하트 앞에서 점프';
- if(p?.kind==='magnet')return '자석을 잡으면 음표 둘이 따라와요';
- if(p?.magnet)return '자석 작동 중 · 남은 음표 '+p.magnet;
+ if(p?.caught==='plane'&&b-p.last<3.3)return '차표 획득! 다음 길은 두 시의 막차';
+ if(aboard(run)&&age<1.5)return '두 시의 막차 · 세 박마다 음표!';
+ if(aboard(run)&&age<4.3)return '아이  “'+stop(run)[3]+'”';
  if(run.slot.number===3&&!room.index&&age<3.3)return p?.chain?'잘했어요! 세 번 연속이면 자석':'음표 바로 앞에서 톡! 놓쳐도 괜찮아요';
- if(room.index&&age<1.45)return ['골목','물속','달빛'][zone(run)]+' · '+(f.game.pool.objects[f.game.pool.currentIndex].geometry.activeLength>32?'긴 직선':'짧은 모퉁이');
+ if(room.index===1&&age<1.6&&run.slot.number===3)return '공중에서 한 번 더 누르면 발차기!';
+ if(room.index&&age<1.45)return station(run)+' · '+(f.game.pool.objects[f.game.pool.currentIndex].geometry.activeLength>32?'긴 직선':'짧은 모퉁이');
  const line=thread(run.slot.number);
- if(line&&age>=(room.index?1.6:3.35)&&age<(room.index?4.3:5.95)){
+ // Leave space for the air mail challenge before the second reply.
+ const mailRoom=room.index===1&&run.scoreFinalization;
+ if(line&&age>=(mailRoom?4.4:room.index?1.6:3.35)&&age<(mailRoom?6.8:room.index?4.3:5.95)){
   const i=run.slot.number-line[0]+room.index;
   if(i<2)return line[1]+'  “'+line[2+i]+'”';
   if(room.index===1){
@@ -56,13 +92,19 @@ function cue(run,v){
    if(who)return who.name+'  “'+who.quote+'”';
   }
  }
- if(room.index===1&&age>4.4&&age<6.1&&run.slot.number===3)return '공중에서 한 번 더 누르면 발차기!';
+ if(room.index===2&&age>=1.6&&age<4.3)return '아이  “'+stop(run)[4]+'”';
+ if(p?.kind==='magnet')return '자석을 잡으면 음표 둘이 따라와요';
+ if(p?.magnet)return '자석 작동 중 · 남은 음표 '+p.magnet;
  return '';
 }
 function zone(run){return (route(run)+(run.mapChanges||0))%3}
 function sky(c,w,h,run,reduced){
  const n=zone(run),act=((run.mapChanges||0)+Math.floor((run.familyIndex||0)/3))%4;
  const t=beats(run),s=reduced?0:t;
+ if(run.nativeRuntime&&!run.boss&&root.MongyuStreets&&h>=200){
+  root.MongyuStreets.paint(c,w,h,run,n,s,aboard(run),reduced);
+  return;
+ }
  root.MongyuWake.sky(c,w,h,act,t,reduced,{story:Night.routes[n],route:n});
  if(n!==0){
   c.save();c.translate(w*.5,h*.55);
@@ -99,8 +141,13 @@ function pause(run,canvas,help){
  icon(c,'note',203,32,2);
  help.hidden=!run.nativeRuntime&&!run.openingCourse;
  help.textContent=run.openingCourse?'높이 뛰어 음표를 잡으면 10점 추가!':'음표 바로 앞에서 점프 · 3연속이면 자석\n마지막 기회에 하트 한 번';
+ if(run.scoreFinalization&&!run.boss&&!run.freePlay){
+  const info=aboard(run)?'막차 안에서는 세 박마다 음표가 와요.':run.expressRoom>run.mapChanges?'차표를 챙겼어요. 다음 길은 막차예요!':'비행기를 잡으면 다음 길은 막차예요.';
+  help.textContent=station(run)+' · 빨간 이빨을 피해 점프!\n'+info+'\n기회가 하나 남으면 하트가 한 번 나와요.';
+ }
 }
 const art={
+ plane:['...........www','........wwwwg.','.....wwwwwgg..','..wwwwwwggg...','wwwwwwgggg....','...wggwww.....','...gg.ww......','...g..w.......'],
  note:['.....yy','...yyyy','..yyy.y','..y...y','..y..yy','..y.yyy','.yy.yy.','yyy....','yy.....'],
  heart:['.pp..pp.','pwwppppp','pwpppppp','pppppppp','.pppppp.','..pppp..','...pp...'],
  magnet:['ww..ww','ww..ww','gg..gg','gg..gg','gg..gg','gggggg','.gggg.']
@@ -149,8 +196,9 @@ function clearance(game){
  const col=Math.max(0,Math.min(side.geometry.activeLength-1,Math.trunc(side.position/16)));
  return game.actor.height-side.geometry.columns.c[col];
 }
+function interval(run){return aboard(run)?3:4}
 function newDrop(run,b){
- return {due:Math.ceil(b)+4,chain:0,magnet:0,last:-10,kind:'note',hits:run.hits};
+ return {due:Math.ceil(b)+interval(run),chain:0,magnet:0,last:-10,kind:'note',hits:run.hits};
 }
 function tick(run){
  const f=run.nativeFrame,b=beats(run);
@@ -182,16 +230,19 @@ function tick(run){
  const canReach=!run.roomFlow||secondsLeft>(p.due-b+.32)*60/Night.routes[route(run)].bpm;
  if(run.hits>=2&&f.u.lives===1&&!run.heartOffered&&p.due-b>3.55&&canReach){
   run.heartOffered=true;p.kind='heart';p.magnet=0;
+ }else if(run.roomFlow?.index===1&&run.scoreFinalization&&!run.boss&&!run.freePlay&&
+    !run.planeOffered&&(run.songTime??run.time)-run.roomFlow.start>1&&p.chain<2&&p.kind==='note'&&p.due-b>3.26&&canReach&&f.u.lives>1){
+  run.planeOffered=true;p.kind='plane';
  }
  if(b>p.due+.32){
-  p.chain=0;p.magnet=0;p.due+=4;p.kind='note';return;
+  p.chain=0;p.magnet=0;p.due+=interval(run);p.kind='note';return;
  }
  const auto=p.magnet>0&&p.kind==='note';
  if(b<p.due-(auto?.8:.32))return;
  if([13,16,11].includes(actor.actorState))return;
  // Match the height and timing of the sprite. Ground kicks and the first
  // takeoff frame don't count, even when the button is pressed repeatedly.
- if(!auto&&(![1,2,3,4,5,6,7,8,9,12].includes(actor.actorState)||clearance(f.game)<23))return;
+ if(!auto&&(![1,2,3,4,5,6,7,8,9,10,12].includes(actor.actorState)||clearance(f.game)<23))return;
  p.chain++;p.last=b;p.caught=p.kind;
  if(auto)p.magnet--;
  if(p.kind==='heart'){
@@ -201,9 +252,12 @@ function tick(run){
   if(run.scoreFinalization&&!run.boss)f.u.score+=bonus;
   p.word=run.scoreFinalization&&!run.boss?'+'+bonus+'점':p.chain+'연속';
  }
+ if(p.kind==='plane'){
+  run.expressRoom=run.mapChanges+1;p.word='막차표!';
+ }
  if(p.kind==='magnet'){p.magnet=2;p.word='자석!'}
  p.kind=p.chain%5===2?'magnet':'note';
- run.syncFields();p.due+=4;run.events.push('perfect');
+ run.syncFields();p.due+=interval(run);run.events.push('perfect');
  finishAtGoal(run);
 }
 // A living finish at the score line uses the same pending-memory transaction
@@ -255,6 +309,6 @@ function draw(c,run,player,reduced){
  if(p.magnet)icon(c,'magnet',...dot(-22,27),2);
  c.restore();
 }
-const api={wind,cue,outro,zone,advance,sky,route,beats,pause,tick,draw,icon};
+const api={retrySeed,station,aboard,cueStyle,wind,cue,outro,zone,advance,sky,route,beats,pause,tick,draw,icon};
 root.MongyuPulse=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

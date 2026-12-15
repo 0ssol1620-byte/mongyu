@@ -58,3 +58,17 @@ test('the three arrangements share the arcade clock and are sample deterministic
  }
  assert.equal(hooks.size,3);
 });
+test('catch the plane to board the express for one room, without changing health or the music clock',()=>{
+ for(const catches of [false,true]){
+  const r=run(),f=r.nativeFrame;
+  f.u.l=1;land(r,1);r.mapChanges=1;f.u.l=0;f.u.s=100;
+  land(r,2,0);land(r,6,0);land(r,6.4,0);land(r,6.6,0);
+  assert.equal(r.pickups.kind,'plane');
+  land(r,10,catches?10:0);land(r,10.4,0);
+  assert.equal(P.aboard(r),false);assert.equal(f.u.lives,3);
+  f.u.l=1;land(r,11);f.u.l=0;r.mapChanges++;land(r,12,0);
+  assert.equal(P.aboard(r),catches);assert.equal(P.station(r),catches?'두 시의 막차':'달의 놀이터');
+  assert.equal(P.beats(r),12);assert.equal(r.pickups.due,catches?15:16);
+  r.mapChanges++;assert.equal(P.aboard(r),false);
+ }
+});

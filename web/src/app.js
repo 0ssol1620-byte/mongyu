@@ -74,6 +74,7 @@ function syncNativeSquare(force=false){
  const tracked=playing&&!v.freePlay&&v.scoreFinalization&&objective.target>0;
  const earningTutorial=playing&&run.metadata?.tutorial&&run.nativeFrame.r.frontier===2;
  const current=tracked?Math.max(0,Math.min(objective.target,objective.current)):0;
+ $('runScore').hidden=!!(globalThis.MONGYU_STAGE_HUD&&tracked);
  text('runScore',score+'점');
  text('runLives','♥'.repeat(Math.max(0,v.hearts))+'♡'.repeat(Math.max(0,run.initialLives-v.hearts)));
  if(cache.hearts!==v.hearts){$('runLives').setAttribute('aria-label','남은 기회 '+v.hearts+'번');cache.hearts=v.hearts;}
@@ -93,7 +94,12 @@ function syncNativeSquare(force=false){
   $('runGoalProgress').max=objective.target;
   $('runGoalProgress').value=current;
  }
- const cue=(globalThis.MONGYU_STAGE_HUD&&MongyuPulse.cue(run,v))||MongyuMobile.hint(v,run);text('hudCue',cue);if($('hudCue').hidden!==(!playing||!cue))$('hudCue').hidden=!playing||!cue;
+ const cue=(globalThis.MONGYU_STAGE_HUD&&MongyuPulse.cue(run,v))||MongyuMobile.hint(v,run);
+ if(globalThis.MONGYU_STAGE_HUD){
+  const style=MongyuPulse.cueStyle(run,cue);
+  if($('hudCue').dataset.kind!==style)$('hudCue').dataset.kind=style;
+ }
+ text('hudCue',cue);if($('hudCue').hidden!==(!playing||!cue))$('hudCue').hidden=!playing||!cue;
  const restorationKey=[v.state,v.qualified,v.freePlay,v.native.awaitingBossConfirmation].join('|');
  if(layoutChanged||force||cache.restorationKey!==restorationKey){restorationUI?.onRunStatus(v);cache.restorationKey=restorationKey}
  if(result&&layoutChanged){announce($('squareHeading').textContent+'. '+v.score+'점. '+$('squareSummary').textContent);$($('squareResult').dataset.primaryAction||'squareRetry').focus({preventScroll:true})}
@@ -105,7 +111,7 @@ function syncSquare(force=false){if(!activeSquareRun)return;if(activeSquareRun.n
  for(const id of ['titleScreen','r34Panel','arcadePanel','collection','resultDetails','hudMastery','flowToast','arcadeReadout','r34Readout','bridgeInvitation','primary','map','home','act','skip','next','heroExit','r34Open','arcadeRisk','replyOpen'])if($(id))$(id).hidden=true;
  $('retryPlay').disabled=!!(v.deathAnimation&&!v.deathAnimation.completed);$('pauseSheet').hidden=!paused;$('pauseStory').hidden=true;$('pauseContext').textContent=v.mode==='restoration'?(v.instruction||v.roomTitle):(v.roomIndex+1)+' / '+v.roomCount+' · '+v.roomTitle+' · '+v.score+'점';if(v.nativeRuntime&&!v.supported)$('pauseContext').textContent+='\n'+v.reason;$('resumePlay').textContent='계속 달리기';$('retryPlay').textContent='다시 달리기';
  $('squareHud').hidden=!(playing||after);$('squareHud').textContent=v.mode==='restoration'?((activeSquareRun.slot?.number||'')+' · '+v.roomTitle+'\n'+v.score+'점  '+('●'.repeat(Math.max(0,v.hearts)))+'  '+Math.round(v.progress*100)+'%'):String(v.roomIndex+1).padStart(2,'0')+' / '+String(v.roomCount).padStart(2,'0')+'   '+v.roomTitle+'\n'+v.score+'점   '+('♥'.repeat(Math.max(0,v.hearts)))+'   '+Math.round(Math.max(0,Math.min(1,v.progress))*100)+'%';
- $('hudCue').hidden=!playing||!!activeSquareRun.encounter;$('hudCue').textContent=state==='transition'?'다음 세계로':v.mode==='restoration'?(v.cue?.text||v.feedback?.text||v.instruction||'눌러서 '+(v.actionLabel||'점프')):v.time<6?'눌러서 점프':v.feedback?.text||'';if(typeof MongyuMobile!=='undefined'){$('squareHud').textContent=v.opening?(v.opening.practice?'연습 · ':'')+v.opening.section+'  ·  빛 '+v.opening.passed+' / '+v.opening.total:MongyuMobile.hud(v);const cue=MongyuMobile.hint(v,activeSquareRun);$('hudCue').dataset.waiting=String(!!activeSquareRun.waiting);$('hudCue').textContent=cue;$('hudCue').hidden=!playing||!cue;}$('hudCue').style.width='';$('hudCue').style.maxWidth='calc(100% - 32px)';$('hudCue').style.right='16px';$('hudCue').style.fontSize='13px';
+ $('hudCue').hidden=!playing||!!activeSquareRun.encounter;$('hudCue').textContent=state==='transition'?'다음 세계로':v.mode==='restoration'?(v.cue?.text||v.feedback?.text||v.instruction||'눌러서 '+(v.actionLabel||'점프')):v.time<6?'눌러서 점프':v.feedback?.text||'';if(typeof MongyuMobile!=='undefined'){$('squareHud').textContent=v.opening?(v.opening.practice?'연습 · ':'')+v.opening.section+'  ·  빛 '+v.opening.passed+' / '+v.opening.total:MongyuMobile.hud(v);const cue=MongyuMobile.hint(v,activeSquareRun);$('hudCue').dataset.kind='lesson';$('hudCue').dataset.waiting=String(!!activeSquareRun.waiting);$('hudCue').textContent=cue;$('hudCue').hidden=!playing||!cue;}$('hudCue').style.width='';$('hudCue').style.maxWidth='calc(100% - 32px)';$('hudCue').style.right='16px';$('hudCue').style.fontSize='13px';
  $('pause').hidden=!playing;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','일시정지 · 메뉴');$('options').hidden=!dialog;$('squareResult').hidden=!result;
  if(result){$('squareHeading').textContent=state==='clear'?'꿈을 뚫었다':'꿈이 접혔다';$('squareSummary').textContent=v.score+'점 · 완주 최고 '+v.best+'점\n'+(v.roomIndex+1)+' / '+v.roomCount+' 세계 · '+Math.round(v.progress*100)+'%\n'+(v.result?.reason||'')+(!squareStorageOK?'\n이번 실행에만 기록됩니다.':'');$('squareRetry').hidden=state==='clear';$('squareRestart').textContent=state==='clear'?'처음부터 다시':'새 꿈 시작';}
  restorationUI?.onRunStatus(v);canvas.inert=!!(paused||result||after||v.deathAnimation&&!v.deathAnimation.completed);canvas.tabIndex=dialog||paused||result||after?-1:0;canvas.setAttribute('aria-hidden',String(!!(paused||result||after)));canvas.setAttribute('aria-label',v.roomTitle+(v.native?.awaitingBossConfirmation?'. '+v.instruction:activeSquareRun.encounter?'. '+v.instruction:v.boss?.ruleId==='contact-return'?'. 화면, Space, Enter를 눌러 가까운 흰 사각을 쳐내거나 검은 사각을 뛰어넘으세요.':v.boss?.ruleId==='leg-sweep'?'. 낮은 발은 화면, Space, Enter를 눌러 점프하고 높은 발은 바닥에서 기다려 피하세요.':'. 화면, Space, Enter를 눌러 점프. 모서리에서는 자동으로 회전합니다.'));
@@ -430,7 +436,7 @@ function syncRunSettings(){
  const ready=dialog==='settings'&&run.state==='pause'&&(run.time>0||run.slot?.rule.type==='setting'&&Number.isInteger(run.options.frontier))&&!document.hidden;
  $('restorationRunSpeed').textContent='속도 · '+({default:'기본',slow:'느리게',fast:'빠르게'}[run.settings.speed]);$('restorationRunSpeed').disabled=!ready;
  $('restorationRunVibration').textContent='시각 진동 · '+(run.settings.vibration?'켜짐':'꺼짐');$('restorationRunVibration').setAttribute('aria-pressed',String(run.settings.vibration));$('restorationRunVibration').disabled=!ready;
- $('restorationRunSettingNotice').textContent=run.settingCredit?'설정 변경을 기록했습니다. 설정을 닫고 돌아가면 결과를 확인할 수 있습니다.':ready?'이 달리기에 적용됩니다. 설정을 바꾸고 돌아가세요.':'달리기를 시작한 뒤 설정을 바꾸세요.';
+ $('restorationRunSettingNotice').textContent=run.settingCredit?'설정 변경을 기록했습니다. 설정을 닫고 돌아가면 결과를 확인할 수 있습니다.':ready?'속도와 진동은 이번 판에 적용돼요.':'달리기를 시작한 뒤 설정을 바꾸세요.';
 }
 function changeRunSetting(name,value,event){
  const run=activeRestorationSettings();if(!run||dialog!=='settings'||run.state!=='pause'||document.hidden)return false;
@@ -644,7 +650,13 @@ function sync(){
  $('home').hidden=!collectionOpen&&!((originActive()||originLearning)&&s!=='title');$('map').hidden=collectionOpen||tut||originActive()&&s!=='title'||!!hero?.active&&!result;$('map').textContent=s==='title'?'100개의 다른 꿈':hero?.active&&result?'캠페인 시작':'꿈 지도';$('skip').hidden=collectionOpen||!tut||s==='title';
  const next=nextUnlocked();$('next').hidden=collectionOpen||s!=='clear'||!next||game.mode==='freeplay';$('next').textContent=next?'다음 꿈':'다음 꿈';if(originActive()){ $('next').hidden=collectionOpen||!result||!(s==='clear'||game.mode==='origin-route'&&(originProgress.finaleUnlocked||originProgress.checkpoint>originStart));$('next').textContent=s==='clear'?'처음부터':originProgress.finaleUnlocked?'마지막 방으로':'다음 구간에서';}
  canvas.tabIndex=dialog||collectionOpen?-1:0;canvas.setAttribute('aria-hidden',String(collectionOpen));canvas.setAttribute('aria-label',s==='title'?'몽유. 터치 또는 Enter로 시작':s==='play'?(tut?'안전 연습. 안내에 따라 화면을 눌러 점프':(game.level?.name||'달리는 중')+'. '+controls().cue+' 화면·Space·Enter를 사용합니다.'):s==='pause'?'일시정지':originActive()?'결과. 다시 달리거나 처음 화면으로 돌아갈 수 있습니다.':'결과. 다시 도전하거나 꿈 지도를 여세요');
- if($('dreamIntensity')){$('dreamIntensity').textContent='꿈의 강도 · '+({calm:'고요',balanced:'균형',intense:'강렬'}[settings.dreamIntensity]);$('dreamIntensity').setAttribute('aria-label','꿈의 강도 '+({calm:'고요',balanced:'균형',intense:'강렬'}[settings.dreamIntensity])+'; 눌러 변경');}
+ if(globalThis.MONGYU_STAGE_HUD&&$('dreamIntensity')){
+  const field=settings.reduced?'중앙':({calm:'중앙',balanced:'앞 보기',intense:'멀리 보기'}[settings.dreamIntensity]);
+  $('dreamIntensity').textContent='시야 · '+field;
+  $('dreamIntensity').setAttribute('aria-label','카메라 시야 '+field+(settings.reduced?' · 움직임 줄임 사용 중':' · 눌러 변경'));
+  $('dreamIntensity').disabled=settings.reduced;
+  $('dreamIntensity').removeAttribute('aria-pressed');
+ }else if($('dreamIntensity')){$('dreamIntensity').textContent='꿈의 강도 · '+({calm:'고요',balanced:'균형',intense:'강렬'}[settings.dreamIntensity]);$('dreamIntensity').setAttribute('aria-label','꿈의 강도 '+({calm:'고요',balanced:'균형',intense:'강렬'}[settings.dreamIntensity])+'; 눌러 변경');}
  syncRunSettings();$('mute').textContent=isSoundTrial()?(restorationTrial.soundSuppressed?'체험 소리 켜기':'체험 소리 끄기'):settings.mute?'소리 꺼짐':'소리 켜짐';if($('trialAudioNotice')){$('trialAudioNotice').hidden=!isSoundTrial();$('trialAudioNotice').textContent='이번 체험은 음악 40%, 효과음 45%로 재생합니다. 체험을 끝내면 기존 소리 설정으로 돌아갑니다.'}$('motion').textContent=settings.reduced?'움직임 줄임':'움직임 기본';$('mute').setAttribute('aria-pressed',String(isSoundTrial()?restorationTrial.soundSuppressed:settings.mute));$('motion').setAttribute('aria-pressed',String(settings.reduced));
  $('tutorialState').textContent=settings.tutorialStatus==='complete'?'첫 연습 완료':settings.tutorialStatus==='skipped'?'연습을 건너뛰었습니다':settings.tutorialStatus==='learning'?'연습 지점이 저장됩니다':'100개의 꿈에서는 안전 연습부터 시작합니다';
  const status=campaignView().summary;$('topLabel').textContent=originLearning?'사각의 꿈 · 첫 점프':originActive()&&s!=='title'?'사각의 꿈 · '+(game.mode==='origin-finale'?'마지막 방':game.originStatus?.()?.chapterName||'달리는 중'):hero?.active?'짧은 꿈 · '+(hero.index+1)+'/3 · 기록 없음':'몽유 · 사각의 꿈'+(s==='title'?'':' · '+status.completed+'/100');storageMessage();syncArcade();syncR34();syncImmersive(true);retireLegacySurfaces();
