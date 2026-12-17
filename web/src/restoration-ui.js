@@ -165,7 +165,7 @@ function mount(host){
   const config=options.config||configFor(selected),intro=INTRO[selected.number];
   launchAfterOpening=options.playAfterStory===true&&selected.number===1;
   if(launchAfterOpening&&openingEnabled&&!save.collected.includes(selected.id)){
-   scene={kind:'opening',pages:[dreamEdition?'꿈에서 나를 잃어버렸다.\n거울엔 그림자뿐. 빛이 벽 너머로 도망갔다.\n“두 시야. 오늘도 안 와?”':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
+   scene={kind:'opening',pages:[dreamEdition?'꿈에서 내 얼굴이 사라졌다.\n거울 속 빛이 벽 너머로 달아났다.\n“두 시에 마지막 공연이야. 오늘은 올 거지?”':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
   }
   const sequence=G?.getSequence(selected);
   if(sequence){scene={kind:sequence.kind,graph:G.createState(selected),sequence,index:0,pages:sequence.steps,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true}
@@ -223,7 +223,21 @@ function mount(host){
    c.lineWidth=11;c.strokeStyle='#171124';c.stroke();c.lineWidth=2;c.strokeStyle='#d899c2';c.stroke();
    c.save();c.translate(530,baseline-111);c.rotate(Math.PI/4);c.strokeStyle='#ffdeac';c.strokeRect(-12,-12,24,24);c.fillStyle='#f9ac88';c.fillRect(-6,-6,12,12);c.restore();
   }else if(root.MongyuMobile){c.strokeStyle='#dcc6a666';c.lineWidth=1.5;c.beginPath();c.ellipse(360,baseline+8,300,10,0,0,Math.PI*2);c.stroke()}else{c.fillStyle='#f6f3e9';for(let x=45;x<680;x+=18)c.fillRect(x,baseline+7,14,6);}
-  if(stageHud&&root.MongyuNightCast){
+  if(stageHud&&[24,34,96,100].includes(slot.number)&&!(slot.number===100&&scene.index>=33)){
+   // Sol's one-seat theatre returns when the two shadows overlap.
+   const closed=slot.number===96||slot.number===100&&scene.index<22;
+   const y=Math.max(5,baseline-bodyHeight*1.08),h=baseline-y;
+   const w=closed?146:388;
+   c.fillStyle='#f0bb92';c.fillRect(92,y,536,3);
+   c.fillStyle='#edc5bb';c.fillRect(360-w/2,y+4,w,h);
+   c.fillStyle='#ac647f';
+   for(const edge of [-1,1]){
+    const x=360+edge*(w/2-16);
+    c.fillRect(x,y+4,6,h);c.fillRect(x-4,y-4,10,20);
+   }
+   c.fillStyle='#ffdf7c';c.fillRect(360-w/2,y+h-11,w,5);
+  }
+  if(stageHud&&root.MongyuNightCast&&slot.number!==100){
    const guests=root.MongyuNightCast.rooms[slot.number-1];
    const size=short?80:112;
    root.MongyuNightCast.visit(c,slot.number,guests.length===2?105:72,baseline,size,scene.elapsed,reduced);
@@ -239,8 +253,12 @@ function mount(host){
     c.save();c.translate(540-together*180,baseline);c.scale(-1,1);c.globalAlpha=1-together*.8;
     root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:bodyHeight*.61,pose:'stand',child:true,grin:true},{poseTime:scene.elapsed},false);c.restore();
    }
+   if(scene.index>=29&&scene.index<=32){
+    root.MongyuMobile.sprite(c,{x:124,y:baseline,bodyHeight:bodyHeight*.75,pose:'stand'},{poseTime:scene.elapsed},!!reduced,'elder-alone');
+    root.MongyuMobile.dog(c,{x:570,y:baseline,bodyHeight:bodyHeight*.44,pose:'stand',sock:false},{poseTime:scene.elapsed},!!reduced);
+   }
    if(scene.index>=39)root.MongyuMobile.dog(c,{x:520,y:baseline,bodyHeight:bodyHeight*.42,pose:'stand'},{poseTime:scene.elapsed},!!reduced);
-   canvas.setAttribute('aria-label',scene.index>=39?'활짝 웃는 길과 솔':'두 그림자가 포개지고 길이 활짝 웃는다.');
+   canvas.setAttribute('aria-label',scene.index>=39?'활짝 웃는 길과 솔':scene.index>=29&&scene.index<=32?'수건 무대 앞에서 솔과 담 할머니가 박수를 친다.':'두 그림자가 포개지고 길이 활짝 웃는다.');
   }
   const ride=stageHud&&scene.graph&&slot.number===47&&scene.index>=2;
   const laugh=stageHud&&slot.number===100&&[4,25,26,27].includes(scene.index);
@@ -448,7 +466,7 @@ function mount(host){
    const resident=root.MongyuNightCast?.rooms[activeSlot.number-1]?.[0];
    const reply=qualified&&stageHud&&!isFree&&(root.MongyuPulse?.outro(activeSlot.number)||root.MongyuKeepers?.bySlot[activeSlot.number]?.reply||(!detail&&resident&&resident.name+'  “'+resident.quote+'”'));
    const trip=host.activeRun(),rode=trip?.expressRoom!==undefined&&trip.mapChanges>=trip.expressRoom;
-   const back=stageHud&&rode?'막차표 뒷면에 도장이 두 개 찍혔다.':'';
+   const back=stageHud&&rode?'막차표를 펴니 아이가 보낸 초대장이었다.':'';
    const tip=stageHud&&!qualified&&currentGoal&&!goal?
     (trip?.hits>=3?'빨간 이빨 앞에서 톡! 음표는 놓쳐도 괜찮아요.':''):null;
    text('squareSummary',[goal||reason,back,reply||tip||(goal?'':detail),!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));

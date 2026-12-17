@@ -395,8 +395,8 @@ function draw(c,run,opts){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(c,actor.x+Math.cos(a)*(12+age*22),actor.y+Math.sin(a)*(12+age*22),1.6,1.6,'#ffeca5')}
  }
  c.restore();
- const line=run.waiting?['저 빛, 내 목소리야!','솔아, 양말 놔!','할머니, 꽉 잡아요!'][run.index/2]:live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
-  ?['누가 날 불렀어.','솔아! 그 양말은…','어릴 때 내 거잖아.','할머니가 왜 여기서…','등에 미터기 없어요!','두 시에 보자고?'][run.index-1]
+ const line=run.waiting?['방금 누가 불렀지?','솔아, 양말 놔!','할머니, 꽉 잡아요!'][run.index/2]:live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
+  ?['마지막 공연이라니?','솔아! 그 양말은…','양말에 눈이 달렸어!','할머니가 왜 여기서…','무임승차예요!','알람 속에 쪽지가?'][run.index-1]
   :dialogue(run);
  if(!line)return null;
  const head=offset(foot,run.height+44);

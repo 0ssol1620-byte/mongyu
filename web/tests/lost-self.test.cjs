@@ -32,3 +32,18 @@ test('prop grids fit their palette and use integral device pixels on all four wa
   for(let i=0;i<grids.length;i++)wake.pixel(c,i,5.37,11.7,32,'#fff');
  }
 });
+test('the pocket remembers the last completed revelation, even on a previous save',()=>{
+ for(let n=0;n<84;n++)assert.doesNotMatch(pocket.recap(n),/어린 나/);
+ assert.match(pocket.recap(84),/어린 나/);
+ assert.match(pocket.recap(99),/기다릴 차례/);
+ assert.match(pocket.recap(100),/다음 일요일/s);
+ assert.doesNotMatch(pocket.unlocked(69).at(-1).note,/썼다/);
+});
+test('the last performance resolves the front row, applause and two occupied hands',()=>{
+ const scene=n=>G.getSequence(n).steps.map(step=>step.text).join(' ');
+ assert.doesNotMatch(scene(22),/이름까지 까먹/);
+ assert.match(scene(22),/맨 앞줄/);
+ assert.match(scene(24),/딱, 따닥/);
+ assert.match(scene(62),/박수를 못 쳐/);
+ assert.match(scene(100),/박수.*한 짝.*솔과 할머니.*딱, 따닥.*다음 일요일/s);
+});

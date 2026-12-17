@@ -6,15 +6,43 @@ const entries=[
  {at:0,name:'빈 이름표',hint:'꿈속으로',note:'내 이름은 길. 나머지는 다 지워졌다.\n사진에도 그림자만 남았다.',art:[
   '...............','......KKK......','.....KGGGK.....','.....KG.KG.....','..KKKKKGKKKKK..','.KWWWWWWWWWWWK.','.KWRRRRRRRRRWK.','.KWWWWWWWWWWWK.','.KWKKKWWKKKKWK.','.KWKKKWWWWWWWK.','.KWKKKWWKKKWWK.','.KWWWWWWWWWWWK.','..KKKKKKKKKKK..','...............','...............']},
  {at:2,name:'알람 속 쪽지',hint:'첫 달리기를 마치고 알람을 열어 보자.',note:'「일요일 두 시에 꼭 놀아 주기.」\n내 글씨다. 누구랑 한 약속일까?',icon:0},
- {at:22,name:'솔이 물어 온 양말',hint:'양말 한 짝을 물고 간 솔을 찾아보자.',note:'난 양말로 인형극을 하던 애였다.\n관객 하나. 매번 기립 박수. 꼬리로.',art:[
+ {at:22,name:'솔이 물어 온 양말',hint:'양말 한 짝을 물고 간 솔을 찾아보자.',note:'발뒤꿈치에 단추 두 개. 눈이었구나.\n솔이 맨 앞줄에 앉아 꼬리를 든다.',art:[
   '....KKKKKKK....','....KRRRRRK....','....KWWWWWK....','....KRRRRRK....','....KWWWWWK....','....KWWWWWK....','....KWWWWWK....','....KWWWWWRK...','...KWWWWWRRK...','..KWWWWWWRRK...','.KRRWWWWWWK....','.KRRRWWWKK.....','.KRRRWKK.......','..KKKK.........','...............']},
  {at:47,name:'담 할머니의 귤',hint:'세탁소에서 담 할머니를 만나자.',note:'어릴 적 날 업으셨던 그 등에서\n늘 겨울 냄새가 났다. 귤 두 개와 비누.',art:[
   '...............','.........KKKK..','.......KKGGGK..','......KKGGKK...','....KKKKKKK....','..KKYYYYYYYKK..','.KYYWWYYYYYYYK.','.KYWYYYYYYYYYK.','KYYYYYYYYYYYYRK','KYYYYYYYYYYYYRK','KYYYYYYYYYYYRRK','.KYYYYYYYYYRRK.','.KKYYYYYYRRRKK.','...KKRRRRRKK...','.....KKKKK.....']},
- {at:69,name:'여울의 차표',hint:'막차를 타고 여울을 만나자.',note:'종점이 빈칸이다. 거기다 삐뚤빼뚤\n‘내가 가고 싶은 데’라고 썼다.',art:[
+ {at:69,name:'여울의 차표',hint:'막차를 타고 여울을 만나자.',note:'종점이 비어 있으면 내릴 수 없다.\n여울이 먼저 쓰는 쪽이 이긴댔다.',art:[
   '...............','...............','...............','.KKKKKKKKKKKKK.','KGGGGGGGGKWGGGK','KGWWWWGGGGWGWGK','KGWGGGGGGKWGGGK','.KGGGGGGGGWGWK.','KGWWWWWWGKWGGGK','KGGGGGGGGGWGWGK','KGGGGGGGGKWGGGK','.KKKKKKKKKKKKK.','...............','...............','...............']},
  {at:100,name:'일요일 두 시',hint:'마지막 모퉁이에서 기다리는 애를 찾아가자.',note:'나랑 한 약속은 자꾸 미뤄도 되는 줄 알았다.\n오늘은 내가 먼저 나와 기다렸다.',art:[
   '...............','...............','..KKKK...KKKK..','.KRRRRK.KRRRRK.','KRWWRRRKRRRRRRK','KRWRRRRRRRRRRRK','KRRRRRRRRRRRRRK','.KRRRRRRRRRRRK.','..KRRRRRRRRRK..','...KRRRRRRRK...','....KRRRRRK....','.....KRRRK.....','......KRK......','.......K.......','...............']}
 ];
+// Use only the last completed scene. Entering or replaying a scene cannot
+// move the bookmark, and old saves need no extra fields.
+const bookmarks=[
+ [0,'꿈속에서 내 얼굴을 찾아보자.'],
+ [1,'두 시에 마지막 공연이 열린다. 목소리를 따라가자.'],
+ [2,'약속을 적은 건 나다. 작은 손도장의 주인을 찾아보자.'],
+ [5,'분실물 센터에 내가 먼저 와 있다니. 저 알람에 뭐가 들었지?'],
+ [13,'미룬 약속은 길이 된다. 달려서 접힌 기억을 펴 보자.'],
+ [16,'세탁소 앞 양말극장이 문을 닫는다. 양말을 물고 간 솔을 따라가자.'],
+ [22,'솔은 내 맨 앞줄 손님이었다. 이 양말에 손을 넣어 볼까?'],
+ [34,'커서도 매주 공연하겠다고 약속했다. 그때 신던 신발은 어디 있지?'],
+ [39,'작은 신발 속에서 평생 입장권을 찾았다. 담 할머니는 극장을 기억하실까?'],
+ [47,'극장을 접겠다는 건 그 꼬마다. 공연이 끝나기 전에 만나야 한다.'],
+ [52,'막차에 탔다. 맨 뒷자리에서 전화가 울린다.'],
+ [55,'열일곱 번이나 전화를 건 사람은 ‘나중에’. 남긴 말을 들어 보자.'],
+ [62,'두 손에 양말을 낀 애가 혼자 공연하고 있다. 막차는 어디에 서지?'],
+ [69,'빈 차표로는 내릴 수 없다. 여울과 먼저 목적지를 쓰는 내기를 했다.'],
+ [80,'쓸데없는 짓도 참 재밌네. 차창에 그린 얼굴에 뭐가 빠졌더라?'],
+ [84,'나를 기다리던 건 어린 나였다. 이번엔 어떤 대답을 해 줄까?'],
+ [87,'여울은 풀빵집에 내린다. 내 차표엔 어디를 적을까?'],
+ [92,'세탁소 앞 빨간 우산 아래, 내 작은 신발이 보인다.'],
+ [96,'아이가 한 발 물러났다. 이번엔 내가 기다릴 차례다.'],
+ [100,'다음 일요일 두 시에도 공연합니다. 맨 앞줄은 솔과 담 할머니 자리.']
+];
+function recap(count){
+ for(let i=bookmarks.length-1;i>=0;i--)if(count>=bookmarks[i][0])return bookmarks[i][1];
+ return bookmarks[0][1];
+}
 function unlocked(n){return entries.filter(item=>item.at<=n)}
 function draw(c,item,x,y,size){
  const entry=entries[item];
@@ -54,7 +82,7 @@ function mount(host){
    button.setAttribute('aria-label',locked?entries[i].hint:entries[i].name);
   });
   $('wardrobeStatus').textContent=owned[selected].note;
-  $('pocketHint').textContent=entries[owned.length]?.hint||'이제 내 이름표에 얼굴이 있다.';
+  $('pocketHint').textContent=recap(count());
  }
  $('wardrobeClose').onclick=host.close;
  $('shopOpen').onclick=e=>{
@@ -62,7 +90,7 @@ function mount(host){
  };
  return {render,view:()=>({collected:count(),items:unlocked(count()).map(e=>e.name)})};
 }
-const api={mount,entries,draw,unlocked,progress:()=>count()};
+const api={mount,recap,entries,draw,unlocked,progress:()=>count()};
 root.MongyuKeepsakes=api;
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
