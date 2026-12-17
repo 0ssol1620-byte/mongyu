@@ -86,10 +86,13 @@ function gait(time=0,q={},reduced=false){
  const idle=!!q.pose||reduced&&!Number.isFinite(q.strideDistance),wall=q.nativeState===12,height=Math.max(0,q.height||0),air=!!q.climbing||height>.05||wall,airMix=wall||q.climbing?1:ease(height/6),phase=idle?0:Number.isFinite(q.strideDistance)?q.strideDistance/42:time*2.4,local=((phase%1)+1)%1,step=local%.5;
  const x=9.45-42*Math.min(step,.45),flight=step>.45?.7*Math.sin(Math.PI*(step-.45)/.05):0,runPelvis=1.12+Math.sqrt(21.2**2-x*x)+flight,turn=(!air&&q.turning)?Math.sin(Math.PI*(q.turnProgress||0)):0;
  const relaxed=idle&&dreamEdition,breath=relaxed&&!reduced?Math.sin(time*2.55):0,look=relaxed&&!reduced?Math.sin(time*1.7):0;
- const standingHeight=stageEdition?22.65:22.25;
+ const gil=stageEdition&&!q.companion&&!q.child;
+ const planted=gil&&q.pose==='stand';
+ const standingHeight=planted?21.35:stageEdition?22.65:22.25;
  const pelvis=(idle?(relaxed?standingHeight+breath*.16:22.3):(runPelvis+(21.5-runPelvis)*airMix)*(1-turn)+21.5*turn)-(q.carrier?1:0),bob=idle?breath*.56:(21.1-runPelvis)*.6*(1-airMix)-.15*airMix,hip=[idle?look*.31:-.65,-pelvis],shoulder=[q.carrier?5:relaxed?1+look*.43:3,(q.carrier?-30.5:-31.5)+bob];
  const samples=[0,.5].map(offset=>runFoot(((phase+offset)%1+1)%1));
  const feet=samples.map((sample,i)=>{
+  if(planted)return [i?6.6:-6.6,-1];
   if(idle)return [i?(stageEdition?3.6:3):-3,-1];
   if(wall){const u=clamp((q.poseFrame??q.nativeFrame??0)/6,0,1);return i?[7+5*Math.sin(u*Math.PI),-8-6*Math.sin(u*Math.PI)]:[-9+5*u,-3-7*Math.sin(u*Math.PI)]}
   if(q.climbing)return i?[9,-16]:[-7,-3];
@@ -99,7 +102,22 @@ function gait(time=0,q={},reduced=false){
  const legs=feet.map(foot=>!air&&!q.pose&&q.nativeState===0?plantedLeg(hip,foot,q):legPose(hip,foot));
  const footAngles=samples.map((sample,i)=>idle||wall||q.climbing||q.turning||(!air&&Math.hypot(legs[i][2][0]-feet[i][0],legs[i][2][1]-feet[i][1])>1)?0:sample.angle*(1-airMix));
  const u=clamp(q.jumpProgress??.5,0,1),reach=Math.sin(Math.PI*u),fall=ease((u-.55)/.45),hands=relaxed&&q.pose==='stand'?[[-3+look*.65,-18],[8-look*.58,-19]]:q.pose?[[-10,q.pose==='raise-arms'?-46:-25],[14,q.pose==='raise-arms'?-46:-25]]:idle?[[-4,-21],[7,-22]]:q.nativeState===11?[[-17,-34],[18,-34]]:wall?[[-9,-38],[12,-43]]:q.climbing?[[-7,-45],[13,-43]]:[[-10+3*reach,-29-8*reach+6*fall],[12+3*reach,-33-7*reach+10*fall]];
- const running=[0,1].map(i=>{const swing=Math.cos(phase*TAU+i*Math.PI),angle=-.88*swing,flex=1.15-.65*swing,elbow=[shoulder[0]+8.5*Math.sin(angle),shoulder[1]+8.5*Math.cos(angle)],wrist=[elbow[0]+7.5*Math.sin(angle+flex),elbow[1]+7.5*Math.cos(angle+flex)];return [shoulder,elbow,wrist]}),posed=hands.map(hand=>{const dx=hand[0]-shoulder[0],dy=hand[1]-shoulder[1],k=Math.min(1,15.99/(Math.hypot(dx,dy)||1)),wrist=[shoulder[0]+dx*k,shoulder[1]+dy*k];return [shoulder,joint(shoulder,wrist,8.5,7.5,wrist[0]<shoulder[0]?-1:1),wrist]});
+ // A triumphant reach, then a scramble for balance on the way down.
+ if(stageEdition&&air&&!idle&&!wall&&!q.climbing&&q.nativeState!==11){
+  hands[0]=[-12+3*reach-3*fall,-25-17*reach+7*fall];
+  hands[1]=[21+2*fall,-31-14*reach+10*fall];
+ }
+ if(planted){
+  hands[0]=[-9+look*.45,-17];hands[1]=[10-look*.45,-17.5];
+ }
+ const running=[0,1].map(i=>{const swing=Math.cos(phase*TAU+i*Math.PI),angle=-(gil?1.15:.88)*swing,flex=gil ? .92-.48*swing:1.15-.65*swing,elbow=[shoulder[0]+8.5*Math.sin(angle),shoulder[1]+8.5*Math.cos(angle)],wrist=[elbow[0]+7.5*Math.sin(angle+flex),elbow[1]+7.5*Math.cos(angle+flex)];return [shoulder,elbow,wrist]});
+ const posed=hands.map((hand,i)=>{
+  const span=planted?5:0;
+  const root=[shoulder[0]+(i?span:-span),shoulder[1]];
+  const dx=hand[0]-root[0],dy=hand[1]-root[1],k=Math.min(1,15.99/(Math.hypot(dx,dy)||1));
+  const wrist=[root[0]+dx*k,root[1]+dy*k];
+  return [root,joint(root,wrist,8.5,7.5,(dx<0?-1:1)*(span?-1:1)),wrist];
+ });
  const arms=idle||wall||q.climbing||q.nativeState===11?posed:air?running.map((a,i)=>blendArm(a,posed[i],airMix)):running;
  return {hip,shoulder,legs,arms,air,bob,footAngles,look};
 }
@@ -154,41 +172,125 @@ function lanternWalker(c,q,pose,style,ink,t,reduced){
  oval(c,4.7,-2.9,.79,blink?.27:.84,trim);
  c.restore();
 }
-function prismWalker(c,q,pose,style,ink,t,reduced){
- const {hip,shoulder,legs,arms,bob,footAngles,look}=pose;
- const accent=style.detail==='plain'?'#ffb889':style.accent;
- const shaded=ink==='#18121d'?'#65506b':'#af97b6';
- const shadow=ink==='#18121d'?'#f1caaf':'#301e3c';
- const [sx,sy]=shoulder,[hx,hy]=hip;
- const headX=sx+look*.68,headY=sy-2.5;
- paintLeg(c,legs[0],[1.45,1.27,.83,.83,.49],shaded,footAngles[0]);
- paintLeg(c,legs[1],[1.74,1.44,.97,.95,.49],ink,footAngles[1]);
- contour(c,limbContour(arms[0],[1.20,1.05,.76,.69,.44]),shaded);
- const flutter=reduced?0:Math.sin(q.pose?t*2.3:(q.strideDistance??t*70)*.13)*.9;
- const tail=sx-(q.pose?7:10);
- angular(c,[[sx-2,sy-1],[tail,sy+1-flutter],[tail-4,sy+4+flutter],[tail+2,sy+5],[sx,sy+2]],accent);
- // A short asymmetric coat joins the shoulders and hips in one continuous outline.
- c.beginPath();c.moveTo(sx+1.6,sy-2);c.quadraticCurveTo(sx+5,sy-.5,sx+3.8,sy+3);
- c.lineTo(hx+3.6,hy+2);c.lineTo(hx-3.7,hy+2.7);c.lineTo(hx-5.4,hy+.8);
- c.quadraticCurveTo(sx-3.5,sy+4,sx-4.1,sy+1);c.quadraticCurveTo(sx-3.5,sy-1.9,sx+1.6,sy-2);
- c.fillStyle=ink;c.fill();
- line(c,[[sx-1.8,sy+.2],[hx+.6,hy-1.1]],shaded,.78);
- contour(c,limbContour(arms[1],[1.28,1.13,.82,.73,.56]),ink);
- const wrist=arms[1][2];
- line(c,[[wrist[0]-.48,wrist[1]+.16],[wrist[0]+.44,wrist[1]-.26]],accent,.8);
- c.save();c.translate(headX,headY+bob*.13);c.rotate(look*.075);
- // Faceted porcelain mask with a single lit slit.
- angular(c,[[-4.7,-3.5],[-3.2,-8],[-.7,-10],[4.6,-8.4],[7.1,-4.6],[6,-1.8],[2.35,.45],[-2.4,-.2]],ink);
- angular(c,[[.75,-7.1],[4.6,-6.5],[6.44,-4.45],[4.85,-2.8],[1.8,-3.72]],shadow);
- const blink=q.pose&&!reduced&&t%4.3>4.16;
- if(!blink)line(c,[[3.5,-5.25],[5.15,-4.74]],accent,.84);
+// Stroke the entire figure before filling any part so the rim never divides a joint.
+function silhouette(c,q,pose,style,t,reduced,character){
+ const {hip,shoulder,legs,arms,footAngles,look}=pose;
+ const gil=['walker','elder','dog'].includes(character)&&!q.child;
+ const [x,y]=shoulder,[hx,hy]=hip,head=x+look*.65+(gil?(q.pose ? .7 : 2.1):0);
+ const rim=style.id==='moon'?'#ffe6ab':style.body;
+ const shapes=[];
+ function shape(points,sharp=false){
+  const p=new Path2D();
+  if(sharp){p.moveTo(...points[0]);for(let i=1;i<points.length;i++)p.lineTo(...points[i]);p.closePath()}
+  else contourPath(p,points);
+  shapes.push(p);
+ }
+ for(let i=0;i<2;i++){
+  shape(limbContour(legs[i],gil?[2.2,1.85,1.25,1.18,.94]:[1.9,1.6,1.25,1.13,.87]));
+  shape(footPoints(legs[i][2],footAngles[i]));
+  shape(limbContour(arms[i],gil?[2.35,1.85,1.25,1.48,1.3]:[1.85,1.45,1.15,1.36,1.55]));
+  const [wx,wy]=arms[i][2];
+  disc(wx,wy,gil?2.15:1.8);
+  disc(wx+.97,wy-1.12,1.02);
+ }
+ function disc(cx,cy,r){const p=new Path2D();p.arc(cx,cy,r,0,TAU);shapes.push(p)}
+ // Gil and the child share one unruly curl. The nose points along the track.
+ const flick=reduced?0:pose.air?1.4:Math.sin((q.strideDistance??t*9)*.25)*.56;
+ if(gil){
+  shape([[x-4.8,y-2],[x+4.5,y-2],[x+5.8,y+2],[hx+3,hy-2],[hx+4,hy+2],[hx-3.6,hy+2],[x-5.8,y+2]]);
+  shape([[-4,-1],[-6,-6],[-5,-11],[0,-13],[5,-11],[5.65,-7],[7.05+(q.laugh&&!reduced?.8*Math.sin(18*t):0),-6.25],[5.6,-5.2],[5,-2],[1,-1.5],[0,2]].map(([u,v])=>[head+u,y+v]));
+ }else{
+  shape([[x-4,y-2],[x+4.7,y-2],[x+5,y+4],[hx+3.3,hy+2],[hx-3.5,hy+2],[x-5,y+4]]);
+  disc(head+1,y-6,6.7);
+ }
+ if(gil||q.child){
+  shape([[-5,-7],[-8,-9+flick],[-5,-9],[-8,-12.5+flick],[-2,-11.5],[-4,-15+flick],[1,-13.5],[4,-10],[2,-8]].map(([u,v])=>[head+u,y+v]),true);
+ }
+ if(character==='woman'){
+  shape([[x-2,y-11],[x-8,y-11],[x-9,y-3],[x-13,y+flick],[x-7,y+1],[x-4,y-4]]);
+  shape([[x-6,y-9],[x-8,y-14],[x+6,y-15],[x+7,y-11],[x+11,y-9]],true);
+  shape([[x-4,y+5],[x+4,y+5],[hx+6,hy+4],[hx-6,hy+4]],true);
+ }
+ if(character==='grandma'){
+  for(let i=0;i<5;i++)disc(head-5+i*2.4,y-9-Math.sin(i*Math.PI/4)*3,2.75);
+  shape([[x-5,y-1],[x+4,y-1],[hx+6,hy+6],[hx-8,hy+6],[x-7,y+2]]);
+ }
+ c.lineJoin='round';c.lineWidth=1.5;c.strokeStyle=rim;
+ for(const p of shapes)c.stroke(p);
+ c.fillStyle='#050509';
+ for(const p of shapes)c.fill(p);
+ // The missing tooth only shows when Gil forgets to look serious.
+ const blink=!reduced&&t%3.7>3.58;
+ const leap=pose.air&&!q.climbing&&q.nativeState!==12;
+ const gasp=leap&&q.jumpProgress>.76;
+ const grin=q.grin||(leap&&!gasp)||character==='elder';
+ const paper='#fff5ce';
+ if(character==='woman'){
+  c.fillStyle='#73f5dc';c.fillRect(head-5,y-11,11,1.1);c.fillStyle=paper;c.fillRect(head+2,y-13.5,2,2);
+ }
+ if(character==='grandma'){oval(c,x-4,y+7,3.3,3,'#ff9950');oval(c,x-3,y+4,1.4,.7,'#85eab5')}
+ if(gil){
+  const ex=head+2.8,ey=y-7.8;
+  if(grin&&!blink&&!gasp){
+   c.lineWidth=.9;c.strokeStyle=paper;c.beginPath();c.moveTo(ex-1.55,ey+.5);c.quadraticCurveTo(ex,ey-2.2,ex+1.05,ey+.15);c.stroke();
+  }else{
+   oval(c,ex,ey,gasp?1.95:1.55,blink?.19:gasp?2.1:1.45,paper);
+   if(!blink)oval(c,ex+.67,ey,.62,.93,'#090613');
+  }
+  if(gasp)oval(c,head+3.2,y-4.1,.94,1.18,paper);
+  else if(grin){
+   angular(c,[[head-1,y-5.8],[head+4.45,y-5],[head+3.6,y-3.3],[head+1.8,y-3.33]],paper);
+   c.fillStyle='#050509';c.fillRect(head+2.65,y-5.32,.96,.98);
+  }else{
+   c.strokeStyle=paper;c.lineWidth=.64;c.beginPath();c.moveTo(head+1.35,y-4.85);c.quadraticCurveTo(head+2.25,y-3.7,head+4.6,y-4.45);c.stroke();
+  }
+ }else for(const dx of [2,5.25]){
+  if(character==='grandma'){
+   c.lineWidth=.48;c.strokeStyle=rim;c.beginPath();c.arc(head+dx,y-5.7,1.55,0,TAU);c.stroke();
+  }
+  const h=gasp?1.55:grin?.74:dx===2?.6:1.02;
+  oval(c,head+dx,y-6.4,gasp?.94:.76,blink?.18:h,paper);
+ }
+ if(character==='elder')passenger(c,x,y,hx,hy,q,reduced);
+ if(!gil&&gasp)oval(c,head+3,y-3.25,1,1.16,paper);
+ else if(!gil&&grin){
+  c.fillStyle=paper;c.beginPath();c.moveTo(head-.65,y-4.65);
+  c.lineTo(head+5.8,y-4.65);c.quadraticCurveTo(head+3,y+.2,head-.65,y-4.65);c.fill();
+  c.fillStyle='#050509';c.fillRect(head+2.85,y-4.78,1.15,1.36);
+ }
+
+}
+// Passenger follows both shoulders and hips. Her swinging shoes never affect the runner's feet.
+function passenger(c,x,y,hx,hy,q,reduced){
+ const bob=reduced?0:Math.sin((q.strideDistance||0)*.15)*.75;
+ const dx=x-11,dy=y-5+bob;
+ c.save();
+ const ink='#090612',edge='#ffe9a8';
+ c.lineJoin='round';c.lineCap='round';
+ function stroke(points,width){
+  c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));
+  c.lineWidth=width+1.35;c.strokeStyle=edge;c.stroke();c.lineWidth=width;c.strokeStyle=ink;c.stroke();
+ }
+ stroke([[hx-5,hy],[hx+1,hy-1],[hx+3,hy+4+bob],[hx+5,hy+4+bob]],2.45);
+ stroke([[dx,dy+3],[hx-6,hy-2]],6.5);
+ stroke([[dx+1,dy+6],[x-1,y+1],[x+2,y+2]],2);
+ for(const [a,b,r] of [[dx-4,dy-4.8,2.8],[dx,dy,5.25]]){
+  c.beginPath();c.arc(a,b,r,0,TAU);c.lineWidth=1.25;c.strokeStyle=edge;c.stroke();c.fillStyle=ink;c.fill();
+ }
+ for(let j=0;j<4;j++){const a=dx-4+2*j,b=dy-3.8-Math.sin(j)*1.6;oval(c,a,b,2.5,2.5,edge);oval(c,a,b+.35,2.3,2.45,ink)}
+ oval(c,dx-3,dy+8,2.55,2.35,'#ff9950');oval(c,dx-2,dy+5.65,1.4,.65,'#85eab5');
+ c.strokeStyle=edge;c.lineWidth=.62;
+ for(const d of [.5,3.5]){c.beginPath();c.arc(dx+d,dy+.2,1.39,0,TAU);c.stroke()}
  c.restore();
 }
 function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
- const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:q,reduced),{hip,shoulder,legs,arms}=pose;
+ const t=reduced?0:fx.poseTime??fx.t??0,pose=gait(t,character==='elder'?{...q,carrier:true}:character==='walker'||character==='dog'?q:{...q,companion:true},reduced),{hip,shoulder,legs,arms}=pose;
  const ink=fx.ink||(fx.onDark&&style.body==='#18121d'?'#fff8de':style.body),basis=actorBasis(q),size=(q.bodyHeight||60)/43.5;
  c.save();c.translate(q.x,q.y);c.rotate(basis.angle);c.scale(size,size*basis.sign);if(q.deathProgress)c.globalAlpha*=Math.max(.05,1-q.deathProgress);
- if(stageEdition&&character==='walker'){prismWalker(c,q,pose,style,ink,t,reduced);c.restore();return true}
+ if(stageEdition&&root.MongyuNightCast?.runner){
+  root.MongyuNightCast.runner(c,q,pose,character,t,reduced);c.restore();return true;
+ }
+ if(stageEdition&&typeof Path2D==='function'){silhouette(c,q,pose,style,t,reduced,character);c.restore();return true}
  if(dreamEdition&&character==='walker'){lanternWalker(c,q,pose,style,ink,t,reduced);c.restore();return true}
  // Both legs are real filled contours; contact QA inspects their raster pixels.
  paintLeg(c,legs[0],[1.25,1.35,.95,1.05,.55],ink,pose.footAngles[0]);
@@ -227,7 +329,15 @@ function sprite(c,q,fx={},reduced=false,character='walker',style=look()){
 
 function dog(c,q,fx={},reduced=false){
  if(!q)return;const stand=dreamEdition&&!!q.pose,phase=stand?0:Number.isFinite(q.strideDistance)?q.strideDistance/(70/3):reduced?0:(fx.poseTime??fx.t??0)*100/(70/3),air=(q.height||0)>1;
- const ink=fx.ink||look().body;c.save();c.translate(q.x,q.y);const basis=actorBasis(q);c.rotate(basis.angle);c.scale((q.bodyHeight||23)/23,(q.bodyHeight||23)/23*basis.sign);
+ const ink=stageEdition?'#050509':fx.ink||look().body;c.save();c.translate(q.x,q.y);const basis=actorBasis(q);c.rotate(basis.angle);c.scale((q.bodyHeight||23)/23,(q.bodyHeight||23)/23*basis.sign);
+ if(root.MONGYU_STAGE_HUD&&root.MongyuNightCast?.dog){
+  root.MongyuNightCast.dog(c,q,phase,reduced);
+  c.restore();return;
+ }
+ if(stageEdition){
+  const glow=c.createRadialGradient(0,-12,5,0,-12,29);
+  glow.addColorStop(0,'#fff7cf');glow.addColorStop(1,'#fff7cf00');oval(c,0,-12,29,29,glow);
+ }
  for(let i=0;i<4;i++){const front=i>=2,x=front?7:-9,u=((phase+(i%2)*.5+(front?.12:0))%1+1)%1,foot=stand?[x+(i%2?3:-3),0]:air?[x+(i%2?4:-4),-4]:u<.6?[x+7-14*u/.6,0]:[x-7+14*(u-.6)/.4,-6*Math.sin(Math.PI*(u-.6)/.4)];contour(c,limbContour([[x,-10],[x+(front?-2:2),-5],foot],[1.4,1.25,.9,.75,.5]),ink)}
  contour(c,[[-13,-14],[-8,-17],[5,-16],[10,-21],[15,-22],[17,-18],[21,-16],[20,-14],[14,-13],[10,-9],[-8,-9],[-13,-11]],ink);
  contour(c,[[9,-20],[8,-25],[14,-22],[13,-18]],ink);contour(c,[[-11,-12],[-16,-15],[-20,-21],[-17,-20],[-14,-16],[-10,-15]],ink);c.restore();
@@ -274,13 +384,42 @@ function cameraZoom(geo,opt={},run){
  // invented permanent push-in is removed. Native layout effects render below.
  return 1;
 }
+// Track the lane, never the simulated world. During a jump, let the body
+// move within a soft band instead of moving the whole floor by the same amount.
+// Only filter the offset: the map can rebase coordinates at any corner.
+const followOffsets=new WeakMap();
+function forwardView(viewport,geo,opt,run,basis,scale){
+ const {width,height}=viewport, time=opt.presentationTime??run.time;
+ const q=geo.player;
+ if(opt.reduced||geo.reducedMotion||opt.dreamIntensity==='calm'){
+  followOffsets.delete(run);
+  return {x:0,y:0};
+ }
+ const size=Math.min(width,height);
+ const length=Math.min(52,size*(opt.dreamIntensity==='intense'?.128:.094));
+ const weight=geo.nativeScene?.transition?0:1;
+ const rise=Math.min(32*scale,Math.max(0,q.height||0)*.68*scale);
+ const x=weight*(basis.tx*length-basis.nx*rise);
+ const y=weight*(basis.ty*length-basis.ny*rise);
+ let a=followOffsets.get(run);
+ if(!a||a.width!==width||a.height!==height||time<a.time||a.attempt!==run.attempt){
+  a={width,height,time,x,y,attempt:run.attempt};followOffsets.set(run,a);
+ }else{
+  const dt=clamp(time-a.time,0,.1);
+  a.time=time;
+  if(run.state==='play'){
+   const blend=1-Math.exp(-dt*12);
+   a.x+=(x-a.x)*blend;a.y+=(y-a.y)*blend;
+  }
+ }
+ return a;
+}
 function camera(viewport,geo,opt={},run){
  if(!geo.nativeRuntime||geo.boss||!geo.player)return null;
  const width=Math.max(1,viewport.width),height=Math.max(1,viewport.height),q=geo.player,basis=actorBasis(q);
  const baseScale=Math.min(width/384,height/384),zoom=cameraZoom(geo,opt,run),scale=baseScale;
- // Track the displayed body centre, including interpolated jumps and turns.
- // A fixed screen target avoids the old direction-dependent orbit across the phone.
- const half=(q.bodyHeight||42.5)/2,targetX=q.x+basis.nx*half,targetY=q.y+basis.ny*half;
+ const look=opt.forwardView&&run?forwardView(viewport,geo,opt,run,basis,scale):{x:0,y:0};
+ const half=(q.bodyHeight||42.5)/2,targetX=q.x+basis.nx*half+look.x/scale,targetY=q.y+basis.ny*half+look.y/scale;
  const offsetX=width/2-targetX*scale,offsetY=height/2-targetY*scale;
  return {width,height,scale,baseScale,zoom,offsetX,offsetY,left:-offsetX/scale,right:(width-offsetX)/scale,top:-offsetY/scale,bottom:(height-offsetY)/scale,follow:true,framing:'viewport-cover',target:{x:targetX,y:targetY}};
 }
@@ -315,7 +454,9 @@ function hint(v,run){
 }
 function icon(item){return '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35" fill="#9eacac"/><g fill="'+item.body+'"><path d="M39 43Q35 49 29 52Q27 54 31 63L33 65L34 64L33 62L32 54Q40 52 42 47L48 53L41 63L40 65L44 65L45 63L53 54Q54 51 43 43L46 32L45 29L42 29Q42 35 39 43Z"/><path d="M43 33Q37 33 32 40L35 47L38 47L37 44L36 40L42 37Q48 41 53 40L56 35L54 33L51 37L46 33Z"/><path d="M41 29L41 23L46 19L50 19L49 24L46 27L46 30Z"/></g></svg>'}
 function narrative(c,x,y,h,pose,t,reduced,ink){return sprite(c,{x,y,bodyHeight:h,pose,tangent:{x:1,y:0}},{poseTime:t,ink},reduced)}
-function mount(host){const d=host.document,$=id=>d.getElementById(id);progress=host.progress;try{selected=decode(host.storage.getItem(KEY))}catch(_){saved=false}
+function mount(host){
+ if(root.MONGYU_STAGE_HUD)return root.MongyuKeepsakes.mount(host);
+ const d=host.document,$=id=>d.getElementById(id);progress=host.progress;try{selected=decode(host.storage.getItem(KEY))}catch(_){saved=false}
  function render(){const n=count(progress()),equipped=look();$('wardrobeCount').textContent=n+' / 100개의 기억';$('wardrobeStatus').textContent=saved?'기억을 모으면 새로운 옷이 열려요.':'이번 실행에만 옷을 보관할 수 있어요.';
   for(const item of looks){const b=$('look-'+item.id),owned=available(item.id,n);b.disabled=!owned;b.setAttribute('aria-pressed',String(equipped.id===item.id));b.setAttribute('aria-label',item.name+(owned?equipped.id===item.id?' · 입는 중':' · 입기':' · 기억 '+item.at+'개 필요'));b.querySelector('small').textContent=owned?equipped.id===item.id?'입는 중':'입기':'기억 '+item.at+'개'}
  }

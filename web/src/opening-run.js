@@ -30,10 +30,37 @@ function obstacleHeight(o,gap){
  return o.height*clamp((1-relative)/.72,0,1);
 }
 
+// On the first visit, let the player see each change of gravity before
+// requiring a jump. The second obstacle on each surface is unassisted.
+function taught(run){return run.guided&&run.index<6&&run.index%2===0}
+function lesson(run){
+ if(run.practice)return '노란 발판에서 화면을 한 번 눌러요';
+ if(run.waiting)return ['지금 화면을 한 번 눌러 점프!','벽에서도 톡!  왼쪽으로 뛰어요','천장에서도 톡!  아래로 뛰어요'][run.index/2];
+ if(run.early)return '조금 빨라요! 노란 발판을 기다려요';
+ if(run.index>=6)return '빛 여섯 개를 모았어요!';
+ if(run.index%2)return ['다음 발판에선 혼자 뛰어 봐요','노란 발판에서 톡! 음표는 보너스','마지막 발판! 한 번 더 톡!'][(run.index-1)/2];
+ return ['노란 발판에서 점프해 빨간 뿔을 넘어요','모퉁이는 저절로 돌아요','천장에서도 노란 발판을 찾아요'][run.index/2];
+}
+function pointer(c,run,foot,reduced){
+ const wave=reduced?0:Math.sin((run.songTime||0)*7);
+ c.save();c.translate(foot.x,foot.y);c.rotate(foot.a);
+ // The dots use the very same parabola as the input that follows.
+ for(let i=1;i<14;i++){
+  const u=i/14,h=4*PEAK*u*(1-u);
+  c.fillStyle=i%2?'#ffdf73':'#fff6c9';c.fillRect(SPEED*FLIGHT*u-1,-h-3,3,3);
+ }
+ c.translate(0,-64-wave*2);
+ for(let i=0;i<4;i++){
+  c.fillStyle='#261335';c.fillRect(-10+2*i,2*i-1,20-4*i,5);
+ }
+ c.fillStyle='#ffdb63';for(let i=0;i<4;i++)c.fillRect(-8+2*i,2*i,16-4*i,2);
+ c.restore();
+}
 class OpeningRun{
  constructor(options){
   this.options=options;this.openingCourse=true;this.mode='restoration';this.slot=options.slot;
   this.settings={...options.settings};this.attempt=options.attempt;this.practice=options.practice===true;
+  this.guided=options.guided===true&&!this.practice;this.waiting=false;this.early=false;
   this.checkpoint=this.practice?clamp(Math.trunc(options.section||0),0,2):0;
   this.familyIndex=0;this.state='ready';this.time=0;this.updates=0;this.inputCount=0;
   this.score=0;this.clean=0;this.jumps=0;this.hits=0;this.hearts=1;
@@ -54,6 +81,8 @@ class OpeningRun{
  cancelInput(){this.held=false;this.buffer=0}
  action(){
   if(this.state!=='play'||this.recoverAt!==undefined)return false;
+  if(taught(this)&&OBSTACLES[this.index].at-this.distance>49){this.early=true;return false}
+  this.waiting=false;this.early=false;
   this.inputCount++;
   if(this.flight!==null){if(this.flight>=FLIGHT-BUFFER)this.buffer=BUFFER;return false}
   return this.jump();
@@ -62,6 +91,12 @@ class OpeningRun{
  drainEvents(){return this.events.splice(0)}
  tick(dt){
   if(this.state!=='play')return;
+  if(this.waiting)return;
+  if(taught(this)&&this.flight===null){
+   const left=OBSTACLES[this.index].at-this.distance-42;
+   if(left<=.001){this.waiting=true;this.early=false;return}
+   dt=Math.min(dt,left/SPEED);
+  }
   this.updates++;this.time+=dt;
   if(this.recoverAt!==undefined){
    if(this.time<this.recoverAt)return;
@@ -112,7 +147,7 @@ class OpeningRun{
  }
  status(){
   const section=SECTIONS[this.mapChanges],crash=this.crash;
-  const prompt=crash&&this.practice?'잠시 후 '+section.name+' 처음부터':this.time-this.crossedAt<.65?'빛 회수':this.index===this.firstIndex?'장애물 앞에서 탭':this.distance>=FLOOR&&this.distance<WALL_START+72?'벽에서도 같은 타이밍으로 탭':'';
+  const prompt=root.MONGYU_STAGE_HUD&&this.recoverAt===undefined?lesson(this):crash&&this.practice?'잠시 후 '+section.name+' 처음부터':this.time-this.crossedAt<.65?'빛 회수':this.index===this.firstIndex?(root.MONGYU_STAGE_HUD?'노란 발판에서 탭':'장애물 앞에서 탭'):this.distance>=FLOOR&&this.distance<WALL_START+72?'벽에서도 같은 타이밍으로 탭':'';
   return {mode:this.mode,state:this.state,time:this.time,hearts:this.hearts,score:this.score,best:0,
    progress:this.distance/FINISH,roomTitle:'접힌 빛',roomIndex:this.mapChanges,roomCount:SECTIONS.length,
    instruction:'탭하여 점프 · 빛 '+this.index+' / '+OBSTACLES.length,
@@ -231,6 +266,7 @@ function spectralContours(c,time,scale,intensity,reduced,ambient=false){
 }
 const lobby={};
 function drawLobby(c,opts){
+ if(root.MONGYU_STAGE_HUD&&root.MongyuTitleCity)return root.MongyuTitleCity.draw(c,opts);
  const {width:w,height:h}=opts.viewport,wide=w>h*1.15,t=opts.reduced?0:opts.time||0;
  const x=wide?w*.72:w*.5,y=wide?h*.61:h*.61,r=Math.min(w*(wide?.19:.34),h*.24);
  c.save();
@@ -274,11 +310,27 @@ function draw(c,run,opts){
  const focusX=w*.48,focusY=h*.43;
  const cx=focusX-target.x*scale,cy=focusY-target.y*scale;
  c.save();
- backdrop(c,run,w,h,palette,w*.51-(target.x-110)*scale*.09,h*.37-(target.y+100)*scale*.07,-target.y*scale*.12);
+ if(root.MONGYU_STAGE_HUD&&root.MongyuPulse)root.MongyuPulse.sky(c,w,h,run,reduced);
+ else backdrop(c,run,w,h,palette,w*.51-(target.x-110)*scale*.09,h*.37-(target.y+100)*scale*.07,-target.y*scale*.12);
  if(spectralEdition){
   c.save();c.translate(w*.52-target.x*scale*.04,h*.47-target.y*scale*.06);
   spectralContours(c,time,Math.min(w,h)*.43,opts.dreamIntensity,reduced,true);
   c.restore();
+ }
+ const live=root.MONGYU_STAGE_HUD&&root.MongyuWake;
+ if(live&&opts.dreamIntensity!=='calm')root.MongyuWake.backdrop(c,w,h,run.mapChanges,time,reduced);
+ root.MongyuNightCast?.street(c,2,opts,time);
+ if(live&&!reduced&&opts.dreamIntensity!=='calm'){
+  // Short rays behind the rail mark the two bends without moving the hitboxes.
+  const spin=Math.abs(Math.sin(foot.a*2));
+  if(spin>.02){
+   c.save();c.translate(focusX,focusY);c.globalAlpha=spin*.62;
+   for(let i=0;i<32;i++){
+    c.rotate(Math.PI/16);c.fillStyle=i%2?palette.track:'#ff6695';
+    c.fillRect(Math.min(w,h)*(.26+i%5*.052),0,Math.max(w,h),i%3+1);
+   }
+   c.restore();
+  }
  }
  c.translate(cx,cy);c.scale(scale,scale);
  c.save();c.translate(target.x*.18,target.y*.17);c.fillStyle=palette.far+'9c';c.fill(starField());c.restore();
@@ -296,7 +348,16 @@ function draw(c,run,opts){
   c.lineWidth=1.25;c.strokeStyle='#ffe1b9';c.stroke();
   const seam=offset(o.p,OBSTACLES[i].height*.68);
   path(c,[o.points[0],seam,o.points[3]]);c.strokeStyle='#ffd9b67c';c.stroke();
-  if(!picked){
+  if(live&&!picked){
+   const mark=surface(OBSTACLES[i].at-SPEED*FLIGHT/2);
+   c.save();c.translate(mark.x,mark.y);c.rotate(mark.a);
+   c.fillStyle='#fff8b3';c.fillRect(-10,3,20,3);c.fillRect(-4,6,8,2);c.restore();
+   c.save();c.translate(o.p.x,o.p.y);c.rotate(o.p.a);
+   root.MongyuWake.pixel(c,OBSTACLES[i].section,0,-OBSTACLES[i].height*.51,OBSTACLES[i].height*.85,palette.track);
+   c.restore();
+  }
+  if(!picked&&live&&root.MongyuPulse)root.MongyuPulse.icon(c,"note",o.shard.x,o.shard.y,2);
+  else if(!picked){
    c.save();c.translate(o.shard.x,o.shard.y);c.rotate(Math.PI/4+(reduced?0:time*1.2+i));
    c.fillStyle='#ffeca5';c.fillRect(-3.7,-3.7,7.4,7.4);c.restore();
   }
@@ -307,11 +368,22 @@ function draw(c,run,opts){
   c.save();c.translate(gate.x,gate.y);c.rotate(Math.PI/4);c.strokeStyle=palette.track;c.lineWidth=3;
   c.strokeRect(-14,-14,28,28);c.lineWidth=1;c.strokeRect(-20,-20,40,40);c.restore();
  }
+ if(live&&run.waiting)pointer(c,run,foot,reduced);
  const contact=offset(foot,1);
  c.save();c.translate(contact.x,contact.y);c.rotate(foot.a);
  ellipse(c,0,0,7,1.7,'#fff8de38');c.restore();
+ if(live&&!reduced&&run.height>0&&opts.dreamIntensity!=='calm'){
+  root.MongyuWake.trail(c,actor,{angle:foot.a,sign:1},run.height);
+ }
+ if(live&&run.index>=2){
+  const delay=52+(reduced?0:Math.max(0,1-(run.distance-300)/80)*42);
+  const d=run.distance-delay,place=surface(d);
+  const arc=Math.min(...OBSTACLES.map(o=>Math.abs(o.at-d)));
+  const lift=arc<40?Math.cos(arc*Math.PI/80)*34:0;
+  root.MongyuMobile.dog(c,{...offset(place,lift),renderAngle:place.a,bodyHeight:19,strideDistance:d,height:lift},{poseTime:time},reduced);
+ }
  root.MongyuMobile.sprite(c,{...actor,bodyHeight:44,renderAngle:foot.a,strideDistance:run.distance,
-  nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT},{poseTime:time,onDark:true},reduced);
+  pose:run.waiting?'stand':undefined,nativeState:0,height:run.height,jumpProgress:run.flight===null?0:run.flight/FLIGHT,grin:run.index===6},{poseTime:time,onDark:true},reduced,live&&run.index>=4?'elder':'walker');
  if(run.crash){
   const obstacle=OBSTACLE_ART[run.crash.index],impact=stageEdition&&obstacle?offset(obstacle.p,OBSTACLES[run.crash.index].height*.6):actor;
   c.beginPath();c.arc(impact.x,impact.y,stageEdition?18:13,0,Math.PI*2);
@@ -323,10 +395,12 @@ function draw(c,run,opts){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(c,actor.x+Math.cos(a)*(12+age*22),actor.y+Math.sin(a)*(12+age*22),1.6,1.6,'#ffeca5')}
  }
  c.restore();
- const line=dialogue(run);
+ const line=run.waiting?['방금 누가 불렀지?','솔아, 양말 놔!','할머니, 꽉 잡아요!'][run.index/2]:live&&run.state==='play'&&!run.practice&&run.flight===null&&run.time-run.crossedAt<.68
+  ?['마지막 공연이라니?','솔아! 그 양말은…','양말에 눈이 달렸어!','할머니가 왜 여기서…','무임승차예요!','알람 속에 쪽지가?'][run.index-1]
+  :dialogue(run);
  if(!line)return null;
  const head=offset(foot,run.height+44);
- return {text:line,x:clamp(cx+head.x*scale,92,Math.max(92,w-92)),y:clamp(cy+head.y*scale-10,88,Math.max(88,h-106))};
+ return {text:line,x:clamp(cx+head.x*scale,92,Math.max(92,w-92)),y:clamp(cy+Math.min(head.y,actor.y)*scale-10-(run.waiting?[36,54,8][run.index/2]:0),88,Math.max(88,h-106))};
 }
 const api=Object.freeze({OpeningRun,validResult,draw,drawLobby,surface,SECTIONS,OBSTACLES,FINISH});
 root.MongyuOpening=api;if(typeof module!=='undefined')module.exports=api;

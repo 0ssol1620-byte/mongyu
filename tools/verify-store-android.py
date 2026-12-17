@@ -35,8 +35,9 @@ def wait_for_label(label, *, tap=False):
             press(next(node for node in nodes if node.get('text') == 'Close app'))
             time.sleep(0.8)
             continue
+        # Android WebView folds CSS button glyphs into accessibility text.
         matched = next((node for node in nodes if node.get('package') == PACKAGE
-                        and label in tuple((value or '').rstrip(' ›→↗') for value in (node.get('text'), node.get('content-desc')))), None)
+                        and label in tuple((value or '').strip(' ↻◎◇⌂›→↗▸') for value in (node.get('text'), node.get('content-desc')))), None)
         if matched is not None:
             if tap:
                 press(matched)
@@ -56,11 +57,13 @@ def main(apk):
     adb('install', '--no-incremental', '-r', apk)
     adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/org.quadrift.hddevelopment.MainActivity')
     wait_for_label('꿈속으로', tap=True)
-    wait_for_label('계속', tap=True)
     wait_for_label('첫 달리기 시작', tap=True)
-    wait_for_label('일시정지 · 메뉴')
-    wait_for_label('첫 점프 연습')
+    # The opening lasts about one second without input. A UI tree dump may
+    # outlast it, so assert the stable failure screen and a fresh retry.
+    wait_for_label('노란 발판을 밟을 때 점프!')
     wait_for_label('다시 달리기', tap=True)
+    wait_for_label('다시 달리기')
+    wait_for_label('구간 연습', tap=True)
     wait_for_label('일시정지 · 메뉴')
     pid = adb('shell', 'pidof', PACKAGE)
     if not pid or adb('shell', 'getprop', 'ro.build.type') != 'user':
@@ -85,7 +88,7 @@ def main(apk):
     with (OUTPUT / 'first-run.png').open('wb') as screenshot:
         subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=screenshot, check=True, timeout=20)
     report = {'package': PACKAGE, 'source': 'bundle-derived APK with temporary QA key',
-              'testedLabels': ['꿈속으로', '계속', '첫 달리기 시작', '일시정지 · 메뉴'],
+              'testedLabels': ['꿈속으로', '첫 달리기 시작', '노란 발판을 밟을 때 점프!', '다시 달리기', '구간 연습', '일시정지 · 메뉴'],
               'idleLessonRequiresJump': True,
               'androidApi': int(adb('shell', 'getprop', 'ro.build.version.sdk')),
               'androidBuildType': 'user', 'webViewDevToolsAccessible': False, 'physicalDevice': False, 'passed': True}

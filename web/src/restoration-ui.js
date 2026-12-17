@@ -2,28 +2,31 @@
  * original dialogue, marker appearance and frame-exact presentation are not reproduced. */
 (function(root){'use strict';
 const VIGNETTES={
- 28:{name:'공중의 틈',effect:'levitate',pages:['잠깐, 달리기를 지켜보는 당신에게 보여 줄 것이 있다.','길이 잠시 공중에 떠올랐다. 이 정도면 작은 묘기라고 해도 될까.','구경은 여기까지. 발끝이 다시 바닥에 닿았다.'],reactions:['!','?','']},
- 41:{name:'달아난 벨소리',effect:'ringtone',pages:['이번 물음표에는 공짜 벨소리 선물을 준비했다고 한다.','그런데 선물이 될 벨소리가 먼저 달아나 버렸다.','받을 것은 없어졌다. 남은 것은 조금 허탈한 웃음뿐이었다.'],reactions:['!','?','']},
- 56:{name:'첫 번째 쉼',effect:'breath',pages:['물음표 차례가 돌아왔다. 이번에는 무엇이 나올까.','오늘의 물음표는 쉬고 싶다고 한다.','별일 없이 쉬어 가는 것도 한 차례. 이제 다시 달려 보자.'],reactions:['','…','']},
- 65:{name:'조언도 쉬는 날',effect:'look-back',pages:['생활에 도움이 될 이야기를 들려주려던 참이었다.','하지만 준비한 조언보다 쉬고 싶은 마음이 앞섰다.','이야기는 다음으로 미루고 이번 물음표도 잠시 쉰다.'],reactions:['?','…','']},
- 81:{name:'마지막 물음표의 쉼',effect:'stillness',pages:['마지막 물음표를 만났다.','끝이라고 거창한 것을 준비하지는 못했다. 이번에도 쉬는 시간이다.','짧은 여백을 남겨 두고 달리기로 돌아간다.'],reactions:['','?','!']}
+ 28:{name:'양말의 비행',effect:'levitate',pages:["양말 한 짝이 하늘로 떠올랐다.", "나도 따라 떠올랐다.", "코를 막으니 내려왔다."],reactions:['!','?','']},
+ 41:{name:'수신자 부담',effect:'ringtone',pages:["전화가 왔다. 발신자는 오른쪽 양말.", "“왼쪽 좀 찾아 주세요.”", "통화료가 발가락으로 청구됐다."],reactions:['!','?','']},
+ 56:{name:'한 입만',effect:'breath',pages:["“할머니, 귤 한 입만요.”", "“한 입만?”", "입에 통째로 들어왔다."],reactions:['','…','']},
+ 65:{name:'귤껍질 지도',effect:'look-back',pages:["담 할머니가 귤껍질로 지도를 그렸다.", "세탁소까지 딱 세 조각.", "솔이 한 정거장을 먹었다."],reactions:['?','…','']},
+ 81:{name:'한 정거장 쉬기',effect:'stillness',pages:["여울이 빈 좌석을 가리켰다.", "“거기 누가 앉아 있었어요?”", "가만 보니 내 엉덩이 모양이다."],reactions:['','?','!']}
 };
 const INTRO={
- 20:{name:'다가오는 발',pages:['어디서 본 얼굴인지 이야기가 오갔다. 예전 게임에서 만난 사이냐는 실랑이가 곧 대결로 번졌다.'],reaction:'!'},
- 38:{name:'벽의 얼굴',pages:['상대는 자기 얼굴이 신경 쓰이는 모양이었다. 길이 얼굴의 비율을 놀리자 분위기가 험악해졌다.'],reaction:'?'},
- 8:{name:'작은 햇살',pages:['여기서 마음대로 놀아도 되느냐는 말에 시비가 붙었다. 길은 앞을 막은 상대를 마주 보았다.'],reaction:'!'},
- 22:{name:'뒤따르는 발소리',pages:['주인공은 작은 개를 발견했다. 서로 장난스럽게 반응을 주고받은 뒤, 강아지를 데리고 함께 가기로 했다.'],cast:'dog',reaction:'?'},
- 47:{name:'등을 내어 준 사람',pages:['할머니가 등에 업혀 가라고 권했다. 주인공은 어느새 이미 업혀 있었다. 그 사실을 알아챈 둘이 함께 놀랐다.'],cast:'elder',reaction:''},
- 69:{name:'새로운 만남',pages:['새 연인과 길은 서로에게 호감을 보였다. 새 연인이 길 대신 달려 주겠다고 나섰고, 두 사람은 새 만남에 함께 기뻐했다.'],cast:'woman',reaction:'!'},
- 87:{name:'알고 있던 이별',pages:['주인공이 이별을 꺼내려 머뭇거리자 여울은 이미 알고 있었다는 듯 받아들였다. 말을 마친 두 사람은 오히려 마음이 편해졌다.'],cast:'walker',reaction:'…'},
- 31:{name:'강아지를 지키는 길',pages:['상대가 강아지를 내놓으라고 했다. 주인공은 함께 온 친구를 넘길 생각이 없었다. 물러서지 않는 둘 사이에 대결이 시작됐다.'],reaction:'!'},
- 45:{name:'매달린 사슬',pages:['상대가 주인공에게 누군가를 소개해 주겠다고 나섰다. 주인공은 그 만남을 사양했고, 대화는 순순히 끝나지 않았다.'],reaction:'!'},
- 58:{name:'돌아가는 가지',pages:['날카롭게 구는 상대에게 주인공은 로션이라도 바르면 부드러워지겠다고 농담했다. 농할머니를 반기는 기색은 없었다.'],reaction:'?'},
- 66:{name:'밀려오는 물결',pages:['상대는 옛 연인이 이미 길을 잊었을 거라고 말했다. 주인공은 그 말을 받아들이지 못하고 맞섰다.'],reaction:'!'},
- 77:{name:'교차하는 두 팔',pages:['상대가 새 연인에게 관심을 보이자 주인공은 퉁명스럽게 대꾸했다. 말이 끝나자 곧 대결이 시작됐다.'],reaction:'!'},
- 90:{name:'회오리의 반사',pages:['길은 한 사람에게 빠져드는 마음을 회오리에 휘말리는 일에 빗대었다. 그 마음을 안고 다시 상대를 마주했다.'],reaction:'?'},
- 99:{name:'거절 뒤의 대결',pages:['주인공은 옛 연인에게 다가가려 했다. 그녀는 받아들이지 않았지만, 길은 여전히 그리운 마음을 거두지 못했다.'],reaction:'…'}
+ 20:{name:'다가오는 발',pages:['내 신발이다. 근데 발이 나보다 먼저 출근했다.'],reaction:'!'},
+ 38:{name:'벽의 얼굴',pages:['벽에서 얼굴이 튀어나왔다. 혹시 내 얼굴인가? 코부터 눌러 보자.'],reaction:'?'},
+ 8:{name:'작은 햇살',pages:['“길 좀 비켜 줘!” 햇살이 한 칸 옆으로 갔다. 같이 움직이는 바람에 아직도 눈부시다.'],reaction:'!'},
+ 22:{name:'뒤따르는 발소리',pages:['내 양말이 짖는다. 아니, 양말 뒤에 강아지가 있다.'],cast:'dog',reaction:'?'},
+ 47:{name:'무임승차',pages:['할머니가 손을 흔드셨다. 내 등에서.'],cast:'elder',reaction:''},
+ 69:{name:'새로운 만남',pages:['막차를 놓쳤는데 차장님이 뛰어오셨다.'],cast:'woman',reaction:'!'},
+ 87:{name:'마지막 차표',pages:['여울이 빈 차표를 내밀었다.'],cast:'walker',reaction:'…'},
+ 31:{name:'강아지를 지키는 길',pages:['“저 개를 넘겨라.” 솔이 내 뒤에 숨었다. 꼬리는 안 숨었다.'],reaction:'!'},
+ 45:{name:'매달린 사슬',pages:['주머니 속 번호표가 사슬에 걸렸다. 이번에도 잃어버릴 순 없어.'],reaction:'!'},
+ 58:{name:'돌아가는 가지',pages:['“할머니, 저 가지 좀 치워 주세요.” “지금 귤 까잖아.”'],reaction:'?'},
+ 66:{name:'밀려오는 물결',pages:['파도가 소리쳤다. “나중에 와!” 오늘따라 그 말이 참 듣기 싫다.'],reaction:'!'},
+ 77:{name:'교차하는 두 팔',pages:['“승차권 내세요.” “그거 아까 손잡이가 먹었는데요!”'],reaction:'!'},
+ 90:{name:'회오리의 반사',pages:['한 바퀴 돌 때마다 시계가 두 시로 돌아간다. 이번엔 여기서 내릴 거야.'],reaction:'?'},
+ 99:{name:'가슴이 뛰는 쪽',pages:['세탁소 앞에 작은 아이가 있다. 우리 사이에서 커다란 심장이 쿵쿵 뛴다.'],reaction:'…'}
 };
+if(root.MONGYU_STAGE_HUD&&root.MongyuKeepers){
+ for(const k of root.MongyuKeepers.cast)INTRO[k.slot]={...INTRO[k.slot],name:k.name,pages:[k.line]};
+}
 const STORY_REACTIONS={1:['!','?'],5:['?','…'],13:['?','…'],16:['?','!'],24:['!','?'],34:['','?'],39:['!','…'],49:['','…'],52:['','?'],55:['?','…'],62:['','?'],73:['!','?'],80:['?','…'],84:['!','…'],92:['…','?'],96:['!','…'],100:['…','?','']};
 // Authored actor staging. Marks never assert original dialogue attribution.
 function sceneStage(slot,index,kind,mark=''){
@@ -42,7 +45,7 @@ function sceneStage(slot,index,kind,mark=''){
  return {beat:'journey',actors:[actor(id,360,mark)]};
 }
 function sceneElder(c,x,y,height,ink='#18121d'){
- if(root.MongyuMobile){root.MongyuMobile.sprite(c,{x,y,bodyHeight:height,pose:'stand',tangent:{x:1,y:0}},{ink},true,'elder');c.save();c.strokeStyle=ink;c.lineWidth=height/100;c.beginPath();c.moveTo(x+height*.2,y-height*.5);c.lineTo(x+height*.23,y);c.stroke();c.restore();return;}
+ if(root.MongyuMobile){root.MongyuMobile.sprite(c,{x,y,bodyHeight:height,pose:'stand',tangent:{x:1,y:0}},{ink},true,'grandma');c.save();c.strokeStyle=ink;c.lineWidth=height/100;c.beginPath();c.moveTo(x+height*.2,y-height*.5);c.lineTo(x+height*.23,y);c.stroke();c.restore();return;}
  // Separate standing visitor: gameplay's elder renderer carries the runner.
  c.save();c.translate(x,y);c.scale(height/100,height/100);c.strokeStyle='#f6f3e9';c.fillStyle='#f6f3e9';c.lineWidth=4;c.lineCap='round';
  c.beginPath();c.arc(0,-83,7,0,Math.PI*2);c.fill();
@@ -63,8 +66,10 @@ function mount(host){
  let audioBoardEntry=0,aftermath=null,scene=null,sceneLast=null,activeSlot=null,activeConfig=null,activeRun=null,callContext=null,award='',free=false,settingValue=false,settingTouched=false,qualified=false,summaryCache=null,launchAfterOpening=false,newBest=0,openingNeedsJump=false;
  let mastery=M?.load(storage)||{ok:true,save:null},completionSequence=0;
  const journalButtons=[];
+ let castControls=()=>[];
  const sessionId=Date.now().toString(36),completedRuns=new WeakSet(),aftermathRuns=new WeakSet(),progressCache=new Map(),buttons=[];
  const labels={story:'이야기',character:'동행',condition:'기억의 조건',boss:'대결',ending:'마지막 이야기'};
+ function titleFor(slot){return G?.titleFor?.(slot)??slot.title}
  function summary(){return summaryCache||(summaryCache=C.status(save))}
  function scoreProgress(slot=selected){if(!progressCache.has(slot.id))progressCache.set(slot.id,C.scoreProgress?.(save,slot.id)||{current:0,target:slot.rule.type==='cumulative-score'?slot.rule.target:slot.rule.type==='combined'?slot.rule.totalScore:0,remaining:0});return progressCache.get(slot.id)}
  function persist(next){save=next;summaryCache=null;progressCache.clear();const r=C.writeSave(storage,save);storageOK=r===true||r?.ok===true;if(r?.readOnly)readOnly=true;return storageOK}
@@ -90,12 +95,12 @@ function mount(host){
    const chosen=entry.id===selected.id;b.hidden=Math.floor((entry.number-1)/10)!==currentPage;b.numberPlate.textContent=String(entry.number).padStart(3,'0');
    b.statePlate.textContent=entry.number===100&&entry.unlocked?(entry.collected?'감상 완료':'획득'):entry.collected?'찾음':entry.unlocked?'열림':'잠김';b.markPlate.textContent=entry.collected?'✓':entry.unlocked?(ticketKind(entry)||'→'):'×';
    if(routeEdition){b.dataset.frontier=String(entry.number===s.nextSlot);b.dataset.kind=entry.kind;}
-   b.dataset.collected=String(entry.collected);b.dataset.locked=String(!entry.unlocked);b.tabIndex=chosen?0:-1;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',entry.number+'. '+entry.title+'. '+(entry.number===100&&entry.unlocked?(entry.collected?'감상한 마지막 이야기':'획득한 마지막 이야기'):entry.collected?'찾은 기억':entry.unlocked?'열린 기억':'잠긴 기억'));
+   b.dataset.collected=String(entry.collected);b.dataset.locked=String(!entry.unlocked);b.tabIndex=chosen?0:-1;b.setAttribute('aria-pressed',String(chosen));b.setAttribute('aria-label',entry.number+'. '+titleFor(entry)+'. '+(entry.number===100&&entry.unlocked?(entry.collected?'감상한 마지막 이야기':'획득한 마지막 이야기'):entry.collected?'찾은 기억':entry.unlocked?'열린 기억':'잠긴 기억'));
   }
   $('restorationPagePrev').disabled=currentPage===0;$('restorationPageNext').disabled=currentPage===9;$('restorationRouteNext').disabled=!s.nextSlot;
   if(routeEdition)$('restorationRouteNext').hidden=!s.nextSlot||selected.number===s.nextSlot;
   const opening=selected.number===2&&openingEnabled;
-  text('restorationSlotTitle',(routeEdition?'':String(selected.number).padStart(3,'0')+' · ')+(opening?'접힌 빛':selected.title));text('restorationKind',labels[selected.kind]||'기억');text('restorationInstruction',opening?'바닥, 벽, 천장에서 장애물을 넘어 빛 여섯 개를 모으세요.':selected.instruction);
+  text('restorationSlotTitle',(routeEdition?'':String(selected.number).padStart(3,'0')+' · ')+(opening?'접힌 빛':titleFor(selected)));text('restorationKind',labels[selected.kind]||'기억');text('restorationInstruction',opening?'바닥, 벽, 천장에서 장애물을 넘어 빛 여섯 개를 모으세요.':selected.instruction);
   if(routeEdition){
    $('restorationKind').hidden=true;
    $('restorationInstruction').hidden=selected.number===1;
@@ -146,7 +151,8 @@ function mount(host){
   // Local-call interruption remains the explicitly authored scene bridge.
   const opening=activeSlot.number===2&&!free&&openingEnabled;
   const Run=opening?root.MongyuOpening.OpeningRun:native&&!isCall&&native.slotMetadata(activeSlot.number,{freePlay:free}).supported?native.RestorationRun:R.RestorationRun;
-  const run=new Run({settings:{speed:'fast'},slot:activeSlot,viewport:host.viewport?.(),attempt:save.attempt+1,practice:free||isCall,...config,openingAssist:!opening&&activeSlot.number===2&&!free,requireOpeningJump:!opening&&activeSlot.number===2&&!free&&!save.collected.includes(activeSlot.id),frontier:save.collected.length+1,priorCredit:save.nativeProgress?.[activeSlot.id]?.credit??save.slotScores[activeSlot.id]??0,recordScore:save.nativeProgress?.[activeSlot.id]?.recordScore??0});
+  const seed=stageHud&&root.MongyuPulse?root.MongyuPulse.retrySeed(activeSlot,save.nativeProgress?.[activeSlot.id]):7;
+  const run=new Run({seed,settings:{speed:'fast'},slot:activeSlot,viewport:host.viewport?.(),attempt:save.attempt+1,practice:free||isCall,...config,guided:stageHud&&opening&&!save.collected.includes(activeSlot.id),openingAssist:!opening&&activeSlot.number===2&&!free,requireOpeningJump:!opening&&activeSlot.number===2&&!free&&!save.collected.includes(activeSlot.id),frontier:save.collected.length+1,priorCredit:save.nativeProgress?.[activeSlot.id]?.credit??save.slotScores[activeSlot.id]??0,recordScore:save.nativeProgress?.[activeSlot.id]?.recordScore??0});
   activeRun=run;callContext=isCall?{run,triggered:false,answered:false,pending:false,awarded:false}:null;
   host.startRun(run,event);return true;
  }
@@ -159,7 +165,7 @@ function mount(host){
   const config=options.config||configFor(selected),intro=INTRO[selected.number];
   launchAfterOpening=options.playAfterStory===true&&selected.number===1;
   if(launchAfterOpening&&openingEnabled&&!save.collected.includes(selected.id)){
-   scene={kind:'opening',pages:[dreamEdition?'빛이 벽 너머로 갔어. 따라가 보자.':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
+   scene={kind:'opening',pages:[dreamEdition?'꿈에서 내 얼굴이 사라졌다.\n거울 속 빛이 벽 너머로 달아났다.\n“두 시에 마지막 공연이야. 오늘은 올 거지?”':'벽 너머로 빛 하나가 굴러갔다. 길은 접혔지만, 달리기는 계속됐다.'],index:0,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true;
   }
   const sequence=G?.getSequence(selected);
   if(sequence){scene={kind:sequence.kind,graph:G.createState(selected),sequence,index:0,pages:sequence.steps,elapsed:0,beatAt:0};sceneLast=null;showScene(event);return true}
@@ -208,7 +214,7 @@ function mount(host){
   canvas.dataset.markerKinds=stage.actors.filter(a=>a.marker).map(a=>a.marker.kind).join(',');canvas.dataset.observedPoses=stage.actors.filter(a=>a.pose).map(a=>a.pose).join(',');
   canvas.dataset.artProvenance=scene.graph?'authored-vectors-native-shape-meaning':'';
   canvas.dataset.reactions=stage.actors.filter(a=>a.reaction).map(a=>a.id+':'+a.reaction).join(',');
-  const actorName=a=>({'dog-only':'솔','elder-alone':'담','red-form':scene.graph?'붉은 입 모양에 대응한 자체 형상':'옛 연인을 나타내는 붉은 형상'}[a.id]||C.characters.find(v=>v.id===a.id)?.name||'길');
+  const actorName=a=>({'dog-only':'솔','elder-alone':'담','red-form':'어린 길'}[a.id]||C.characters.find(v=>v.id===a.id)?.name||'길');
   canvas.setAttribute('aria-label',stage.actors.map(a=>actorName(a)+(a.activeSpeaker?' 말하는 중':a.reaction?' '+({'!':'놀람','?':'의문','…':'말없음'}[a.reaction]||a.reaction):'')).join(', ')+(stage.beat==='departure'?' — 홀로 남은 길':''));
   if(scene.graph){const labels=stage.actors.filter(a=>a.marker).map(a=>a.marker.label);if(labels.length)canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' · '+labels.join(', '));}
   c.clearRect(0,0,720,height);c.save();
@@ -217,14 +223,98 @@ function mount(host){
    c.lineWidth=11;c.strokeStyle='#171124';c.stroke();c.lineWidth=2;c.strokeStyle='#d899c2';c.stroke();
    c.save();c.translate(530,baseline-111);c.rotate(Math.PI/4);c.strokeStyle='#ffdeac';c.strokeRect(-12,-12,24,24);c.fillStyle='#f9ac88';c.fillRect(-6,-6,12,12);c.restore();
   }else if(root.MongyuMobile){c.strokeStyle='#dcc6a666';c.lineWidth=1.5;c.beginPath();c.ellipse(360,baseline+8,300,10,0,0,Math.PI*2);c.stroke()}else{c.fillStyle='#f6f3e9';for(let x=45;x<680;x+=18)c.fillRect(x,baseline+7,14,6);}
+  if(stageHud&&[24,34,96,100].includes(slot.number)&&!(slot.number===100&&scene.index>=33)){
+   // Sol's one-seat theatre returns when the two shadows overlap.
+   const closed=slot.number===96||slot.number===100&&scene.index<22;
+   const y=Math.max(5,baseline-bodyHeight*1.08),h=baseline-y;
+   const w=closed?146:388;
+   c.fillStyle='#f0bb92';c.fillRect(92,y,536,3);
+   c.fillStyle='#edc5bb';c.fillRect(360-w/2,y+4,w,h);
+   c.fillStyle='#ac647f';
+   for(const edge of [-1,1]){
+    const x=360+edge*(w/2-16);
+    c.fillRect(x,y+4,6,h);c.fillRect(x-4,y-4,10,20);
+   }
+   c.fillStyle='#ffdf7c';c.fillRect(360-w/2,y+h-11,w,5);
+  }
+  if(stageHud&&root.MongyuNightCast&&slot.number!==100){
+   const guests=root.MongyuNightCast.rooms[slot.number-1];
+   const size=short?80:112;
+   root.MongyuNightCast.visit(c,slot.number,guests.length===2?105:72,baseline,size,scene.elapsed,reduced);
+   canvas.dataset.residents=guests.map(a=>a.name).join(', ');
+   canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' · '+canvas.dataset.residents);
+  }
+  if(stageHud&&slot.number===100&&scene.index>=27){
+   // Close the gap between the two ages. The adult keeps the child's grin.
+   const together=scene.index>27||reduced?1:Math.min(1,(scene.elapsed-scene.beatAt)/1.25);
+   const walkX=180+180*together;
+   root.MongyuMobile.sprite(c,{x:walkX,y:baseline,bodyHeight,pose:'stand',grin:together===1},{poseTime:scene.elapsed},!!reduced);
+   if(together<1){
+    c.save();c.translate(540-together*180,baseline);c.scale(-1,1);c.globalAlpha=1-together*.8;
+    root.MongyuMobile.sprite(c,{x:0,y:0,bodyHeight:bodyHeight*.61,pose:'stand',child:true,grin:true},{poseTime:scene.elapsed},false);c.restore();
+   }
+   if(scene.index>=29&&scene.index<=32){
+    root.MongyuMobile.sprite(c,{x:124,y:baseline,bodyHeight:bodyHeight*.75,pose:'stand'},{poseTime:scene.elapsed},!!reduced,'elder-alone');
+    root.MongyuMobile.dog(c,{x:570,y:baseline,bodyHeight:bodyHeight*.44,pose:'stand',sock:false},{poseTime:scene.elapsed},!!reduced);
+   }
+   if(scene.index>=39)root.MongyuMobile.dog(c,{x:520,y:baseline,bodyHeight:bodyHeight*.42,pose:'stand'},{poseTime:scene.elapsed},!!reduced);
+   canvas.setAttribute('aria-label',scene.index>=39?'활짝 웃는 길과 솔':scene.index>=29&&scene.index<=32?'수건 무대 앞에서 솔과 담 할머니가 박수를 친다.':'두 그림자가 포개지고 길이 활짝 웃는다.');
+  }
+  const ride=stageHud&&scene.graph&&slot.number===47&&scene.index>=2;
+  const laugh=stageHud&&slot.number===100&&[4,25,26,27].includes(scene.index);
+  if(stageHud&&scene.graph){
+   // The same keepsakes change hands in the story and in the pocket.
+   const item=({22:2,47:3,69:4})[slot.number];
+   const amount=reduced?1:Math.min(1,(scene.elapsed-scene.beatAt)/.55);
+   const nod=reduced?0:Math.round(4*Math.sin(scene.elapsed*3));
+   if(item!==undefined&&scene.index===scene.pages.length-1){
+    // The gift moves from the speaker's hand to Gil, never a duplicate in mid-air.
+    const from=ride?350:455;
+    root.MongyuKeepsakes.draw(c,item,from+((ride?438:291)-from)*amount,baseline-bodyHeight*.4+nod-32*Math.sin(amount*Math.PI),short?42:63);
+   }
+   if(slot.number===100&&scene.index===19){
+    c.save();c.strokeStyle='#94e9ff';c.lineWidth=2;
+    for(let i=0;i<3;i++){
+     const phase=reduced?(i+1)/4:((scene.elapsed-scene.beatAt)*.7+i/3)%1;
+     c.globalAlpha=1-phase;c.beginPath();c.ellipse(480,baseline,phase*95,phase*15,0,0,Math.PI*2);c.stroke();
+    }c.restore();
+   }
+   if(slot.number===100&&scene.index>=22&&scene.index<=26){
+    const close=Math.min(1,(scene.index-22+amount)/3);
+    if(scene.index>=23)root.MongyuKeepsakes.draw(c,3,264+96*close,baseline-bodyHeight*.45,short?45:75);
+    root.MongyuKeepsakes.draw(c,2,456-96*close,baseline-bodyHeight*.42+nod,short?45:75);
+   }
+  }
+  const keeper=stageHud&&scene.kind==='intro'&&root.MongyuKeepers?.bySlot[slot.number];
+  if(keeper){
+   const size=slot.number===99?bodyHeight*.45:bodyHeight;
+   root.MongyuKeepers.entrance(c,keeper,slot.number===99?365:555,baseline-bodyHeight*.57,size,scene.elapsed,reduced);
+   canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' · '+keeper.name);
+  }
   for(const actor of stage.actors){
-   const x=actor.x,dog=actor.id==='dog-only',red=actor.id==='red-form',h=red?bodyHeight*.18:dog?bodyHeight*.4:bodyHeight;
+   if(ride&&actor.id==='elder-alone')continue;
+   const x=ride?355:keeper&&slot.number!==99?(actor.id==='walker'?245:actor.x-103):actor.x,dog=actor.id==='dog-only',red=actor.id==='red-form',h=red?bodyHeight*(stageHud?.61:.18):dog?bodyHeight*.4:bodyHeight;
    c.save();if(actor.facing===-1||effect==='look-back'&&scene.index<2){c.translate(x*2,0);c.scale(-1,1)}
-   if(actor.pose)drawNarrativePose(c,x,baseline,h,actor.pose,scene.elapsed,!!reduced,fx.ink);
+   if(stageHud&&red){
+    root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:bodyHeight*.61,pose:'stand',child:true,grin:true},{poseTime:scene.elapsed},!!reduced);
+    if(scene.index<19){
+     c.strokeStyle='#ffcba7';c.lineWidth=4;c.beginPath();c.moveTo(x+bodyHeight*.13,baseline-bodyHeight*.31);c.lineTo(x+bodyHeight*.13,baseline-bodyHeight*.85);c.stroke();
+     c.fillStyle='#ff5174';c.beginPath();c.arc(x+bodyHeight*.13,baseline-bodyHeight*.71,bodyHeight*.38,Math.PI,Math.PI*2);c.fill();
+    }
+   }
+   else if(ride&&actor.id==='walker'){
+    const lift=reduced?0:Math.sin(Math.PI*Math.min(1,(scene.elapsed-scene.beatAt)*2))*14;
+    root.MongyuMobile.sprite(c,{x,y:baseline-lift,bodyHeight:h,pose:'stand'},{poseTime:scene.elapsed},!!reduced,'elder');
+   }
+   else if(laugh&&actor.id==='walker')root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:h,pose:'stand',grin:true,laugh:true},{poseTime:scene.elapsed},!!reduced);
+   else if(stageHud&&actor.id==='elder-alone')sceneElder(c,x,baseline,bodyHeight,fx.ink);
+   else if(stageHud&&actor.pose&&actor.id==='woman')root.MongyuMobile.sprite(c,{x,y:baseline,bodyHeight:h,pose:actor.pose},{poseTime:scene.elapsed},!!reduced,'woman');
+   else if(actor.pose&&!(stageHud&&dog))drawNarrativePose(c,x,baseline,h,actor.pose,scene.elapsed,!!reduced,fx.ink);
    else if(actor.id==='elder-alone')sceneElder(c,x,baseline,bodyHeight,fx.ink);
    else if(red){c.fillStyle='#ed4776';for(const [dx,dy,w,h]of [[-20,-12,40,12],[-12,-20,24,8],[-4,-27,12,7]])c.fillRect(x+dx,baseline+dy,w,h)}
    else if(dreamEdition&&root.MongyuMobile){
-    const q={x,y:baseline-lift,bodyHeight:h,height:lift,pose:'stand'};
+    const bounce=dog&&!reduced&&actor.activeSpeaker?Math.max(0,Math.sin(scene.elapsed*12))*9:0;
+    const q={x,y:baseline-lift-bounce,bodyHeight:h,height:lift,pose:'stand',sock:slot.number!==22||scene.index<5};
     if(dog)root.MongyuMobile.dog(c,q,{poseTime:scene.elapsed,ink:fx.ink},!!reduced);
     else root.MongyuMobile.sprite(c,q,{poseTime:scene.elapsed,ink:scene.kind==='opening'?'#fff2df':fx.ink},!!reduced,actor.id);
    }
@@ -243,12 +333,13 @@ function mount(host){
   const storyTone=root.MongyuMobile?.worldPalette?.((slot.chapter||1)-1)?.[0];if(storyTone)$('restorationScene').style.setProperty?.('--story-world',storyTone);
   $('restorationScene').dataset.kind=scene.kind;$('restorationScene').dataset.effect=scene.vignette?.effect||'';
   $('restorationSceneLight').hidden=true;host.openDialog('restorationScene',event);
-  text('restorationSceneLabel',String(slot.number).padStart(3,'0')+' · '+(scene.intro?.name||scene.vignette?.name||slot.title));
-  const openingVoice=dreamEdition&&scene.kind==='opening',step=scene.graph?G.getStep(slot,scene.index):null,other=slot.number===100?'붉은 형상':({22:'솔',47:'담',69:'여울',87:'여울'}[slot.number]||'');
-  const speaker=openingVoice?'길':step&&['reflection','thought'].includes(step.kind)?'길 · 독백':step?.speakerLane===0?'길':step?.speakerLane===1?other:step?.speakerLane===2?'길 · '+other:'';
+  text('restorationSceneLabel',(stageHud?'':String(slot.number).padStart(3,'0')+' · ')+(scene.intro?.name||scene.vignette?.name||titleFor(slot)));
+  const openingVoice=dreamEdition&&scene.kind==='opening',step=scene.graph?G.getStep(slot,scene.index):null,other=slot.number===100?'어린 길':({22:'솔',47:'담',69:'여울',87:'여울'}[slot.number]||'');
+  const narrating=slot.number===100&&((scene.index>=22&&scene.index<=24)||step?.kind==='silence');
+  const speaker=stageHud&&(narrating||step?.alternateText!==undefined)?'':openingVoice?'길':step&&['reflection','thought'].includes(step.kind)?'길 · 독백':step?.speakerLane===0?'길':step?.speakerLane===1?other:step?.speakerLane===2?'길 · '+other:'';
   $('restorationScene').dataset.presentation=openingVoice||step&&['dialogue','thought','reflection','hesitation'].includes(step.kind)?'speech':'narration';$('restorationScene').dataset.speaker=String(step?.speakerLane??'self');$('restorationScene').querySelector?.('.scene-balloon')?.style?.setProperty?.('--speaker-x',step?.speakerLane===0?'25%':step?.speakerLane===1?'75%':'50%');
   text('restorationSceneSpeaker',isCall?'꿈속 전화':speaker);$('restorationSceneSpeaker').hidden=!isCall&&!speaker;
-  text('restorationScenePage',scene.kind==='opening'?'':(scene.index+1)+' / '+scene.pages.length);
+  text('restorationScenePage',stageHud||scene.kind==='opening'?'':(scene.index+1)+' / '+scene.pages.length);
   const bossRule=slot.rule.type==='boss'?R.BOSS_RULES[R.BOSS_SLOTS.indexOf(slot.number)]:null;
   text('restorationSceneText',step?(step.alternateText!==undefined?'길: '+step.text+'\n'+other+': '+step.alternateText:step.text||step.action):scene.pages[scene.index]);
   $('restorationSceneText').style.whiteSpace='pre-line';$('restorationSceneText').dataset.kind=step?.kind||'';text('restorationSceneRule',isIntro?(bossRule?.instruction||slot.instruction):'');$('restorationSceneRule').hidden=!isIntro;
@@ -273,7 +364,7 @@ function mount(host){
  function nextScene(event){host.audioGesture?.(event);
   if(!scene)return false;
   if(scene.kind==='opening')return finishEvent({type:'opening-read',scene:'light-folds'},event);
-  if(scene.graph){scene.graph=G.advance(scene.graph);const proof=G.completionProof(scene.graph);if(proof)return finishEvent(proof,event);scene.index=scene.graph.cursor;showScene(event);return true}
+  if(scene.graph){scene.graph=G.advance(scene.graph);const proof=G.completionProof(scene.graph);if(proof)return finishEvent(proof,event);scene.index=scene.graph.cursor;scene.beatAt=scene.elapsed;showScene(event);return true}
   if(scene.kind==='intro')return launch(event,scene.config);
   if(scene.kind==='call'){
    if(scene.rings<2||!callContext)return false;
@@ -291,11 +382,11 @@ function mount(host){
  function continueJourney(event){const s=summary(),last=C.getSlot(save.selected),slot=last&&!save.collected.includes(last.id)&&C.unlocked(save,last.id)?last:C.getSlot(s.nextSlot)||last||C.slots[0];return start(event,slot.id,{playAfterStory:true})}
  function aftermathSpec(run){
   if(run?.encounter?.kind==='sun')return {kind:'sun',release:2,duration:5,text:'이런 녀석도 있었군.',releaseText:'흰 햇살이 사라집니다.'};
-  if(run?.encounter)return {kind:'encounter',release:2.4,duration:4.4,text:{alien:'멍. 이제 가자.',chain:'사슬이 풀렸다.',radial:'돌던 빛이 잠잠해졌다.',wave:'물결이 잦아들었다.',robot:'박자가 끊겼네.' ,orbit:'회오리가 잦아든 자리에 허전함이 남았다.',heart:'길은 자신이 줄곧 옛 연인의 안을 달렸음을 깨달았다.'}[run.encounter.kind],releaseText:run.encounter.kind==='alien'?'흰 사각이 사라집니다.':run.encounter.kind==='heart'?'노란 경계가 사라집니다.':'마지막 사각이 흩어집니다.'};
+  if(run?.encounter)return {kind:'encounter',release:2.4,duration:4.4,text:{alien:'멍. 이제 가자.',chain:'사슬이 풀렸다.',radial:'돌던 빛이 잠잠해졌다.',wave:'물결이 잦아들었다.',robot:'박자가 끊겼네.' ,orbit:'회오리가 잦아든 자리에 허전함이 남았다.',heart:'벽을 두드린 건 내 심장 소리였다.'}[run.encounter.kind],releaseText:run.encounter.kind==='alien'?'흰 사각이 사라집니다.':run.encounter.kind==='heart'?'노란 경계가 사라집니다.':'마지막 사각이 흩어집니다.'};
   if(run?.slot?.number===38&&run.boss?.ruleId==='contact-return')return {kind:'face',release:2.5,duration:4.2,text:'돌려받으세요.',releaseText:'흰 얼굴이 사각 조각으로 흩어집니다.'};
   if(run?.slot?.number===20&&run.boss?.ruleId==='leg-sweep')return {kind:'leg',release:1.25,duration:4,text:'발걸음이 한결 가벼워졌다.',releaseText:'커다란 몸이 사각 조각으로 흩어집니다.'};
   if(run?.slot?.number===8&&run.boss?.ruleId==='charge-release')return {kind:'sun',release:2,duration:5,text:'이런 녀석도 있었네.',releaseText:'빛의 조각들이 흩어집니다.'};
-  if(run?.slot?.number===99&&run.boss?.ruleId==='boundary-strike')return {kind:'heart',release:.65,duration:3.6,text:'길은 자신이 줄곧 옛 연인의 안을 달렸음을 깨달았다.',releaseText:'남은 경계가 흩어집니다.'};
+  if(run?.slot?.number===99&&run.boss?.ruleId==='boundary-strike')return {kind:'heart',release:.65,duration:3.6,text:'벽을 두드린 건 내 심장 소리였다.',releaseText:'남은 경계가 흩어집니다.'};
   return null;
  }
  function aftermathFor(run){if(!aftermath||aftermath.run!==run)return null;const spec=aftermathSpec(run);return {...spec,phase:aftermath.elapsed<spec.release?'release':'line',elapsed:aftermath.elapsed,paused:aftermath.paused}}
@@ -348,7 +439,7 @@ function mount(host){
   $('restorationResultScore').hidden=!active;$('restorationResultWorld').hidden=!active;
   if(!active){$('restorationResultMastery').hidden=true;$('restorationResultNext').hidden=true;$('squareRestart').hidden=false;return}
   const objective=scoreProgress(activeSlot),isFree=!!v.freePlay;
-  if(objective.target&&!isFree&&!v.nativeRuntime){const current=Math.min(objective.target,objective.current+(['play','pause'].includes(v.state)?v.score:0));text('squareHud',activeSlot.number+' · '+v.roomTitle+'\n이 기억 '+current+' / '+objective.target+'  '+('●'.repeat(Math.max(0,v.hearts))))}
+  if(objective.target&&!isFree&&!v.nativeRuntime){const current=Math.min(objective.target,objective.current+(['play','pause'].includes(v.state)?v.score:0));text('squareHud',(stageHud?'':activeSlot.number+' · ')+v.roomTitle+'\n이 기억 '+current+' / '+objective.target+'  '+('●'.repeat(Math.max(0,v.hearts))))}
   if(v.deathAnimation&&!v.deathAnimation.completed)text('hudCue','달리기를 마무리합니다.');else if(v.scoreFinalization&&v.qualified&&v.state==='play')text('hudCue','목표 달성 · 계속 달립니다.');
   if(isFree)text('squareHud','자유 달리기 · '+((v.wave||0)+1)+'번째 길\n'+v.score+'점  '+('●'.repeat(Math.max(0,v.hearts))));
   if(isResult&&v.opening){
@@ -356,7 +447,7 @@ function mount(host){
   }
   if(isResult){
    text('squareHeading',openingNeedsJump?'첫 점프 연습':isFree?'이번 자유 달리기':qualified?'기억 획득':v.state==='clear'?'이번 달리기':'꿈이 접혔다');
-   text('restorationResultWorld',isFree?'자유 달리기':activeSlot.number+' · '+v.roomTitle);
+   text('restorationResultWorld',isFree?'자유 달리기':(stageHud?'':activeSlot.number+' · ')+v.roomTitle);
    $('restorationResultScore').hidden=openingNeedsJump;
    text('restorationScoreValue',String(v.score));
    $('squareRetry').hidden=false;$('squareRestart').hidden=true;
@@ -371,21 +462,27 @@ function mount(host){
    const reason=qualified||openingNeedsJump?'':currentGoal&&openingEnabled?'이번 '+currentGoal.current+' / 목표 '+currentGoal.target+'점':v.state==='fail'&&v.hearts===0?'남은 기회를 모두 썼어요.':v.result?.reason;
    text('restorationRecordBadge',newBest?'새 최고 기록':'');
    $('restorationRecordBadge').hidden=!newBest;
-   const goal=stageHud&&!qualified&&objective.target?'누적 '+objective.current+' / '+objective.target+'점':'';
-   text('squareSummary',[goal||reason,goal?'':detail,!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
+   const goal=stageHud&&!qualified&&objective.target&&activeSlot.rule.type==='cumulative-score'?'누적 '+objective.current+' / '+objective.target+'점':'';
+   const resident=root.MongyuNightCast?.rooms[activeSlot.number-1]?.[0];
+   const reply=qualified&&stageHud&&!isFree&&(root.MongyuPulse?.outro(activeSlot.number)||root.MongyuKeepers?.bySlot[activeSlot.number]?.reply||(!detail&&resident&&resident.name+'  “'+resident.quote+'”'));
+   const trip=host.activeRun(),rode=trip?.expressRoom!==undefined&&trip.mapChanges>=trip.expressRoom;
+   const back=stageHud&&rode?'막차표를 펴니 아이가 보낸 초대장이었다.':'';
+   const tip=stageHud&&!qualified&&currentGoal&&!goal?
+    (trip?.hits>=3?'빨간 이빨 앞에서 톡! 음표는 놓쳐도 괜찮아요.':''):null;
+   text('squareSummary',[goal||reason,back,reply||tip||(goal?'':detail),!storageOK||readOnly?'진행은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    const recordKey=isFree?'freeplay':activeSlot.id;
    const best=localRecord(recordKey).bestScore;
    const masteryNote=stageHud?(best>v.score?'최고 '+best+'점':''):recordText(recordKey);
    text('restorationResultMastery',masteryNote+(!mastery.ok?'\n기록을 저장할 수 없어 이번 실행에만 남습니다.':''));
    $('restorationResultMastery').hidden=!$('restorationResultMastery').textContent;
-   const next=C.getSlot(nextSlot);text('restorationResultNext',qualified&&next?'다음 · '+next.number+' '+next.title:'');$('restorationResultNext').hidden=!qualified||!next;
+   const next=C.getSlot(nextSlot);text('restorationResultNext',qualified&&next?'다음 · '+(stageHud?'':next.number+' ')+titleFor(next):'');$('restorationResultNext').hidden=!qualified||!next;
   }
  }
  function showOpeningResult(v,nextSlot){
   const {section,passed,total,clean,practice,crash}=v.opening,cleared=v.state==='clear';
   const record=openingRecordText();
   text('squareHeading',practice?'구간 연습 완료':cleared?'빛의 문을 열었다':stageEdition?'충돌 · '+section:section+'에서 멈췄다');
-  text('restorationResultWorld','002 · 접힌 빛');
+  text('restorationResultWorld',stageHud?'접힌 빛':'002 · 접힌 빛');
   $('restorationResultScore').hidden=true;$('squareRestart').hidden=true;$('squareRetry').hidden=false;
   text('squareRetry',practice?'처음부터 도전':'다시 달리기');
   text('squareNext','다음 기억으로');text('squareCollection','꿈 지도');
@@ -400,7 +497,7 @@ function mount(host){
     const shard=host.document.createElement('i');shard.dataset.lit=String(i<passed);return shard;
    }));
    text('openingResultCount','빛 '+passed+' / '+total);
-   const hint=cleared?'':crash?.early?'장애물에 조금 더 가까워진 뒤 탭':'장애물에 닿기 직전에 탭';
+   const hint=cleared&&stageHud?(practice?'': '알람 속엔 내 글씨로 쓴 쪽지가 있었다.\n「일요일 두 시에 꼭 놀아 주기.」\n')+'음표 '+clean+'개 · '+v.score+'점':cleared?'':stageHud?(crash?.early?'조금만 더 달려서 노란 발판에서 톡!':'노란 발판을 밟을 때 점프!'):crash?.early?'장애물에 조금 더 가까워진 뒤 탭':'장애물에 닿기 직전에 탭';
    text('squareSummary',[hint,!storageOK||readOnly?'기록은 이번 실행에만 남습니다.':''].filter(Boolean).join('\n'));
    text('restorationResultMastery',newBest||practice?'':record);
    $('restorationResultMastery').hidden=newBest||practice||!record||cleared;
@@ -412,7 +509,7 @@ function mount(host){
   text('restorationResultMastery',record);
   $('restorationResultMastery').hidden=practice||!record;
   const next=qualified&&C.getSlot(nextSlot);
-  text('restorationResultNext',next?'다음 · '+next.title:'');$('restorationResultNext').hidden=!next;
+  text('restorationResultNext',next?'다음 · '+titleFor(next):'');$('restorationResultNext').hidden=!next;
  }
  function practiceOpening(event){
   if(!activeRun?.openingCourse||activeRun.state!=='fail')return false;
@@ -420,7 +517,8 @@ function mount(host){
  }
  function openJournal(event){
   host.openDialog('storyJournal',event);journalButtons.length=0;const list=$('storyJournalList');list.replaceChildren();
-  for(const sequence of G.sequences){const slot=C.getSlot(sequence.slot),collected=save.collected.includes(slot.id),unlocked=collected||C.unlocked(save,slot.id);const b=host.document.createElement('button');b.id='story-page-'+slot.number;b.setAttribute('id',b.id);b.disabled=!unlocked;b.textContent=String(slot.number).padStart(3,'0')+' · '+(unlocked?slot.title:'아직 만나지 못한 이야기');b.onclick=e=>start(e,slot.id);list.appendChild(b);if(unlocked)journalButtons.push(b.id);}
+  for(const sequence of G.sequences){const slot=C.getSlot(sequence.slot),collected=save.collected.includes(slot.id),unlocked=collected||C.unlocked(save,slot.id);const b=host.document.createElement('button');b.id='story-page-'+slot.number;b.setAttribute('id',b.id);b.disabled=!unlocked;b.textContent=(stageHud?'':String(slot.number).padStart(3,'0')+' · ')+(unlocked?titleFor(slot):'아직 만나지 못한 이야기');b.onclick=e=>start(e,slot.id);list.appendChild(b);if(unlocked)journalButtons.push(b.id);}
+  if(stageHud&&root.MongyuNightCast)castControls=root.MongyuNightCast.journal(host.document,n=>save.collected.includes(C.getSlot(n).id),selected.number,()=>!!host.reduced?.());
   $('storyJournalClose').focus({preventScroll:true});
  }
  function syncTitle(title){$('restorationOpen').hidden=!title;if($('storyOpen'))$('storyOpen').hidden=!title;$('modeRestoration').hidden=false;$('modeSquare').hidden=false;if(title){text('titleContinue',summary().collected?'꿈 이어가기':'꿈속으로');text('restorationOpen',routeEdition?'꿈 지도':'꿈 지도  ·  '+summary().collected+' / 100')}}
@@ -479,8 +577,9 @@ function mount(host){
  }
  render();
  return {settingChanged:(run,receipt)=>{if(run!==activeRun||!receipt.accepted||receipt.name!==activeSlot?.rule.setting)return false;if(activeConfig){activeConfig.settingValue=receipt.value;activeConfig.settingTouched=true;}if(selected.id===activeSlot.id){settingValue=receipt.value;settingTouched=true;render()}return true},tick,open,start,retry,continueJourney,complete,onRunStatus,syncTitle,select,render,sceneNext:nextScene,aftermathFor,aftermathRenderFor,finishAftermath,cancelAftermath,suspendAftermath,
+  earnedCount:()=>summary().collected+(save.pendingUnlock?1:0),
   view:()=>({aftermath:aftermathFor(host.activeRun()),save:C.normalizeSave(save),status:summary(),selected:selected.id,page:page(),qualified,activeSlot:activeSlot?.id,storageOK,readOnly,scene:scene?{index:scene.index,pages:scene.pages.length,kind:scene.kind,effect:scene.vignette?.effect,nativeState:scene.sequence?.nativeState,nativeRow:scene.sequence?.nativeRow,terminalCursor:scene.sequence?.terminalCursor,sourceStringIds:scene.graph?G.getStep(selected,scene.index)?.sourceStringIds:undefined,stepKind:scene.graph?G.getStep(selected,scene.index)?.kind:undefined}:null,free,settingTouched,settingValue,mastery:localRecord(free?'freeplay':selected.id),call:callContext?{triggered:callContext.triggered,pending:callContext.pending,awarded:callContext.awarded}:null}),
-  dialogControls:{get storyJournal(){return ['storyJournalClose',...journalButtons]},get restorationCollection(){return ['restorationClose','restorationPagePrev','restorationPageNext','restorationRouteNext',buttons[selected.number-1].id,...($('restorationClock').hidden?[]:['restorationPeriod']),'restorationSetting','restorationSettingOff','restorationStart','restorationFree']},restorationScene:['restorationSceneAction','restorationSceneNext','restorationSceneSkip']}};
+  dialogControls:{get storyJournal(){return ['storyJournalClose',...castControls(),...($('storyJournalList').hidden?[]:journalButtons)]},get restorationCollection(){return ['restorationClose','restorationPagePrev','restorationPageNext','restorationRouteNext',buttons[selected.number-1].id,...($('restorationClock').hidden?[]:['restorationPeriod']),'restorationSetting','restorationSettingOff','restorationStart','restorationFree']},restorationScene:['restorationSceneAction','restorationSceneNext','restorationSceneSkip']}};
 }
 root.MongyuRestorationUI={mount,VIGNETTES,INTRO,sceneStage};if(typeof module!=='undefined')module.exports=root.MongyuRestorationUI;
 })(globalThis);
