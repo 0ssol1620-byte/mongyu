@@ -15,15 +15,54 @@ DEVICE_TREE = '/sdcard/mongyu-store-qa.xml'
 OUTPUT = Path('ci/store-device')
 
 
-def adb(*args, check=True):
+def adb(*args, check=True, timeout=40):
     return subprocess.run(['adb', *args], capture_output=True, text=True,
-                          check=check, timeout=40).stdout.strip()
+                          check=check, timeout=timeout).stdout.strip()
+
+
+def check_system_anr(labels=()):
+    # am_anr records include the process name as the third comma-separated field.
+    events = adb('logcat', '-b', 'events', '-d', '-v', 'brief',
+                 'am_anr:I', '*:S', timeout=10)
+    system_process = r'(?:system|system_server|android|com\.android\.systemui)'
+    for line in events.splitlines():
+        if re.search(r'\bam_anr\b.*\[\s*\d+\s*,\s*\d+\s*,\s*' + system_process + r'\s*,', line, re.I):
+            raise RuntimeError(f'System process ANR detected: {line}')
+    for label in labels:
+        if re.search(r"\b(?:system(?: ui|_server)?|android|com\.android\.systemui)\b.*(?:isn.t responding|has stopped responding)", label, re.I):
+            raise RuntimeError(f'System process ANR dialog detected: {label}')
+
+
+def wait_for_system(timeout=180):
+    deadline = time.monotonic() + timeout
+    last = 'ADB not ready'
+    while time.monotonic() < deadline:
+        try:
+            if adb('get-state', timeout=5) != 'device':
+                raise RuntimeError('ADB device not online')
+            check_system_anr()
+            boot = adb('shell', 'getprop', 'sys.boot_completed', timeout=5)
+            animation = adb('shell', 'getprop', 'init.svc.bootanim', timeout=5)
+            system = adb('shell', 'pidof', 'system_server', check=False, timeout=5)
+            package = adb('shell', 'pm', 'path', 'android', check=False, timeout=5)
+            if boot == '1' and animation == 'stopped' and system and package.startswith('package:'):
+                return
+            last = f'boot={boot!r}, bootanim={animation!r}, system_server={system!r}, package_manager={package!r}'
+        except (subprocess.SubprocessError, OSError) as exc:
+            last = str(exc)
+        except RuntimeError as exc:
+            if 'ANR' in str(exc):
+                raise
+            last = str(exc)
+        time.sleep(2)
+    raise RuntimeError(f'Android system readiness timed out: {last}')
 
 
 def wait_for_label(label, *, tap=False):
     deadline = time.monotonic() + 60
     found_labels = []
     while time.monotonic() < deadline:
+        check_system_anr()
         dump = adb('shell', 'uiautomator', 'dump', DEVICE_TREE, check=False)
         if 'dumped' not in dump:
             time.sleep(0.3)
@@ -31,6 +70,7 @@ def wait_for_label(label, *, tap=False):
         tree = Xml.fromstring(adb('shell', 'cat', DEVICE_TREE))
         nodes = list(tree.iter('node'))
         found_labels = [value for node in nodes for value in (node.get('text'), node.get('content-desc')) if value]
+        check_system_anr(found_labels)
         if "Quickstep isn't responding" in found_labels:
             press(next(node for node in nodes if node.get('text') == 'Close app'))
             time.sleep(0.8)
@@ -53,6 +93,7 @@ def press(node):
 
 def main(apk):
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    wait_for_system()
     adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')
     adb('install', '--no-incremental', '-r', apk)
     adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/org.quadrift.hddevelopment.MainActivity')
@@ -65,6 +106,7 @@ def main(apk):
     wait_for_label('다시 달리기')
     wait_for_label('구간 연습', tap=True)
     wait_for_label('일시정지 · 메뉴')
+    check_system_anr()
     pid = adb('shell', 'pidof', PACKAGE)
     if not pid or adb('shell', 'getprop', 'ro.build.type') != 'user':
         raise RuntimeError('Expected a running game on a Play Store user image.')
